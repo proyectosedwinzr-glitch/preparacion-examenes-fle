@@ -1,8 +1,8 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
-import { abonnementValide, MSG_ACCES_EXPIRE, type Backend } from "./backend";
+import { abonnementValide, MSG_ACCES_EXPIRE, MSG_GROUPE_DOUBLON, nomGroupe, type Backend } from "./backend";
 import type { Activite } from "../data/activities";
 import { estPerso, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
-import type { CodeActivation, Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import type { CodeActivation, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Ligne = Record<string, any>;
@@ -50,6 +50,7 @@ const devoir = (r: Ligne): Devoir => ({
   creeLe: r.cree_le,
 });
 
+const groupe = (r: Ligne): Groupe => ({ id: r.id, nom: r.nom, eleves: r.eleves ?? [], creeLe: r.cree_le });
 const message = (r: Ligne): Message => ({ id: r.id, deId: r.de_id, aId: r.a_id, texte: r.texte, envoyeLe: r.envoye_le, lu: r.lu });
 
 const plan = (r: Ligne): PlanIA => ({ eleveId: r.eleve_id, texte: r.texte, contenu: r.contenu ?? undefined, creeLe: r.cree_le });
@@ -377,6 +378,28 @@ export class SupabaseBackend implements Backend {
 
   async supprimerActivitePerso(id: string) {
     ok(await this.client.from("activites_perso").delete().eq("id", id.slice(PREFIXE_PERSO.length)));
+    this.notifier();
+  }
+
+  async groupes() {
+    const moi = await this.profilCourant();
+    if (!moi || moi.role !== "professeur") return [];
+    return (ok(await this.client.from("groupes").select("*").order("nom")) as Ligne[]).map(groupe);
+  }
+
+  async enregistrerGroupe(g: { id?: string; nom: string; eleves: string[] }) {
+    const nom = nomGroupe(g.nom);
+    const eleves = [...new Set(g.eleves)].slice(0, 300);
+    const res = g.id
+      ? await this.client.from("groupes").update({ nom, eleves }).eq("id", g.id).select("*").single()
+      : await this.client.from("groupes").insert({ nom, eleves }).select("*").single();
+    if (res.error) throw new Error(res.error.code === "23505" ? MSG_GROUPE_DOUBLON : "Groupe non enregistré : 50 groupes au plus par professeur.");
+    this.notifier();
+    return groupe(res.data as Ligne);
+  }
+
+  async supprimerGroupe(id: string) {
+    ok(await this.client.from("groupes").delete().eq("id", id));
     this.notifier();
   }
 }

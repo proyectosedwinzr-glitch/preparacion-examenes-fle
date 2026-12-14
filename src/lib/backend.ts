@@ -1,5 +1,5 @@
 import type { Activite } from "../data/activities";
-import type { CodeActivation, Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import type { CodeActivation, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 
 /**
  * Contrat unique d’accès aux données. Deux implémentations :
@@ -63,6 +63,12 @@ export interface Backend {
   /** Crée l’activité (identifiant vide ou hors « perso-… ») ou la met à jour ; renvoie la version enregistrée. */
   enregistrerActivitePerso(a: Activite): Promise<Activite>;
   supprimerActivitePerso(id: string): Promise<void>;
+
+  // Groupes d’élèves du professeur (privés : les élèves ne les voient pas)
+  groupes(): Promise<Groupe[]>;
+  /** Crée le groupe (sans id) ou le met à jour ; un élève peut appartenir à plusieurs groupes. */
+  enregistrerGroupe(g: { id?: string; nom: string; eleves: string[] }): Promise<Groupe>;
+  supprimerGroupe(id: string): Promise<void>;
 }
 
 /** Accès valable = essai en cours ou période payée non échue. */
@@ -72,6 +78,14 @@ export function abonnementValide(p: Pick<Profil, "abonnement" | "abonnementFin">
 }
 
 export const JOURS_ESSAI = 14;
+
+export const MSG_GROUPE_DOUBLON = "Vous avez déjà un groupe de ce nom.";
+/** Nom de groupe nettoyé (espaces) et vérifié : 1 à 60 caractères. */
+export function nomGroupe(nom: string): string {
+  const n = nom.trim().replace(/\s+/g, " ");
+  if (!n || n.length > 60) throw new Error("Le nom du groupe doit compter de 1 à 60 caractères.");
+  return n;
+}
 
 /** Message unique pour un enregistrement refusé faute d’accès valide. */
 export const MSG_ACCES_EXPIRE = "Votre accès a expiré : le résultat n’est pas enregistré. Renouvelez-le dans « Mon compte ».";

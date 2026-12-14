@@ -1,7 +1,7 @@
-import { abonnementValide, JOURS_ESSAI, MSG_ACCES_EXPIRE, type Backend } from "./backend";
+import { abonnementValide, JOURS_ESSAI, MSG_ACCES_EXPIRE, MSG_GROUPE_DOUBLON, nomGroupe, type Backend } from "./backend";
 import type { Activite } from "../data/activities";
 import { estPerso, MAX_ACTIVITES_PERSO, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
-import type { CodeActivation, Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import type { CodeActivation, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 
 const CLE = "tremplin-demo-v1";
 
@@ -15,9 +15,10 @@ interface Db {
   plans: PlanIA[];
   codes: (CodeActivation & { utilisePar?: string })[];
   activitesPerso: { id: string; professeurId: string; contenu: unknown; creeLe: string; modifieLe: string }[];
+  groupes: (Groupe & { professeurId: string })[];
 }
 
-const vide = (): Db => ({ session: null, profils: [], liens: [], tentatives: [], devoirs: [], messages: [], plans: [], codes: [], activitesPerso: [] });
+const vide = (): Db => ({ session: null, profils: [], liens: [], tentatives: [], devoirs: [], messages: [], plans: [], codes: [], activitesPerso: [], groupes: [] });
 
 function lire(): Db {
   try {
@@ -171,6 +172,8 @@ export class LocalBackend implements Backend {
     db.plans = db.plans.filter((p) => p.eleveId !== moi.id);
     for (const c of db.codes) if (c.utilisePar === moi.id) c.utilisePar = undefined;
     db.activitesPerso = db.activitesPerso.filter((r) => r.professeurId !== moi.id);
+    db.groupes = db.groupes.filter((g) => g.professeurId !== moi.id);
+    for (const g of db.groupes) g.eleves = g.eleves.filter((e) => e !== moi.id);
     db.session = null;
     this.ecrire(db);
   }
@@ -398,6 +401,43 @@ export class LocalBackend implements Backend {
     const db = lire();
     const moi = this.moi(db);
     db.activitesPerso = db.activitesPerso.filter((r) => !(PREFIXE_PERSO + r.id === id && r.professeurId === moi.id));
+    this.ecrire(db);
+  }
+
+  async groupes() {
+    const db = lire();
+    const moi = this.moi(db);
+    return db.groupes
+      .filter((g) => g.professeurId === moi.id)
+      .map(({ professeurId: _p, ...g }) => g)
+      .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  }
+
+  async enregistrerGroupe(g: { id?: string; nom: string; eleves: string[] }) {
+    const db = lire();
+    const moi = this.moi(db);
+    if (moi.role !== "professeur") throw new Error("Seul un professeur peut créer des groupes.");
+    const nom = nomGroupe(g.nom);
+    const miens = db.groupes.filter((x) => x.professeurId === moi.id);
+    if (miens.some((x) => x.id !== g.id && x.nom.toLowerCase() === nom.toLowerCase())) throw new Error(MSG_GROUPE_DOUBLON);
+    const eleves = [...new Set(g.eleves)].slice(0, 300);
+    let ligne = g.id ? miens.find((x) => x.id === g.id) : undefined;
+    if (g.id && !ligne) throw new Error("Groupe introuvable.");
+    if (ligne) Object.assign(ligne, { nom, eleves });
+    else {
+      if (miens.length >= 50) throw new Error("Limite atteinte : 50 groupes par professeur.");
+      ligne = { id: uid(), professeurId: moi.id, nom, eleves, creeLe: maintenant() };
+      db.groupes.push(ligne);
+    }
+    this.ecrire(db);
+    const { professeurId: _p, ...res } = ligne;
+    return res;
+  }
+
+  async supprimerGroupe(id: string) {
+    const db = lire();
+    const moi = this.moi(db);
+    db.groupes = db.groupes.filter((g) => !(g.id === id && g.professeurId === moi.id));
     this.ecrire(db);
   }
 

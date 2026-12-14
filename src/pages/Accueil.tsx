@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { backend } from "../lib/instance";
 import { useDonnee, useProfil } from "../lib/hooks";
 import { activite } from "../data/activities";
 import { EXAMENS } from "../data/exams";
-import { NIVEAUX, type ExamId, type Niveau, type Profil, type Tentative } from "../lib/types";
+import { EXAMENS_BLANCS } from "../data/examensBlancs";
+import { NIVEAUX, type Competence, type ExamId, type Groupe, type Niveau, type Profil, type Tentative } from "../lib/types";
 import { premieresTentatives } from "../lib/analyse";
-import { csv, dateFr, jourLocal, joursAvant, pct, pluriel, serieJours, statistiques, taux, telechargerTexte } from "../lib/util";
+import { csv, dateFr, jourLocal, joursAvant, pct, pluriel, serieJours, slug, statistiques, taux, telechargerTexte } from "../lib/util";
 import { prochaineEtape, suggestions } from "../lib/plan";
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 
@@ -164,12 +166,18 @@ function AccueilProf() {
   const { data, erreur } = useDonnee(async () => {
     const liens = await backend.liens();
     const eleves = liens.filter((l) => l.statut === "actif" && l.eleveId);
-    const [nonLus, details] = await Promise.all([
+    const [nonLus, details, groupes] = await Promise.all([
       backend.nonLus(),
       Promise.all(eleves.map(async (l) => ({ l, ts: l.suspendu ? [] : await backend.tentatives(l.eleveId!), ds: await backend.devoirs(l.eleveId!) }))),
+      backend.groupes().catch(() => [] as Groupe[]),
     ]);
-    return { liens, details, nonLus };
+    return { liens, details, nonLus, groupes };
   }, []);
+  const [filtre, setFiltre] = useState(""); // "" : tous les élèves ; "sans" : sans groupe ; sinon : identifiant du groupe
+  const groupes = data?.groupes ?? [];
+  const groupesDe = (eleveId: string) => groupes.filter((g) => g.eleves.includes(eleveId)).map((g) => g.nom);
+  const groupeChoisi = groupes.find((g) => g.id === filtre);
+  const dansFiltre = (eleveId: string) => !filtre || (filtre === "sans" ? groupesDe(eleveId).length === 0 : !!groupeChoisi?.eleves.includes(eleveId));
   const auj = jourLocal();
   const lignes = (data?.details ?? []).map(({ l, ts, ds }) => {
     const derniere = ts[0]?.faiteLe;
@@ -187,11 +195,12 @@ function AccueilProf() {
       nonLus: data?.nonLus[l.eleveId!] ?? 0,
     };
   });
+  const visibles = lignes.filter((x) => dansFiltre(x.l.eleveId!));
   const attente = (data?.liens ?? []).filter((l) => l.statut === "en_attente");
   // Devoirs de la classe, regroupés par activité : combien l’ont rendu, et avec quelle réussite.
   const parActivite = new Map<string, { id: string; assignes: number; rendus: number; enRetard: number; dernier: string; premieres: Tentative[] }>();
   for (const { l, ts, ds } of data?.details ?? []) {
-    if (l.suspendu) continue;
+    if (l.suspendu || !dansFiltre(l.eleveId!)) continue;
     for (const d of ds) {
       const g = parActivite.get(d.activiteId) ?? { id: d.activiteId, assignes: 0, rendus: 0, enRetard: 0, dernier: "", premieres: [] };
       g.assignes++;
@@ -203,7 +212,28 @@ function AccueilProf() {
       parActivite.set(d.activiteId, g);
     }
   }
-  const devoirsClasse = [...parActivite.values()].filter((g) => activite(g.id)).sort((a, b) => b.dernier.localeCompare(a.dernier)).slice(0, 8);
+  // Les parties d’un même examen blanc tiennent sur une seule ligne.
+  const devoirsClasse: { cle: string; titre: string; href: string; niveau: Niveau; competence?: Competence; assignes: number; rendus: number; enRetard: number; dernier: string; moy?: number; examen?: boolean }[] = [];
+  const parExamen = new Map<string, (typeof devoirsClasse)[number]>();
+  for (const g of parActivite.values()) {
+    const a = activite(g.id);
+    if (!a) continue;
+    const eb = EXAMENS_BLANCS.find((x) => x.epreuves.some((e) => e.activites.includes(g.id)));
+    if (eb) {
+      const e = parExamen.get(eb.id) ?? { cle: eb.id, titre: eb.titre, href: `#/examens-blancs/${eb.id}`, niveau: eb.niveau, assignes: 0, rendus: 0, enRetard: 0, dernier: "", examen: true };
+      e.assignes += g.assignes;
+      e.rendus += g.rendus;
+      e.enRetard += g.enRetard;
+      if (g.dernier > e.dernier) e.dernier = g.dernier;
+      parExamen.set(eb.id, e);
+      continue;
+    }
+    const production = a.type === "production" || a.type === "oral";
+    const moy = g.premieres.length && !production ? g.premieres.reduce((s, t) => s + taux(t), 0) / g.premieres.length : undefined;
+    devoirsClasse.push({ cle: g.id, titre: a.titre, href: `#/analyse/${g.id}`, niveau: a.niveau, competence: a.competence, assignes: g.assignes, rendus: g.rendus, enRetard: g.enRetard, dernier: g.dernier, moy });
+  }
+  devoirsClasse.push(...parExamen.values());
+  devoirsClasse.sort((a, b) => b.dernier.localeCompare(a.dernier)).splice(8);
   const alertes: { cle: string; texte: string; href: string; ton: "attention" | "info" }[] = [];
   for (const x of lignes) {
     const id = x.l.eleveId!;
@@ -234,27 +264,46 @@ function AccueilProf() {
       </section>
       <section className="carte">
         <div className="titre-ligne">
-          <h2>Mes élèves</h2>
+          <h2>{groupeChoisi ? `Groupe « ${groupeChoisi.nom} »` : filtre === "sans" ? "Élèves sans groupe" : "Mes élèves"}</h2>
           {lignes.length > 0 && (
-            <button className="btn secondaire petit-btn" onClick={() => telechargerTexte(`tremplin-suivi-${auj}.csv`, csv([
-              ["Élève", "Adresse", "Examen visé", "Niveau visé", "Date d’examen", "Activités (7 jours)", "Activités (total)", "Réussite moyenne (%)", "Productions à corriger", "Devoirs à faire", "Devoirs en retard", "Dernière activité", "Lien"],
-              ...lignes.map((x) => [
-                x.nom, x.l.eleveEmail, EXAMENS.find((e) => e.id === x.l.eleveObjectif?.examen)?.nom, x.l.eleveObjectif?.niveau, x.l.eleveObjectif?.dateExamen,
-                x.semaine, x.total, x.moy === undefined ? "" : Math.round(x.moy * 100), x.aCorriger, x.aFaire, x.enRetard, x.derniere ? dateFr(x.derniere) : "", x.l.suspendu ? "suspendu" : "actif",
-              ]),
-            ]), "text/csv")}>Exporter le suivi (CSV)</button>
+            <div className="actions">
+              <a className="btn secondaire petit-btn" href="#/groupes">{groupes.length ? "Gérer les groupes" : "Créer des groupes"}</a>
+              <button className="btn secondaire petit-btn" onClick={() => telechargerTexte(`tremplin-suivi${groupeChoisi ? `-${slug(groupeChoisi.nom)}` : ""}-${auj}.csv`, csv([
+                ["Élève", "Adresse", "Groupes", "Examen visé", "Niveau visé", "Date d’examen", "Activités (7 jours)", "Activités (total)", "Réussite moyenne (%)", "Productions à corriger", "Devoirs à faire", "Devoirs en retard", "Dernière activité", "Lien"],
+                ...visibles.map((x) => [
+                  x.nom, x.l.eleveEmail, groupesDe(x.l.eleveId!).join(", "), EXAMENS.find((e) => e.id === x.l.eleveObjectif?.examen)?.nom, x.l.eleveObjectif?.niveau, x.l.eleveObjectif?.dateExamen,
+                  x.semaine, x.total, x.moy === undefined ? "" : Math.round(x.moy * 100), x.aCorriger, x.aFaire, x.enRetard, x.derniere ? dateFr(x.derniere) : "", x.l.suspendu ? "suspendu" : "actif",
+                ]),
+              ]), "text/csv")}>Exporter le suivi (CSV)</button>
+            </div>
           )}
         </div>
+        {groupes.length > 0 && lignes.length > 0 && (
+          <div className="filtre-groupes" role="group" aria-label="Afficher un groupe">
+            <button type="button" className="btn secondaire petit-btn" aria-pressed={!filtre} onClick={() => setFiltre("")}>Tous ({lignes.length})</button>
+            {groupes.map((g) => (
+              <button key={g.id} type="button" className="btn secondaire petit-btn" aria-pressed={filtre === g.id} onClick={() => setFiltre(g.id)}>
+                {g.nom} ({lignes.filter((x) => g.eleves.includes(x.l.eleveId!)).length})
+              </button>
+            ))}
+            {lignes.some((x) => groupesDe(x.l.eleveId!).length === 0) && (
+              <button type="button" className="btn secondaire petit-btn" aria-pressed={filtre === "sans"} onClick={() => setFiltre("sans")}>
+                Sans groupe ({lignes.filter((x) => groupesDe(x.l.eleveId!).length === 0).length})
+              </button>
+            )}
+          </div>
+        )}
         {data && lignes.length === 0 ? (
           <Vide>Aucun élève lié pour l’instant. Invitez vos élèves par courriel : ils acceptent, et vous suivez leurs progrès.</Vide>
         ) : (
+          <>
           <div className="tableau-defile">
             <table className="tableau">
               <thead>
-                <tr><th>Élève</th><th>Objectif</th><th>Activités (7 j)</th><th>Réussite moyenne</th><th>À corriger</th><th>Devoirs à faire</th><th>Dernière activité</th></tr>
+                <tr><th>Élève</th>{groupes.length > 0 && <th>Groupe</th>}<th>Objectif</th><th>Activités (7 j)</th><th>Réussite moyenne</th><th>À corriger</th><th>Devoirs à faire</th><th>Dernière activité</th></tr>
               </thead>
               <tbody>
-                {lignes.map((x) => {
+                {visibles.map((x) => {
                   const o = x.l.eleveObjectif;
                   const quoi = [EXAMENS.find((e) => e.id === o?.examen)?.nom, o?.niveau].filter(Boolean).join(" ");
                   const j = o?.dateExamen ? joursAvant(o.dateExamen) : null;
@@ -265,6 +314,7 @@ function AccueilProf() {
                         {x.l.suspendu && <> <Badge ton="attention">suspendu</Badge></>}
                         {x.nonLus > 0 && <> <a href={`#/messages/${x.l.eleveId}`} className="pastille" aria-label={`${x.nonLus} message(s) non lu(s)`}>{x.nonLus}</a></>}
                       </td>
+                      {groupes.length > 0 && <td>{groupesDe(x.l.eleveId!).join(", ") || "—"}</td>}
                       <td>{quoi || "—"}{j !== null && j >= 0 && <span className="petit"> · J-{j}</span>}</td>
                       <td>{x.semaine}</td>
                       <td>{x.moy === undefined ? "—" : <span className="cellule-jauge"><Jauge valeur={x.moy} /> {pct(x.moy)}</span>}</td>
@@ -277,27 +327,25 @@ function AccueilProf() {
               </tbody>
             </table>
           </div>
+          {visibles.length === 0 && lignes.length > 0 && <p className="petit">Aucun élève dans ce groupe. <a href="#/groupes">Gérer les groupes</a></p>}
+          </>
         )}
       </section>
       {devoirsClasse.length > 0 && (
         <section className="carte">
-          <h2>Devoirs de la classe</h2>
+          <h2>{groupeChoisi ? `Devoirs du groupe « ${groupeChoisi.nom} »` : "Devoirs de la classe"}</h2>
           <p className="petit">Par activité : devoirs rendus et réussite à la première tentative. Ouvrez une activité pour voir les questions que la classe rate.</p>
           <ul className="liste">
-            {devoirsClasse.map((g) => {
-              const a = activite(g.id)!;
-              const moy = g.premieres.length ? g.premieres.reduce((s, t) => s + taux(t), 0) / g.premieres.length : undefined;
-              const production = a.type === "production" || a.type === "oral";
-              return (
-                <li key={g.id} className="ligne-lien">
-                  <span>
-                    <BadgeComp c={a.competence} /> <Badge>{a.niveau}</Badge> <a href={`#/analyse/${g.id}`}>{a.titre}</a>
-                    <span className="petit"> · {g.rendus}/{g.assignes} {g.rendus > 1 ? "rendus" : "rendu"}{g.enRetard > 0 && <span className="texte-alerte"> · {g.enRetard} en retard</span>}{moy !== undefined && !production && <> · réussite {pct(moy)}</>}</span>
-                  </span>
-                  <a className="lien-fleche" href={`#/analyse/${g.id}`}>Résultats →</a>
-                </li>
-              );
-            })}
+            {devoirsClasse.map((g) => (
+              <li key={g.cle} className="ligne-lien">
+                <span>
+                  {g.competence ? <BadgeComp c={g.competence} /> : <Badge ton="info">Examen blanc</Badge>} <Badge>{g.niveau}</Badge> <a href={g.href}>{g.titre}</a>
+                  <span className="petit"> · {g.rendus}/{g.assignes} {g.examen ? (g.assignes > 1 ? "parties rendues" : "partie rendue") : g.assignes > 1 ? "rendus" : "rendu"}
+                    {g.enRetard > 0 && <span className="texte-alerte"> · {g.enRetard} en retard</span>}{g.moy !== undefined && <> · réussite {pct(g.moy)}</>}</span>
+                </span>
+                <a className="lien-fleche" href={g.href}>{g.examen ? "Voir l’examen →" : "Résultats →"}</a>
+              </li>
+            ))}
           </ul>
         </section>
       )}

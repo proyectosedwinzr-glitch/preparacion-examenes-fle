@@ -18,6 +18,9 @@ export function typo(t: string): string {
 
 const sansAccents = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 
+/** Nom de fichier sûr : « Lucía Gómez » → « Lucia-Gomez ». */
+export const slug = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "");
+
 /** « 1 devoir », « 3 devoirs » (pluriel régulier en -s). */
 export const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 

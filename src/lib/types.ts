@@ -125,6 +125,14 @@ export interface Devoir {
   creeLe: string;
 }
 
+/** Groupe d’élèves (classe) : privé, visible du seul professeur. */
+export interface Groupe {
+  id: string;
+  nom: string;
+  eleves: string[];
+  creeLe: string;
+}
+
 export interface Message {
   id: string;
   deId: string;

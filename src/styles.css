@@ -397,3 +397,6 @@ audio { display: block; margin-top: 0.75rem; width: 100%; }
 .analyse-items li + li { border-top: 1px dashed var(--bord); }
 .analyse-items p { margin: 0.2rem 0; }
 .analyse-items .cellule-jauge { max-width: 28rem; }
+.groupes-rapides { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.2rem 0 0.5rem; }
+.filtre-groupes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.8rem; }
+.filtre-groupes button[aria-pressed="true"] { background: var(--primaire); color: var(--surface); border-color: var(--primaire); }

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { activite } from "../data/activities";
 import { backend } from "../lib/instance";
 import { useDonnee } from "../lib/hooks";
@@ -10,18 +11,24 @@ import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 export default function Analyse({ id }: { id: string }) {
   const a = activite(id);
   const { data, erreur } = useDonnee(async () => {
-    const liens = (await backend.liens()).filter((l) => l.statut === "actif" && l.eleveId && !l.suspendu);
-    return Promise.all(
-      liens.map(async (l) => {
-        const [ts, ds] = await Promise.all([backend.tentatives(l.eleveId!), backend.devoirs(l.eleveId!)]);
-        return { l, ts: ts.filter((t) => t.activiteId === id), ds: ds.filter((d) => d.activiteId === id) };
-      }),
+    const [liens, groupes] = await Promise.all([backend.liens(), backend.groupes().catch(() => [])]);
+    const details = await Promise.all(
+      liens
+        .filter((l) => l.statut === "actif" && l.eleveId && !l.suspendu)
+        .map(async (l) => {
+          const [ts, ds] = await Promise.all([backend.tentatives(l.eleveId!), backend.devoirs(l.eleveId!)]);
+          return { l, ts: ts.filter((t) => t.activiteId === id), ds: ds.filter((d) => d.activiteId === id) };
+        }),
     );
+    return { details, groupes };
   }, [id]);
+  const [groupeId, setGroupeId] = useState("");
 
   if (!a) return <p>Activité introuvable. <a href="#/activites">Retour aux activités</a></p>;
   const auj = jourLocal();
-  const eleves = (data ?? []).filter((x) => x.ts.length || x.ds.length);
+  const groupes = data?.groupes ?? [];
+  const groupe = groupes.find((g) => g.id === groupeId);
+  const eleves = (data?.details ?? []).filter((x) => (x.ts.length || x.ds.length) && (!groupe || groupe.eleves.includes(x.l.eleveId!)));
   const toutes = eleves.flatMap((x) => x.ts);
   const premieres = premieresTentatives(toutes);
   const moyenne = premieres.length ? premieres.reduce((s, t) => s + taux(t), 0) / premieres.length : undefined;
@@ -40,10 +47,18 @@ export default function Analyse({ id }: { id: string }) {
         <a className="btn secondaire" href={`#/activite/${a.id}`}>Aperçu de l’activité</a>
       </div>
       {erreur && <p className="erreur">{erreur}</p>}
+      {groupes.length > 0 && (
+        <label className="champ court">Groupe
+          <select value={groupeId} onChange={(e) => setGroupeId(e.target.value)}>
+            <option value="">Tous mes élèves</option>
+            {groupes.map((g) => <option key={g.id} value={g.id}>{g.nom}</option>)}
+          </select>
+        </label>
+      )}
       {!data ? (
         <p className="petit">Chargement…</p>
       ) : eleves.length === 0 ? (
-        <Vide>Aucun élève n’a encore reçu ni fait cette activité. Assignez-la depuis son aperçu.</Vide>
+        <Vide>{groupe ? `Aucun élève du groupe « ${groupe.nom} » n’a encore reçu ni fait cette activité.` : "Aucun élève n’a encore reçu ni fait cette activité. Assignez-la depuis son aperçu."}</Vide>
       ) : (
         <>
           <section className="carte">

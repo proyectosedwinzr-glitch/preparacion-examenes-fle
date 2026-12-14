@@ -11,6 +11,7 @@ export default function Assigner({ activiteId, activiteIds, eleveId, consignePar
   activiteId?: string; activiteIds?: string[]; eleveId?: string; consigneParDefaut?: string; fermer: () => void;
 }) {
   const { data: liens } = useDonnee(() => backend.liens(), []);
+  const { data: groupes } = useDonnee(() => (eleveId ? Promise.resolve([]) : backend.groupes().catch(() => [])), [eleveId]);
   const eleves = (liens ?? []).filter((l) => l.statut === "actif" && l.eleveId && !l.suspendu);
   const [choisis, setChoisis] = useState<string[]>(eleveId ? [eleveId] : []);
   const [act, setAct] = useState(activiteId ?? "");
@@ -48,6 +49,19 @@ export default function Assigner({ activiteId, activiteIds, eleveId, consignePar
           <fieldset className="choix-eleves">
             <legend>Élèves</legend>
             {eleves.length === 0 && <p className="petit">Aucun élève lié avec un accès actif : invitez d’abord un élève.</p>}
+            {(groupes ?? []).some((g) => g.eleves.some((id) => eleves.some((l) => l.eleveId === id))) && (
+              <div className="groupes-rapides">
+                <span className="petit">Cocher un groupe :</span>
+                {(groupes ?? []).map((g) => {
+                  const membres = eleves.filter((l) => g.eleves.includes(l.eleveId!)).map((l) => l.eleveId!);
+                  return membres.length ? (
+                    <button key={g.id} type="button" className="btn secondaire petit-btn" onClick={() => setChoisis((c) => [...new Set([...c, ...membres])])}>
+                      {g.nom} ({membres.length})
+                    </button>
+                  ) : null;
+                })}
+              </div>
+            )}
             {eleves.length > 1 && (
               <label className="case">
                 <input type="checkbox" checked={choisis.length === eleves.length} onChange={() => setChoisis(choisis.length === eleves.length ? [] : eleves.map((l) => l.eleveId!))} />

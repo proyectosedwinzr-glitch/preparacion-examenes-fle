@@ -264,6 +264,28 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   ok(texteItem.includes("0/1 réussite") && texteItem.includes("« a allé » (1 élève)") && texteItem.includes("À reprendre en classe"),
     "analyse : réussite, erreur fréquente et question à reprendre en classe");
   await shot("15-analyse-classe");
+  // Groupes d’élèves
+  await page.goto(URL + "#/");
+  await page.getByRole("link", { name: "Créer des groupes" }).click();
+  const nouveau = page.getByRole("form", { name: "Nouveau groupe" });
+  await nouveau.getByLabel("Nom du groupe").fill("B1 mardi soir");
+  await nouveau.getByLabel("Lucía Gómez").check();
+  await nouveau.getByRole("button", { name: "Créer le groupe" }).click();
+  await voir("Groupe « B1 mardi soir » créé.", "le professeur crée un groupe d’élèves");
+  await page.getByRole("form", { name: "Groupe B1 mardi soir" }).waitFor();
+  await page.goto(URL + "#/");
+  await page.getByRole("button", { name: "B1 mardi soir (1)" }).click();
+  await page.getByRole("heading", { name: "Groupe « B1 mardi soir »", exact: true }).waitFor();
+  ok((await page.locator(".tableau tbody tr").count()) === 1 && (await page.locator(".tableau tbody tr").first().textContent()).includes("B1 mardi soir"), "accueil : suivi filtré par groupe, colonne « Groupe »");
+  const [dlGroupe] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exporter le suivi (CSV)" }).click()]);
+  const suiviGroupe = require("fs").readFileSync(await dlGroupe.path(), "utf8");
+  ok(/tremplin-suivi-B1-mardi-soir-/.test(dlGroupe.suggestedFilename()) && suiviGroupe.includes("lucia@exemple.com;B1 mardi soir;"), "export CSV du groupe");
+  await shot("16-groupes");
+  await page.goto(URL + "#/activite/b1-ls-relatifs");
+  await page.getByRole("button", { name: "Assigner à mes élèves" }).click();
+  await page.locator(".modale").getByRole("button", { name: "B1 mardi soir (1)" }).click();
+  ok(await page.locator(".modale").getByLabel("Lucía Gómez").isChecked(), "assigner : cocher tout un groupe d’un clic");
+  await page.locator(".modale").getByRole("button", { name: "Annuler" }).click();
   await deconnexion();
   await connexion("eleve", "Lucía Gómez", "lucia@exemple.com");
 

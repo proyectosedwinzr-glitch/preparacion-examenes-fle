@@ -22,6 +22,7 @@ import Legal from "./pages/Legal";
 import Editeur from "./pages/Editeur";
 import CreerActivite from "./pages/CreerActivite";
 import Analyse from "./pages/Analyse";
+import Groupes from "./pages/Groupes";
 import { definirActivitesPerso } from "./data/activities";
 import { estPerso } from "./lib/activitePerso";
 
@@ -148,6 +149,7 @@ function Coquille({ theme: [theme, setTheme], segments }: { theme: Theme; segmen
       case "legal": return <Legal page={s1} />;
       case "editeur": return <Editeur />;
       case "analyse": return profil.role === "professeur" && s1 ? <Analyse key={s1} id={s1} /> : <Accueil />;
+      case "groupes": return profil.role === "professeur" ? <Groupes /> : <Accueil />;
       case "creer": return profil.role === "professeur" ? <CreerActivite key={s1 ?? "nouvelle"} id={s1} /> : <Accueil />;
       default:
         return actif.includes("=") ? <Accueil /> : <p>Page introuvable. <a href="#/">Retour à l’accueil</a></p>;

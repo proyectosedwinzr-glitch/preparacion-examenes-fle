@@ -3,7 +3,7 @@ import { backend } from "../lib/instance";
 import { useDonnee, useProfil } from "../lib/hooks";
 import { planAmelioration } from "../lib/ai";
 import { COMPETENCES, NIVEAUX, type Tentative } from "../lib/types";
-import { csv, dateFr, jourLocal, pct, statistiques, taux, telechargerTexte, TEST_NIVEAU_ID } from "../lib/util";
+import { csv, dateFr, jourLocal, pct, slug, statistiques, taux, telechargerTexte, TEST_NIVEAU_ID } from "../lib/util";
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 import CorrectionVue from "../components/CorrectionVue";
 import PlanVue from "../components/PlanVue";
@@ -131,7 +131,7 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
         <div className="titre-ligne">
           <h2>Historique</h2>
           {toutes.length > 0 && (
-            <button className="btn secondaire petit-btn" onClick={() => telechargerTexte(`tremplin-resultats-${(nomEleve ?? profil.nom).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-")}-${jourLocal()}.csv`, csv([
+            <button className="btn secondaire petit-btn" onClick={() => telechargerTexte(`tremplin-resultats-${slug(nomEleve ?? profil.nom)}-${jourLocal()}.csv`, csv([
               ["Date", "Activité", "Niveau", "Compétence", "Résultat", "Sur", "Réussite (%)", "Note du professeur (/20)", "Commentaire du professeur"],
               ...toutes.map((t) => {
                 const note = t.max > 0 || t.noteProf != null; // une production pas encore corrigée n’a pas de note
