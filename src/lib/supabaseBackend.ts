@@ -371,10 +371,12 @@ export class SupabaseBackend implements Backend {
       ? await this.client.from("activites_perso").update({ contenu }).eq("id", a.id.slice(PREFIXE_PERSO.length)).select("id").single()
       : await this.client.from("activites_perso").insert({ contenu }).select("id").single();
     if (res.error) throw new Error(abonnementValide(moi) ? "Activité non enregistrée : réessayez dans un instant." : "Votre accès doit être actif pour créer ou modifier une activité.");
+    this.notifier(); // sans attendre le temps réel : la liste des activités se recharge tout de suite
     return { ...propre, id: PREFIXE_PERSO + (res.data as Ligne).id };
   }
 
   async supprimerActivitePerso(id: string) {
     ok(await this.client.from("activites_perso").delete().eq("id", id.slice(PREFIXE_PERSO.length)));
+    this.notifier();
   }
 }

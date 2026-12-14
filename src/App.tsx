@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { backend } from "./lib/instance";
 import { AppCtx, useDonnee, useProfil, useRoute } from "./lib/hooks";
 import type { Profil } from "./lib/types";
@@ -112,7 +112,8 @@ function Coquille({ theme: [theme, setTheme], segments }: { theme: Theme; segmen
   const nonLus = Object.values(parPersonne ?? {}).reduce((a, b) => a + b, 0);
   // Activités créées par le professeur (ou par les professeurs de l’élève) : chargées une fois, tenues à jour.
   const { data: perso } = useDonnee(() => backend.activitesPerso().catch(() => []), [profil.id]);
-  definirActivitesPerso(perso ?? []);
+  // Le registre n’est remplacé que lorsqu’une liste fraîche arrive (pas à chaque rendu).
+  useMemo(() => definirActivitesPerso(perso ?? []), [perso]);
   const onglets = ongletsPour(profil, nonLus);
   const [plus, setPlus] = useState(false);
   const fermerPlus = useCallback(() => setPlus(false), []);
