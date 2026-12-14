@@ -1,4 +1,6 @@
 import { abonnementValide, JOURS_ESSAI, MSG_ACCES_EXPIRE, type Backend } from "./backend";
+import type { Activite } from "../data/activities";
+import { estPerso, MAX_ACTIVITES_PERSO, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
 import type { CodeActivation, Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 
 const CLE = "tremplin-demo-v1";
@@ -12,9 +14,10 @@ interface Db {
   messages: Message[];
   plans: PlanIA[];
   codes: (CodeActivation & { utilisePar?: string })[];
+  activitesPerso: { id: string; professeurId: string; contenu: unknown; creeLe: string; modifieLe: string }[];
 }
 
-const vide = (): Db => ({ session: null, profils: [], liens: [], tentatives: [], devoirs: [], messages: [], plans: [], codes: [] });
+const vide = (): Db => ({ session: null, profils: [], liens: [], tentatives: [], devoirs: [], messages: [], plans: [], codes: [], activitesPerso: [] });
 
 function lire(): Db {
   try {
@@ -167,6 +170,7 @@ export class LocalBackend implements Backend {
     db.messages = db.messages.filter((m) => m.deId !== moi.id && m.aId !== moi.id);
     db.plans = db.plans.filter((p) => p.eleveId !== moi.id);
     for (const c of db.codes) if (c.utilisePar === moi.id) c.utilisePar = undefined;
+    db.activitesPerso = db.activitesPerso.filter((r) => r.professeurId !== moi.id);
     db.session = null;
     this.ecrire(db);
   }
@@ -358,6 +362,43 @@ export class LocalBackend implements Backend {
     const db = lire();
     if (!this.peutLire(db, eleveId)) return null;
     return db.plans.find((p) => p.eleveId === eleveId) ?? null;
+  }
+
+  async activitesPerso() {
+    const db = lire();
+    const moi = this.moi(db);
+    return db.activitesPerso
+      .filter((r) => r.professeurId === moi.id || this.lienOperationnel(db, r.professeurId, moi.id))
+      .sort((a, b) => b.modifieLe.localeCompare(a.modifieLe))
+      .map((r) => normaliserActivite(r.contenu, PREFIXE_PERSO + r.id))
+      .filter((a): a is Activite => !!a);
+  }
+
+  async enregistrerActivitePerso(a: Activite) {
+    const db = lire();
+    const moi = this.moi(db);
+    if (moi.role !== "professeur") throw new Error("Seul un professeur peut créer des activités.");
+    if (!abonnementValide(moi)) throw new Error("Votre accès doit être actif pour créer ou modifier une activité.");
+    const propre = normaliserActivite({ ...a, auteur: moi.nom }, a.id);
+    if (!propre) throw new Error("Activité incomplète : vérifiez le titre, le niveau et le contenu.");
+    const { id: _id, ...contenu } = propre;
+    let ligne = estPerso(a.id) ? db.activitesPerso.find((r) => PREFIXE_PERSO + r.id === a.id) : undefined;
+    if (ligne && ligne.professeurId !== moi.id) throw new Error("Cette activité appartient à un autre professeur.");
+    if (ligne) Object.assign(ligne, { contenu, modifieLe: maintenant() });
+    else {
+      if (db.activitesPerso.filter((r) => r.professeurId === moi.id).length >= MAX_ACTIVITES_PERSO) throw new Error(`Limite atteinte : ${MAX_ACTIVITES_PERSO} activités par professeur.`);
+      ligne = { id: uid(), professeurId: moi.id, contenu, creeLe: maintenant(), modifieLe: maintenant() };
+      db.activitesPerso.push(ligne);
+    }
+    this.ecrire(db);
+    return { ...propre, id: PREFIXE_PERSO + ligne.id };
+  }
+
+  async supprimerActivitePerso(id: string) {
+    const db = lire();
+    const moi = this.moi(db);
+    db.activitesPerso = db.activitesPerso.filter((r) => !(PREFIXE_PERSO + r.id === id && r.professeurId === moi.id));
+    this.ecrire(db);
   }
 
   private editeur(db: Db): Profil {

@@ -1,5 +1,7 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
 import { abonnementValide, MSG_ACCES_EXPIRE, type Backend } from "./backend";
+import type { Activite } from "../data/activities";
+import { estPerso, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
 import type { CodeActivation, Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -352,5 +354,27 @@ export class SupabaseBackend implements Backend {
       liensActifs: r.liens_actifs, codesLibres: r.codes_libres, codesUtilises: r.codes_utilises,
       activites30j: r.activites_30j, appelsIaMois: r.appels_ia_mois,
     };
+  }
+
+  async activitesPerso() {
+    const lignes = ok(await this.client.from("activites_perso").select("id, contenu").order("modifie_le", { ascending: false })) as Ligne[];
+    return lignes.map((r) => normaliserActivite(r.contenu, PREFIXE_PERSO + r.id)).filter((a): a is Activite => !!a);
+  }
+
+  async enregistrerActivitePerso(a: Activite) {
+    const moi = await this.profilCourant();
+    if (!moi || moi.role !== "professeur") throw new Error("Seul un professeur peut créer des activités.");
+    const propre = normaliserActivite({ ...a, auteur: moi.nom }, a.id);
+    if (!propre) throw new Error("Activité incomplète : vérifiez le titre, le niveau et le contenu.");
+    const { id: _id, ...contenu } = propre;
+    const res = estPerso(a.id)
+      ? await this.client.from("activites_perso").update({ contenu }).eq("id", a.id.slice(PREFIXE_PERSO.length)).select("id").single()
+      : await this.client.from("activites_perso").insert({ contenu }).select("id").single();
+    if (res.error) throw new Error(abonnementValide(moi) ? "Activité non enregistrée : réessayez dans un instant." : "Votre accès doit être actif pour créer ou modifier une activité.");
+    return { ...propre, id: PREFIXE_PERSO + (res.data as Ligne).id };
+  }
+
+  async supprimerActivitePerso(id: string) {
+    ok(await this.client.from("activites_perso").delete().eq("id", id.slice(PREFIXE_PERSO.length)));
   }
 }

@@ -175,6 +175,33 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await shot("12-assigner");
   await page.locator(".modale").getByRole("button", { name: "Envoyer" }).click();
   await voir("6 devoirs envoyés.", "examen blanc complet assigné (6 épreuves)");
+  // Activité créée par le professeur
+  await page.goto(URL + "#/activites");
+  await page.getByRole("link", { name: "Créer une activité" }).click();
+  await page.getByLabel("Titre", { exact: true }).fill("Le passé composé au marché");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await voir("Question 1 : écrivez l’énoncé et au moins deux réponses différentes.", "création d’activité : le formulaire signale ce qui manque");
+  await page.getByLabel("Énoncé").fill("Hier, Paul ___ au marché avec sa sœur.");
+  await page.getByLabel(/Réponses \(une par ligne/).fill("est allé\na allé\nest allée");
+  await page.getByLabel("Explication montrée après la réponse").fill("Aller se conjugue avec être ; le participe s’accorde avec le sujet : Paul est allé.");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await voir("Activité enregistrée", "le professeur crée sa propre activité (QCM)");
+  await shot("13-creer-activite");
+  await page.getByRole("button", { name: "Assigner à mes élèves" }).click();
+  await page.locator(".modale").getByLabel("Lucía Gómez").check();
+  await page.locator(".modale").getByRole("button", { name: "Envoyer" }).click();
+  await voir("Devoir envoyé.", "l’activité créée s’assigne comme celles de la banque");
+  await page.goto(URL + "#/activites");
+  await page.getByLabel("Origine").selectOption("perso");
+  ok((await page.locator(".mini-carte").count()) === 1 && (await page.locator(".mini-carte").first().textContent()).includes("Mon activité"), "filtre « Mes activités » dans la banque");
+  await page.locator(".mini-carte").first().getByRole("link", { name: "Modifier" }).click();
+  await page.getByLabel("Durée (min)").fill("5");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await voir("Activité enregistrée", "le professeur modifie son activité");
+  await page.goto(URL + "#/activite/b1-ls-relatifs");
+  await page.getByRole("link", { name: "Adapter" }).click();
+  await voir("adaptez-la librement, l’original de la banque ne change pas", "adapter une activité de la banque : copie modifiable");
+  ok((await page.getByLabel("Titre", { exact: true }).inputValue()).length > 0 && (await page.locator(".bloc-item").count()) > 1, "la copie reprend le titre et les questions de l’original");
   await deconnexion();
 
   // 9. Élève : retour du professeur, message non lu, devoir, examens blancs
@@ -204,6 +231,14 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.getByLabel("Votre question").fill("Quand faut-il employer le subjonctif ?");
   await page.getByRole("button", { name: "Envoyer" }).click();
   await voir("Fiche B2 : Le subjonctif", "tuteur sans IA : il renvoie vers la bonne fiche");
+  await page.goto(URL + "#/");
+  await page.getByRole("link", { name: "Le passé composé au marché" }).click();
+  await voir("Activité d’Edwin Martín", "l’élève ouvre l’activité créée par son professeur");
+  await page.getByRole("radio", { name: "est allé", exact: true }).check();
+  await page.getByRole("button", { name: "Valider mes réponses" }).click();
+  await page.getByRole("heading", { name: /Résultat.*1 \/ 1/ }).waitFor();
+  await voir("le participe s’accorde avec le sujet", "bonne réponse reconnue, explication du professeur affichée");
+  await voir("devoir rendu à votre professeur", "devoir de l’activité créée rendu");
 
   // 10. Données personnelles : export puis suppression du compte
   await page.goto(URL + "#/compte");

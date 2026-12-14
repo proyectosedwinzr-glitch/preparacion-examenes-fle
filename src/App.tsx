@@ -20,6 +20,9 @@ import Revisions from "./pages/Revisions";
 import TestNiveau from "./pages/TestNiveau";
 import Legal from "./pages/Legal";
 import Editeur from "./pages/Editeur";
+import CreerActivite from "./pages/CreerActivite";
+import { definirActivitesPerso } from "./data/activities";
+import { estPerso } from "./lib/activitePerso";
 
 type Onglet = { chemin: string; label: string; icone: string; mobile?: boolean; court?: string; pastille?: number };
 
@@ -107,6 +110,9 @@ function Coquille({ theme: [theme, setTheme], segments }: { theme: Theme; segmen
   const { profil } = useProfil();
   const { data: parPersonne } = useDonnee(() => backend.nonLus().catch(() => ({}) as Record<string, number>), [profil.id]);
   const nonLus = Object.values(parPersonne ?? {}).reduce((a, b) => a + b, 0);
+  // Activités créées par le professeur (ou par les professeurs de l’élève) : chargées une fois, tenues à jour.
+  const { data: perso } = useDonnee(() => backend.activitesPerso().catch(() => []), [profil.id]);
+  definirActivitesPerso(perso ?? []);
   const onglets = ongletsPour(profil, nonLus);
   const [plus, setPlus] = useState(false);
   const fermerPlus = useCallback(() => setPlus(false), []);
@@ -120,6 +126,7 @@ function Coquille({ theme: [theme, setTheme], segments }: { theme: Theme; segmen
   }, [actif]);
 
   const page = (() => {
+    if ((s0 === "activite" || s0 === "creer") && s1 && estPerso(s1) && perso === undefined) return <p className="petit">Chargement de l’activité…</p>;
     switch (s0) {
       case undefined: return <Accueil />;
       case "examens": return <Examens key={s1} id={s1} />;
@@ -138,6 +145,7 @@ function Coquille({ theme: [theme, setTheme], segments }: { theme: Theme; segmen
       case "eleve": return <EleveDetail key={s1} id={s1} />;
       case "legal": return <Legal page={s1} />;
       case "editeur": return <Editeur />;
+      case "creer": return profil.role === "professeur" ? <CreerActivite key={s1 ?? "nouvelle"} id={s1} /> : <Accueil />;
       default:
         return actif.includes("=") ? <Accueil /> : <p>Page introuvable. <a href="#/">Retour à l’accueil</a></p>;
     }

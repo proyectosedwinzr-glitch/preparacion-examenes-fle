@@ -27,6 +27,8 @@ interface Base {
   theme: string;
   duree: number; // minutes
   consigne: string;
+  /** Nom du professeur, pour les activités qu’il a créées lui-même. */
+  auteur?: string;
 }
 
 export type Activite =

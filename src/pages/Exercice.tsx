@@ -5,11 +5,12 @@ import { backend } from "../lib/instance";
 import { useProfil, useRoute } from "../lib/hooks";
 import { corriger, corrigerOral } from "../lib/ai";
 import type { CorrectionIA } from "../lib/types";
-import { compterMots, melanger, typo, verifier, type Verdict } from "../lib/util";
+import { compterMots, deNom, melanger, typo, verifier, type Verdict } from "../lib/util";
 import { Badge, BadgeComp, Paragraphes, T } from "../components/ui";
 import CorrectionVue from "../components/CorrectionVue";
 import Lecteur from "../components/Lecteur";
 import Assigner from "../components/Assigner";
+import { estPerso } from "../lib/activitePerso";
 
 type Enregistrer = (score: number, max: number, extra?: { reponses?: Record<string, string>; production?: string; correction?: CorrectionIA }) => Promise<void>;
 
@@ -48,12 +49,18 @@ export default function Exercice({ id }: { id: string }) {
       <header>
         <div className="badges">
           <Badge>{a.niveau}</Badge> <BadgeComp c={a.competence} /> <span className="petit">{a.theme} · environ {a.duree} min</span>
+          {a.auteur && <Badge ton="info">Activité {deNom(a.auteur)}</Badge>}
         </div>
         <div className="titre-ligne">
           <h1><T>{a.titre}</T></h1>
-          {apercu && <button className="btn" onClick={() => setAssigner(true)}>Assigner à mes élèves</button>}
+          {apercu && (
+            <div className="actions">
+              {estPerso(a.id) ? <a className="btn secondaire" href={`#/creer/${a.id}`}>Modifier</a> : <a className="btn secondaire" href={`#/creer?depuis=${a.id}`}>Adapter</a>}
+              <button className="btn" onClick={() => setAssigner(true)}>Assigner à mes élèves</button>
+            </div>
+          )}
         </div>
-        <p className="petit">Examens : {nomsExamens(a)}</p>
+        {a.examens.length > 0 && <p className="petit">Examens : {nomsExamens(a)}</p>}
         {apercu && <p className="note">Aperçu professeur : vous pouvez faire l’activité, rien n’est enregistré.</p>}
         {devoirId && <p className="note">Devoir de votre professeur.</p>}
         <p className="consigne"><T>{a.consigne}</T></p>

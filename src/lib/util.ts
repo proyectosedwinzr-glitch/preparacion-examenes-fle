@@ -19,6 +19,9 @@ export function typo(t: string): string {
 const sansAccents = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /** Normalise une réponse : casse, apostrophes, espaces. Les accents restent significatifs. */
+/** « de Marc », « d’Edwin » : élision devant une voyelle ou un h muet. */
+export const deNom = (nom: string) => (/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(nom) ? `d’${nom}` : `de ${nom}`);
+
 export function normaliser(s: string): string {
   return s.trim().toLowerCase().replace(/['`´]/g, "’").replace(/\s+/g, " ").replace(/[.!?]$/, "");
 }

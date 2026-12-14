@@ -376,3 +376,12 @@ audio { display: block; margin-top: 0.75rem; width: 100%; }
 @media (max-width: 860px) { .chiffres-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .choix-eleves { border: 1px solid var(--bord); border-radius: 10px; padding: 0.4rem 0.9rem 0.6rem; margin: 0 0 0.9rem; max-height: 14rem; overflow-y: auto; }
 .choix-eleves legend { font-weight: 600; padding: 0 0.3rem; }
+.formulaire-activite fieldset { border: 1px solid var(--bord); border-radius: 10px; padding: 0.4rem 0.9rem 0.7rem; margin: 0 0 0.9rem; }
+.formulaire-activite legend { font-weight: 600; padding: 0 0.3rem; }
+.champs-ligne { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.champs-ligne > .champ { flex: 1 1 10rem; }
+.choix-type { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choix-type label { border: 1px solid var(--bord); border-radius: 999px; padding: 0.35rem 0.85rem; cursor: pointer; }
+.choix-type label.actif { border-color: var(--primaire); background: color-mix(in srgb, var(--primaire) 12%, transparent); font-weight: 600; }
+.choix-examens { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; }
+.bloc-item .btn-lien { margin-top: -0.3rem; }

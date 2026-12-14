@@ -1,3 +1,4 @@
+import type { Activite } from "../data/activities";
 import type { CodeActivation, Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 
 /**
@@ -56,6 +57,12 @@ export interface Backend {
   genererCodes(o: { nombre: number; jours: number; lot?: string; role?: Role; valableJours?: number }): Promise<string[]>;
   codes(lot?: string): Promise<CodeActivation[]>;
   statistiquesEditeur(): Promise<StatsEditeur>;
+
+  // Activités créées par le professeur (identifiants « perso-… ») : les siennes, ou celles de ses professeurs pour un élève.
+  activitesPerso(): Promise<Activite[]>;
+  /** Crée l’activité (identifiant vide ou hors « perso-… ») ou la met à jour ; renvoie la version enregistrée. */
+  enregistrerActivitePerso(a: Activite): Promise<Activite>;
+  supprimerActivitePerso(id: string): Promise<void>;
 }
 
 /** Accès valable = essai en cours ou période payée non échue. */

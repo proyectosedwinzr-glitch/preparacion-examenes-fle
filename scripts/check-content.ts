@@ -1,5 +1,5 @@
 // Vérifie la cohérence du contenu pédagogique : npm run check:content
-import { ACTIVITES } from "../src/data/activities.ts";
+import { ACTIVITES, type Activite } from "../src/data/activities.ts";
 import { NIVEAUX_CECRL } from "../src/data/levels.ts";
 import { EXAMENS } from "../src/data/exams.ts";
 import { EXAMENS_BLANCS } from "../src/data/examensBlancs.ts";
@@ -10,6 +10,8 @@ import { TEST_NIVEAU, estimerNiveau } from "../src/data/testNiveau.ts";
 import { planLocal, prochaineEtape, resoudreRef, suggestions } from "../src/lib/plan.ts";
 import { rechercher } from "../src/lib/recherche.ts";
 import { decouper } from "../src/lib/voix.ts";
+import { normaliserActivite, problemesActivite } from "../src/lib/activitePerso.ts";
+import { deNom } from "../src/lib/util.ts";
 
 const erreurs: string[] = [];
 const ids = new Set<string>();
@@ -131,6 +133,28 @@ if (droites) erreurs.push(`Apostrophes droites à remplacer par ’ : ${[...new 
 if (/[^\n ]  +[^ ]/.test(texte.replace(/\\n/g, "\n"))) erreurs.push("Doubles espaces détectées");
 
 const parNiveau = Object.fromEntries(NIVEAUX_CECRL.map((n) => [n.niveau, ACTIVITES.filter((a) => a.niveau === n.niveau).length]));
+// Activités créées par les professeurs : le contenu venu de la base est remis en forme ou écarté.
+{
+  const q = normaliserActivite({ type: "qcm", titre: " QCM ", niveau: "A2", competence: "CE", examens: ["delf", "inconnu"], items: [{ q: "Q ?", options: ["b", "a", "b", ""], bonne: 2, explication: "" }],
+    support: { nature: "audio", titre: "", contenu: "Bonjour.", fichierAudio: "https://exemple.com/x.mp3" } }, "perso-1");
+  if (!q || q.type !== "qcm" || q.titre !== "QCM" || q.examens.join() !== "delf" || q.items[0].options.join() !== "b,a" || q.items[0].bonne !== 0 || !q.support || "fichierAudio" in q.support)
+    erreurs.push("normaliserActivite : QCM mal remis en forme (doublons, bonne réponse, examen inconnu, fichier audio externe)");
+  const t = normaliserActivite({ type: "trous", titre: "T", niveau: "B1", competence: "LS", phrases: [{ texte: "Il ____ là.", reponses: ["est"] }, { texte: "Deux ___ trous ___.", reponses: ["x"] }] }, "perso-2");
+  if (!t || t.type !== "trous" || t.phrases.length !== 1 || t.phrases[0].texte !== "Il ___ là.") erreurs.push("normaliserActivite : texte à trous mal remis en forme");
+  for (const [brut, quoi] of [["x", "texte brut"], [{ type: "script", titre: "T", niveau: "A1", competence: "CE" }, "type inconnu"], [{ type: "qcm", titre: "", niveau: "A1", competence: "CE", items: [{ q: "Q", options: ["a", "b"], bonne: 0 }] }, "sans titre"],
+    [{ type: "qcm", titre: "T", niveau: "Z9", competence: "CE", items: [{ q: "Q", options: ["a", "b"], bonne: 0 }] }, "niveau inconnu"], [{ type: "oral", titre: "T", niveau: "B2", competence: "PO", points: [] }, "tâche orale sans point à traiter"]] as const)
+    if (normaliserActivite(brut, "perso-3")) erreurs.push(`normaliserActivite : une activité invalide (${quoi}) est acceptée`);
+  if (problemesActivite({ type: "trous", titre: "", phrases: [{ texte: "sans trou", reponses: ["x"] }] }).length !== 2) erreurs.push("problemesActivite : problèmes mal signalés");
+  // Toute activité de la banque peut être adaptée par un professeur sans perte.
+  for (const a of ACTIVITES) {
+    const n = normaliserActivite(a, a.id);
+    const long = (x: Activite | null) => JSON.stringify(x && "documents" in x ? x.documents : null).length + (x && "support" in x && x.support ? x.support.contenu.length : 0);
+    if (!n) erreurs.push(`${a.id} : refusée par normaliserActivite (adaptation impossible)`);
+    else if (long(n) !== long(a)) erreurs.push(`${a.id} : documents tronqués par normaliserActivite`);
+  }
+  if (deNom("Edwin") !== "d’Edwin" || deNom("Marc") !== "de Marc" || deNom("Hélène") !== "d’Hélène") erreurs.push("deNom : élision incorrecte");
+}
+
 console.log(`${ACTIVITES.length} activités`, parNiveau, `· ${NIVEAUX_CECRL.reduce((s, n) => s + n.fiches.length, 0)} fiches · ${THEMES.length} révisions · ${EXAMENS_BLANCS.length} examens blancs · ${TEST_NIVEAU.length} questions de test · ${EXAMENS.length} examens`);
 if (erreurs.length) {
   console.error(erreurs.map((e) => "✗ " + e).join("\n"));
