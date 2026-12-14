@@ -19,10 +19,16 @@ import ExamensBlancs from "./pages/ExamensBlancs";
 import Revisions from "./pages/Revisions";
 import TestNiveau from "./pages/TestNiveau";
 import Legal from "./pages/Legal";
+import Editeur from "./pages/Editeur";
 
 type Onglet = { chemin: string; label: string; icone: string; mobile?: boolean; court?: string; pastille?: number };
 
 function ongletsPour(p: Profil, nonLus: number): Onglet[] {
+  const editeur: Onglet[] = p.editeur ? [{ chemin: "editeur", label: "Éditeur", icone: "★" }] : [];
+  return [...ongletsRole(p, nonLus), ...editeur];
+}
+
+function ongletsRole(p: Profil, nonLus: number): Onglet[] {
   return p.role === "eleve"
     ? [
         { chemin: "", label: "Accueil", icone: "⌂", mobile: true },
@@ -131,6 +137,7 @@ function Coquille({ theme: [theme, setTheme], segments }: { theme: Theme; segmen
       case "compte": return <Compte />;
       case "eleve": return <EleveDetail key={s1} id={s1} />;
       case "legal": return <Legal page={s1} />;
+      case "editeur": return <Editeur />;
       default:
         return actif.includes("=") ? <Accueil /> : <p>Page introuvable. <a href="#/">Retour à l’accueil</a></p>;
     }

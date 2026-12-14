@@ -1,4 +1,4 @@
-import type { Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, Tentative } from "./types";
+import type { CodeActivation, Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 
 /**
  * Contrat unique d’accès aux données. Deux implémentations :
@@ -51,6 +51,11 @@ export interface Backend {
   // Plan d’amélioration
   enregistrerPlan(texte: string, contenu?: PlanStructure): Promise<PlanIA>;
   plan(eleveId: string): Promise<PlanIA | null>;
+
+  // Espace éditeur (comptes désignés par l’éditeur de Tremplin)
+  genererCodes(o: { nombre: number; jours: number; lot?: string; role?: Role; valableJours?: number }): Promise<string[]>;
+  codes(lot?: string): Promise<CodeActivation[]>;
+  statistiquesEditeur(): Promise<StatsEditeur>;
 }
 
 /** Accès valable = essai en cours ou période payée non échue. */

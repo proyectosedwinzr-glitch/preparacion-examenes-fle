@@ -207,6 +207,33 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.waitForSelector(".connexion");
   ok(true, "suppression du compte : retour à la page de connexion");
 
+  // 10 bis. Espace éditeur : créer des codes, les vendre, suivre leur usage
+  await connexion("professeur", "Edwin (éditeur)", "editeur@exemple.com");
+  await page.getByRole("link", { name: "Éditeur" }).first().click();
+  await page.getByRole("heading", { name: "Espace éditeur" }).waitFor();
+  await page.getByLabel("Nombre de codes").fill("3");
+  await page.getByLabel("Nom du lot").fill("pilote-test");
+  await page.getByRole("button", { name: "Créer les codes" }).click();
+  await voir("3 codes créés", "l’éditeur crée un lot de 3 codes réservés aux élèves");
+  const codesCrees = (await page.getByLabel("Codes créés").inputValue()).split("\n");
+  ok(codesCrees.length === 3 && codesCrees.every((c) => /^TR-[A-Z2-9]{5}-[A-Z2-9]{5}$/.test(c)), "format des codes : TR-XXXXX-XXXXX");
+  await shot("11-editeur");
+  await deconnexion();
+  await connexion("eleve", "Nora", "nora@exemple.com");
+  await page.goto(URL + "#/compte");
+  await page.getByLabel("Code d’activation").fill(codesCrees[0].toLowerCase().replace(/-/g, " "));
+  await page.getByRole("button", { name: "Activer le code" }).click();
+  await voir("Code accepté", "une élève active un code vendu (saisie en minuscules, sans tirets)");
+  await page.getByLabel("Code d’activation").fill(codesCrees[0]);
+  await page.getByRole("button", { name: "Activer le code" }).click();
+  await voir("Code invalide ou déjà utilisé", "un code ne sert qu’une fois");
+  await deconnexion();
+  await connexion("professeur", "Edwin (éditeur)", "editeur@exemple.com");
+  await page.goto(URL + "#/editeur");
+  await voir("par nora@exemple.com", "l’éditeur voit quel compte a utilisé le code");
+  ok((await page.locator(".chiffre").nth(5).textContent()) === "1", "statistiques : 1 code utilisé");
+  await deconnexion();
+
   // 11. Pages de contenu, téléphone et thème sombre
   await connexion("professeur", "Edwin Martín", "prof@exemple.com");
   ok((await page.getByText("Aucun élève lié pour l’instant").count()) === 1, "après suppression de l’élève, ses données ne sont plus visibles");

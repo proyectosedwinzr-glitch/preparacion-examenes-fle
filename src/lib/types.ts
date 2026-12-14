@@ -32,6 +32,32 @@ export interface Profil {
   abonnement: Abonnement;
   /** Date ISO de fin de l’essai ou de la période payée. */
   abonnementFin: string;
+  /** Compte de l’éditeur de Tremplin : accès à l’espace éditeur (codes, statistiques). */
+  editeur?: boolean;
+}
+
+/** Code d’activation, vu depuis l’espace éditeur. */
+export interface CodeActivation {
+  code: string;
+  jours: number;
+  role?: Role;
+  lot?: string;
+  creeLe: string;
+  expireLe?: string;
+  utiliseLe?: string;
+  utiliseParEmail?: string;
+}
+
+export interface StatsEditeur {
+  eleves: number;
+  professeurs: number;
+  accesActifs: number;
+  essaisEnCours: number;
+  liensActifs: number;
+  codesLibres: number;
+  codesUtilises: number;
+  activites30j: number;
+  appelsIaMois: number;
 }
 
 export type StatutLien = "en_attente" | "actif" | "refuse";

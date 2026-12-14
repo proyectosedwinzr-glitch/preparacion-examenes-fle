@@ -21,7 +21,7 @@ Ya está activa en `https://proyectosedwinzr-glitch.github.io/preparacion-examen
 ## B. Base de datos y cuentas (Supabase), 20 minutos
 
 1. Crea una cuenta en [supabase.com](https://supabase.com) y un proyecto nuevo (región: São Paulo, la más cercana a Colombia). El plan gratuito basta para empezar.
-2. **SQL Editor → New query**: pega todo el contenido de `supabase/migrations/001_init.sql` y pulsa **Run**. Repite con `supabase/migrations/002_acces_codes_plan.sql`, en ese orden.
+2. **SQL Editor → New query**: pega todo el contenido de `supabase/migrations/001_init.sql` y pulsa **Run**. Repite, en este orden, con todos los archivos siguientes de `supabase/migrations/` (`002_…`, `003_…`, etc.).
 3. **Authentication → URL Configuration**: en *Site URL* pon la dirección de la demo (o tu dominio) y añádela también en *Redirect URLs*.
 4. **Authentication → Email Templates → Magic Link**: traduce el asunto y el texto del correo al francés (por ejemplo: «Votre lien de connexion à Tremplin FLE»).
 5. **Project Settings → API**: copia la *Project URL* y la clave *anon public*.
@@ -72,6 +72,16 @@ La mayoría de los alumnos no agotarán la cuota. Para un precio bajo, una opci�
 ## D. Vender el acceso con códigos de activación (sin proveedor de pago)
 
 Es la forma más sencilla de empezar a cobrar desde Colombia: cobras por el medio que prefieras (transferencia, Nequi, Daviplata, una plataforma de venta) y entregas un código.
+
+**Con el espacio del editor (recomendado).** Crea tu propia cuenta en la aplicación y, una sola vez, declárala como editor en **SQL Editor** (cambia la dirección por la tuya):
+
+```sql
+insert into editeurs (user_id) select id from profils where email = 'tu@correo.com';
+```
+
+Al volver a abrir la aplicación aparece la pestaña **Éditeur**: creas lotes de códigos (cantidad, duración, para alumnos o para profesores, fecha límite de uso), los copias o exportas en CSV, ves cuáles se han usado y por quién, y consultas las cifras clave (cuentas, accesos activos, actividad, consultas a la IA).
+
+**Directamente en SQL (alternativa).**
 
 1. En Supabase, **SQL Editor**, genera los códigos:
 

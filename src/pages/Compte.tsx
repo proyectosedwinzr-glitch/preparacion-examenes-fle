@@ -88,7 +88,7 @@ export default function Compte() {
         {msgCode && <p className={msgCode.ok ? "succes" : "erreur"} role="status">{msgCode.t}</p>}
         <p className="petit">
           Les codes d’activation s’achètent auprès de votre professeur ou de l’éditeur de Tremplin ; chaque code ajoute une durée d’accès à la fin de l’accès en cours.
-          {backend.mode === "demo" && <> En démonstration, essayez : {Object.keys(CODES_DEMO).join(", ")} (le dernier simule un accès expiré).</>}
+          {backend.mode === "demo" && <> En démonstration, essayez : {Object.keys(CODES_DEMO).join(", ")} (le dernier simule un accès expiré). Un compte dont l’adresse commence par « editeur » ouvre l’espace éditeur, où l’on crée de vrais codes à usage unique.</>}
         </p>
       </section>
 

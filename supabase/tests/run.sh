@@ -8,6 +8,6 @@ psql -q -d tremplin_test -f 00-stub-supabase.sql 2>&1 | grep -v "already exists"
 for m in ../migrations/*.sql; do
   psql -q -d tremplin_test -v ON_ERROR_STOP=1 -f "$m"
 done
-for t in rls.sql acces.sql; do
+for t in rls.sql acces.sql editeur.sql; do
   psql -q -d tremplin_test -v ON_ERROR_STOP=1 -f "$t" 2>&1 | grep -E "✓|✗|ERROR|tests sont passés" | sed 's/^.*NOTICE:  //'
 done

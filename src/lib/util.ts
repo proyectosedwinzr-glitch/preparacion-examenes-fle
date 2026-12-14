@@ -125,6 +125,30 @@ export function telechargerJson(nom: string, donnees: unknown) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Propose un fichier texte au téléchargement. */
+export function telechargerTexte(nom: string, contenu: string, type = "text/plain") {
+  const url = URL.createObjectURL(new Blob([contenu], { type: `${type};charset=utf-8` }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nom;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Tableau au format CSV lisible par Excel et LibreOffice en français ou en espagnol :
+ * séparateur « ; », guillemets si nécessaire, marque d’ordre des octets pour les accents.
+ */
+export function csv(lignes: (string | number | undefined | null)[][]): string {
+  const cellule = (v: string | number | undefined | null) => {
+    const t = v == null ? "" : String(v);
+    return /[";\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  return "\ufeff" + lignes.map((l) => l.map(cellule).join(";")).join("\r\n");
+}
+
 /** Copie un texte dans le presse-papiers ; renvoie false si le navigateur refuse. */
 export async function copier(texte: string): Promise<boolean> {
   try {

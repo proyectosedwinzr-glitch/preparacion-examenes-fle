@@ -13,7 +13,7 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-Sans configuration, l’application tourne en **mode démonstration** : les données restent dans le navigateur, l’IA renvoie un retour simplifié et le tuteur répond à partir des fiches. On peut créer un compte élève puis un compte professeur dans le même navigateur pour tester le lien. Codes d’activation de démonstration : `DEMO-30`, `DEMO-365`, `DEMO-EXPIRE` (simule un accès expiré).
+Sans configuration, l’application tourne en **mode démonstration** : les données restent dans le navigateur, l’IA renvoie un retour simplifié et le tuteur répond à partir des fiches. On peut créer un compte élève puis un compte professeur dans le même navigateur pour tester le lien. Codes d’activation de démonstration : `DEMO-30`, `DEMO-365`, `DEMO-EXPIRE` (simule un accès expiré). Un compte dont l’adresse commence par `editeur` (par exemple `editeur@exemple.com`) ouvre l’espace éditeur.
 
 ## Vérifications
 
@@ -54,6 +54,7 @@ Les documents de compréhension orale utilisent la synthèse vocale du navigateu
 | Mode démonstration | Même interface de données, stockage local | `src/lib/localBackend.ts` |
 | IA | Fonction serveur : correction de l’écrit, retour sur l’oral (transcription), tuteur, plan structuré ; clé protégée, quota mensuel | `supabase/functions/ia/index.ts`, `src/lib/ai.ts` |
 | Accès payant | Essai, codes d’activation à usage unique, branchement prévu pour un prestataire de paiement | `supabase/migrations/002_acces_codes_plan.sql` |
+| Espace éditeur | Création et suivi des codes par lots, statistiques d’usage (comptes désignés dans la table `editeurs`) | `supabase/migrations/003_espace_editeur.sql`, `src/pages/Editeur.tsx` |
 
 Règles de sécurité clés (dans la base, pas seulement dans l’interface) : un professeur ne lit que les données des élèves liés par un lien accepté **et** dont les deux accès sont valides ; seule la personne invitée peut accepter ; sans accès valide, un élève n’enregistre plus de résultats ; personne ne peut modifier son propre accès, générer des codes, lire le journal des paiements ni écrire la note de son professeur ; la suppression d’un compte efface toutes ses données.
 
@@ -63,8 +64,8 @@ Voir le guide pas à pas (en espagnol) : [docs/PUESTA-EN-LINEA.md](docs/PUESTA-E
 
 ## État des tests
 
-- **Navigateur** (`scripts/e2e.cjs`, mode démonstration) : 45 vérifications — pages légales sans compte, test de niveau, objectif et compte à rebours, invitation à partager, QCM, texte à trous, production écrite, prise de parole transcrite et commentée, cartes de mémorisation et quiz, plan relié aux contenus, menu mobile, accès expiré puis code d’activation, alertes du professeur, filtre « à corriger », commentaire et note, devoir assigné puis retiré, examen blanc assigné, pastille de message non lu, tuteur sans IA, export et suppression du compte, absence de défilement horizontal sur téléphone, aucune erreur JavaScript.
-- **Base de données** (`supabase/tests/`, PostgreSQL 16) : 62 scénarios de sécurité.
+- **Navigateur** (`scripts/e2e.cjs`, mode démonstration) : 51 vérifications, dont l’espace éditeur (création de codes, utilisation unique, suivi) — pages légales sans compte, test de niveau, objectif et compte à rebours, invitation à partager, QCM, texte à trous, production écrite, prise de parole transcrite et commentée, cartes de mémorisation et quiz, plan relié aux contenus, menu mobile, accès expiré puis code d’activation, alertes du professeur, filtre « à corriger », commentaire et note, devoir assigné puis retiré, examen blanc assigné, pastille de message non lu, tuteur sans IA, export et suppression du compte, absence de défilement horizontal sur téléphone, aucune erreur JavaScript.
+- **Base de données** (`supabase/tests/`, PostgreSQL 16) : 74 scénarios de sécurité, dont l’espace éditeur.
 - **Contenu et logique** (`scripts/check-content.ts`) : identifiants, bonnes réponses, typographie, notation façon DELF, estimation du niveau, références du plan, recherche, découpage des dialogues.
 
 **Non testé** : la connexion par lien magique et le temps réel sur un vrai projet Supabase, et les appels réels à l’IA (aucune clé API dans l’environnement de développement).

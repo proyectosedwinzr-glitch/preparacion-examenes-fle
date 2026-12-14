@@ -1,5 +1,5 @@
 import { abonnementValide, JOURS_ESSAI, MSG_ACCES_EXPIRE, type Backend } from "./backend";
-import type { Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, Tentative } from "./types";
+import type { CodeActivation, Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 
 const CLE = "tremplin-demo-v1";
 
@@ -11,9 +11,10 @@ interface Db {
   devoirs: Devoir[];
   messages: Message[];
   plans: PlanIA[];
+  codes: (CodeActivation & { utilisePar?: string })[];
 }
 
-const vide = (): Db => ({ session: null, profils: [], liens: [], tentatives: [], devoirs: [], messages: [], plans: [] });
+const vide = (): Db => ({ session: null, profils: [], liens: [], tentatives: [], devoirs: [], messages: [], plans: [], codes: [] });
 
 function lire(): Db {
   try {
@@ -28,6 +29,17 @@ const uid = () => crypto.randomUUID();
 const maintenant = () => new Date().toISOString();
 const norm = (e: string) => e.trim().toLowerCase();
 const JOUR = 86400000;
+
+/** En démonstration, un compte dont l’adresse commence par « editeur » ouvre l’espace éditeur. */
+export const estEditeurDemo = (email: string) => email.startsWith("editeur");
+
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sans I, O, 0, 1 : pas de confusion à la saisie
+function nouveauCode(): string {
+  const octets = crypto.getRandomValues(new Uint8Array(10));
+  const c = [...octets].map((o) => ALPHABET[o % 32]).join("");
+  return `TR-${c.slice(0, 5)}-${c.slice(5)}`;
+}
+const sansSeparateurs = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 /** Codes acceptés en démonstration (réutilisables). Nombre de jours ajoutés ; 0 = simule un accès expiré. */
 export const CODES_DEMO: Record<string, number> = { "DEMO-30": 30, "DEMO-365": 365, "DEMO-EXPIRE": 0 };
@@ -84,7 +96,7 @@ export class LocalBackend implements Backend {
     let p = db.profils.find((x) => x.email === e);
     if (!p) {
       const fin = new Date(Date.now() + JOURS_ESSAI * JOUR).toISOString();
-      p = { id: uid(), email: e, nom: nom.trim() || e.split("@")[0], role, langueIA: "fr", abonnement: "essai", abonnementFin: fin };
+      p = { id: uid(), email: e, nom: nom.trim() || e.split("@")[0], role, langueIA: "fr", abonnement: "essai", abonnementFin: fin, editeur: estEditeurDemo(e) || undefined };
       db.profils.push(p);
     }
     // Rattache les invitations reçues avant la création du compte.
@@ -121,8 +133,18 @@ export class LocalBackend implements Backend {
     const db = lire();
     const p = this.moi(db);
     const c = code.trim().toUpperCase();
-    if (!(c in CODES_DEMO)) throw new Error("Code invalide ou déjà utilisé.");
-    const jours = CODES_DEMO[c];
+    let jours: number;
+    if (c in CODES_DEMO) {
+      jours = CODES_DEMO[c];
+    } else {
+      // Codes générés dans l’espace éditeur : usage unique, éventuellement réservés à un rôle.
+      const trouve = db.codes.find((x) => sansSeparateurs(x.code) === sansSeparateurs(c));
+      if (!trouve || trouve.utiliseLe || (trouve.expireLe && trouve.expireLe < maintenant())) throw new Error("Code invalide ou déjà utilisé.");
+      if (trouve.role && trouve.role !== p.role) throw new Error(`Ce code est réservé aux comptes ${trouve.role === "eleve" ? "élève" : "professeur"}.`);
+      trouve.utiliseLe = maintenant();
+      trouve.utilisePar = p.id;
+      jours = trouve.jours;
+    }
     if (jours === 0) {
       p.abonnement = "expire";
       p.abonnementFin = maintenant();
@@ -144,6 +166,7 @@ export class LocalBackend implements Backend {
     db.devoirs = db.devoirs.filter((d) => d.eleveId !== moi.id && d.professeurId !== moi.id);
     db.messages = db.messages.filter((m) => m.deId !== moi.id && m.aId !== moi.id);
     db.plans = db.plans.filter((p) => p.eleveId !== moi.id);
+    for (const c of db.codes) if (c.utilisePar === moi.id) c.utilisePar = undefined;
     db.session = null;
     this.ecrire(db);
   }
@@ -335,5 +358,59 @@ export class LocalBackend implements Backend {
     const db = lire();
     if (!this.peutLire(db, eleveId)) return null;
     return db.plans.find((p) => p.eleveId === eleveId) ?? null;
+  }
+
+  private editeur(db: Db): Profil {
+    const moi = this.moi(db);
+    if (!moi.editeur) throw new Error("Réservé à l’éditeur.");
+    return moi;
+  }
+
+  async genererCodes(o: { nombre: number; jours: number; lot?: string; role?: Role; valableJours?: number }) {
+    const db = lire();
+    this.editeur(db);
+    if (!Number.isInteger(o.nombre) || o.nombre < 1 || o.nombre > 500) throw new Error("Nombre de codes : entre 1 et 500 par lot.");
+    if (!Number.isInteger(o.jours) || o.jours < 1 || o.jours > 3660) throw new Error("Durée invalide.");
+    const existants = new Set(db.codes.map((c) => c.code));
+    const nouveaux: string[] = [];
+    while (nouveaux.length < o.nombre) {
+      const c = nouveauCode();
+      if (existants.has(c)) continue;
+      existants.add(c);
+      nouveaux.push(c);
+      db.codes.push({
+        code: c, jours: o.jours, role: o.role, lot: o.lot?.trim() || undefined, creeLe: maintenant(),
+        expireLe: o.valableJours ? new Date(Date.now() + o.valableJours * JOUR).toISOString() : undefined,
+      });
+    }
+    this.ecrire(db);
+    return nouveaux;
+  }
+
+  async codes(lot?: string): Promise<CodeActivation[]> {
+    const db = lire();
+    this.editeur(db);
+    return db.codes
+      .filter((c) => !lot || c.lot === lot)
+      .sort((a, b) => b.creeLe.localeCompare(a.creeLe) || a.code.localeCompare(b.code))
+      .map(({ utilisePar, ...c }) => ({ ...c, utiliseParEmail: db.profils.find((p) => p.id === utilisePar)?.email }));
+  }
+
+  async statistiquesEditeur(): Promise<StatsEditeur> {
+    const db = lire();
+    this.editeur(db);
+    const auj = maintenant();
+    const il30 = new Date(Date.now() - 30 * JOUR).toISOString();
+    return {
+      eleves: db.profils.filter((p) => p.role === "eleve").length,
+      professeurs: db.profils.filter((p) => p.role === "professeur").length,
+      accesActifs: db.profils.filter((p) => abonnementValide(p)).length,
+      essaisEnCours: db.profils.filter((p) => p.abonnement === "essai" && abonnementValide(p)).length,
+      liensActifs: db.liens.filter((l) => l.statut === "actif").length,
+      codesLibres: db.codes.filter((c) => !c.utiliseLe && (!c.expireLe || c.expireLe > auj)).length,
+      codesUtilises: db.codes.filter((c) => c.utiliseLe).length,
+      activites30j: db.tentatives.filter((t) => t.faiteLe > il30).length,
+      appelsIaMois: 0,
+    };
   }
 }

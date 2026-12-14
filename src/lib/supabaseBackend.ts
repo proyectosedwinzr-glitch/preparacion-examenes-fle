@@ -1,6 +1,6 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
 import { abonnementValide, MSG_ACCES_EXPIRE, type Backend } from "./backend";
-import type { Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, Tentative } from "./types";
+import type { CodeActivation, Devoir, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Ligne = Record<string, any>;
@@ -123,6 +123,11 @@ export class SupabaseBackend implements Backend {
     if (this.cache?.id === id) return this.cache;
     const r = await this.client.from("profils").select("*").eq("id", id).maybeSingle();
     this.cache = r.data ? profil(r.data) : null;
+    if (this.cache) {
+      // Migration 003 absente : la fonction n’existe pas et le compte n’est simplement pas éditeur.
+      const e = await this.client.rpc("est_editeur");
+      this.cache.editeur = e.data === true || undefined;
+    }
     return this.cache;
   }
 
@@ -149,13 +154,13 @@ export class SupabaseBackend implements Backend {
     if ("examenVise" in p) maj.examen_vise = p.examenVise || null;
     if ("dateExamen" in p) maj.date_examen = p.dateExamen || null;
     const r = ok(await this.client.from("profils").update(maj).eq("id", id).select("*").single());
-    this.cache = profil(r);
+    this.cache = { ...profil(r), editeur: this.cache?.editeur };
     return this.cache;
   }
 
   async utiliserCode(code: string) {
     const r = ok(await this.client.rpc("utiliser_code", { code_saisi: code }));
-    this.cache = profil(r as Ligne);
+    this.cache = { ...profil(r as Ligne), editeur: this.cache?.editeur };
     return this.cache;
   }
 
@@ -315,5 +320,37 @@ export class SupabaseBackend implements Backend {
   async plan(eleveId: string) {
     const r = ok(await this.client.from("plans").select("*").eq("eleve_id", eleveId).maybeSingle()) as Ligne | null;
     return r ? plan(r) : null;
+  }
+
+  async genererCodes(o: { nombre: number; jours: number; lot?: string; role?: Role; valableJours?: number }) {
+    const r = ok(
+      await this.client.rpc("editeur_generer_codes", {
+        nombre: o.nombre, nb_jours: o.jours, nom_lot: o.lot ?? null, pour_role: o.role ?? null, valable_jours: o.valableJours ?? null,
+      }),
+    ) as string[];
+    return r;
+  }
+
+  async codes(lot?: string): Promise<CodeActivation[]> {
+    const rows = ok(await this.client.rpc("editeur_codes", { nom_lot: lot ?? null })) as Ligne[];
+    return rows.map((r) => ({
+      code: r.code,
+      jours: r.jours,
+      role: r.role ?? undefined,
+      lot: r.lot ?? undefined,
+      creeLe: r.cree_le,
+      expireLe: r.expire_le ?? undefined,
+      utiliseLe: r.utilise_le ?? undefined,
+      utiliseParEmail: r.utilise_par_email ?? undefined,
+    }));
+  }
+
+  async statistiquesEditeur(): Promise<StatsEditeur> {
+    const r = ok(await this.client.rpc("editeur_stats")) as Ligne;
+    return {
+      eleves: r.eleves, professeurs: r.professeurs, accesActifs: r.acces_actifs, essaisEnCours: r.essais_en_cours,
+      liensActifs: r.liens_actifs, codesLibres: r.codes_libres, codesUtilises: r.codes_utilises,
+      activites30j: r.activites_30j, appelsIaMois: r.appels_ia_mois,
+    };
   }
 }

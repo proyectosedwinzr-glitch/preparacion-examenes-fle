@@ -36,4 +36,5 @@ jobs:
         run: |
           supabase/tests/run.sh | tee resultat.txt
           ! grep -qE "✗|ERROR" resultat.txt
-          test "$(grep -c "tous les tests sont passés" resultat.txt)" -eq 2
+          # Une ligne de réussite par fichier de tests (hors imitation de Supabase).
+          test "$(grep -c "tous les tests sont passés" resultat.txt)" -eq "$(ls supabase/tests/*.sql | grep -vc 00-stub)"
