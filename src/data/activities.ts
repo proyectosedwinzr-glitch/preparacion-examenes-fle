@@ -729,7 +729,16 @@ const ACTIVITES_BASE: Activite[] = [
   },
 ];
 
+/** Activités créées par les professeurs (chargées depuis la base ; voir Coquille dans App.tsx). */
+const PERSO = new Map<string, Activite>();
+export function definirActivitesPerso(liste: Activite[]) {
+  PERSO.clear();
+  for (const a of liste) PERSO.set(a.id, a);
+}
+export const activitesPerso = (): Activite[] => [...PERSO.values()];
+
 /** Banque complète : activités thématiques + épreuves des examens blancs. */
 export const ACTIVITES: Activite[] = [...ACTIVITES_BASE, ...ACTIVITES_SUP, ...activitesLexique(), ...ACTIVITES_EB];
 
-export const activite = (id: string) => ACTIVITES.find((a) => a.id === id);
+export const activiteBanque = (id: string) => ACTIVITES.find((a) => a.id === id);
+export const activite = (id: string): Activite | undefined => PERSO.get(id) ?? activiteBanque(id);

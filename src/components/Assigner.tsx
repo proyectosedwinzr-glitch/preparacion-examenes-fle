@@ -1,29 +1,42 @@
 import { useState } from "react";
 import { backend } from "../lib/instance";
 import { useDonnee } from "../lib/hooks";
-import { ACTIVITES } from "../data/activities";
+import { ACTIVITES, activitesPerso } from "../data/activities";
 
-/** Formulaire du professeur : donner une activité précise à un élève lié. */
+/**
+ * Formulaire du professeur : donner une ou plusieurs activités (un examen blanc entier, par exemple)
+ * à un élève précis (`eleveId`) ou à plusieurs élèves liés, cochés dans la liste.
+ */
 export default function Assigner({ activiteId, activiteIds, eleveId, consigneParDefaut, fermer }: {
   activiteId?: string; activiteIds?: string[]; eleveId?: string; consigneParDefaut?: string; fermer: () => void;
 }) {
   const { data: liens } = useDonnee(() => backend.liens(), []);
-  const eleves = (liens ?? []).filter((l) => l.statut === "actif" && l.eleveId);
-  const [eleve, setEleve] = useState(eleveId ?? "");
+  const eleves = (liens ?? []).filter((l) => l.statut === "actif" && l.eleveId && !l.suspendu);
+  const [choisis, setChoisis] = useState<string[]>(eleveId ? [eleveId] : []);
   const [act, setAct] = useState(activiteId ?? "");
   const [consigne, setConsigne] = useState(consigneParDefaut ?? "");
   const [echeance, setEcheance] = useState("");
   const [msg, setMsg] = useState("");
+  const [envoi, setEnvoi] = useState(false);
+  const perso = activitesPerso();
+
+  const basculer = (id: string) => setChoisis((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
   async function valider(e: React.FormEvent) {
     e.preventDefault();
+    if (!choisis.length) return setMsg("Cochez au moins un élève.");
+    setEnvoi(true);
     try {
       const ids = activiteIds ?? [act];
-      for (const id of ids) await backend.assigner({ eleveId: eleve, activiteId: id, consigne: consigne || undefined, echeance: echeance || undefined });
-      setMsg(ids.length > 1 ? `${ids.length} devoirs envoyés.` : "Devoir envoyé.");
-      setTimeout(fermer, 700);
+      for (const el of choisis)
+        for (const id of ids) await backend.assigner({ eleveId: el, activiteId: id, consigne: consigne || undefined, echeance: echeance || undefined });
+      const n = ids.length * choisis.length;
+      setMsg(`${n > 1 ? `${n} devoirs envoyés` : "Devoir envoyé"}${choisis.length > 1 ? ` à ${choisis.length} élèves` : ""}.`);
+      setTimeout(fermer, 900);
     } catch (x) {
       setMsg((x as Error).message);
+    } finally {
+      setEnvoi(false);
     }
   }
 
@@ -32,20 +45,36 @@ export default function Assigner({ activiteId, activiteIds, eleveId, consignePar
       <form className="carte modale" onClick={(e) => e.stopPropagation()} onSubmit={valider} aria-label="Assigner un devoir">
         <h2>Assigner un devoir</h2>
         {!eleveId && (
-          <label className="champ">Élève
-            <select required value={eleve} onChange={(e) => setEleve(e.target.value)}>
-              <option value="">Choisir…</option>
-              {eleves.map((l) => <option key={l.id} value={l.eleveId}>{l.eleveNom || l.eleveEmail}</option>)}
-            </select>
-          </label>
+          <fieldset className="choix-eleves">
+            <legend>Élèves</legend>
+            {eleves.length === 0 && <p className="petit">Aucun élève lié avec un accès actif : invitez d’abord un élève.</p>}
+            {eleves.length > 1 && (
+              <label className="case">
+                <input type="checkbox" checked={choisis.length === eleves.length} onChange={() => setChoisis(choisis.length === eleves.length ? [] : eleves.map((l) => l.eleveId!))} />
+                <b>Tous les élèves ({eleves.length})</b>
+              </label>
+            )}
+            {eleves.map((l) => (
+              <label key={l.id} className="case">
+                <input type="checkbox" checked={choisis.includes(l.eleveId!)} onChange={() => basculer(l.eleveId!)} />
+                {l.eleveNom || l.eleveEmail}
+              </label>
+            ))}
+          </fieldset>
         )}
-        {eleves.length === 0 && !eleveId && <p className="petit">Aucun élève lié : invitez d’abord un élève.</p>}
-        {activiteIds && <p className="petit">{activiteIds.length} activités seront assignées.</p>}
+        {activiteIds && <p className="petit">{activiteIds.length} activités seront assignées à chaque élève coché.</p>}
         {!activiteId && !activiteIds && (
           <label className="champ">Activité
             <select required value={act} onChange={(e) => setAct(e.target.value)}>
               <option value="">Choisir…</option>
-              {ACTIVITES.map((a) => <option key={a.id} value={a.id}>{a.niveau} · {a.competence} · {a.titre}</option>)}
+              {perso.length > 0 && (
+                <optgroup label="Mes activités">
+                  {perso.map((a) => <option key={a.id} value={a.id}>{a.niveau} · {a.competence} · {a.titre}</option>)}
+                </optgroup>
+              )}
+              <optgroup label="Banque de Tremplin">
+                {ACTIVITES.map((a) => <option key={a.id} value={a.id}>{a.niveau} · {a.competence} · {a.titre}</option>)}
+              </optgroup>
             </select>
           </label>
         )}
@@ -58,7 +87,7 @@ export default function Assigner({ activiteId, activiteIds, eleveId, consignePar
         {msg && <p role="status">{msg}</p>}
         <div className="actions">
           <button type="button" className="btn secondaire" onClick={fermer}>Annuler</button>
-          <button className="btn">Envoyer</button>
+          <button className="btn" disabled={envoi}>Envoyer</button>
         </div>
       </form>
     </div>

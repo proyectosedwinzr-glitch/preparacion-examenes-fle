@@ -3,7 +3,7 @@ import { backend } from "../lib/instance";
 import { useDonnee, useProfil } from "../lib/hooks";
 import { planAmelioration } from "../lib/ai";
 import { COMPETENCES, NIVEAUX, type Tentative } from "../lib/types";
-import { dateFr, pct, statistiques, taux, TEST_NIVEAU_ID } from "../lib/util";
+import { csv, dateFr, jourLocal, pct, statistiques, taux, telechargerTexte, TEST_NIVEAU_ID } from "../lib/util";
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 import CorrectionVue from "../components/CorrectionVue";
 import PlanVue from "../components/PlanVue";
@@ -127,6 +127,15 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
       <section className="carte">
         <div className="titre-ligne">
           <h2>Historique</h2>
+          {toutes.length > 0 && (
+            <button className="btn secondaire petit-btn" onClick={() => telechargerTexte(`tremplin-resultats-${(nomEleve ?? profil.nom).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-")}-${jourLocal()}.csv`, csv([
+              ["Date", "Activité", "Niveau", "Compétence", "Résultat", "Sur", "Réussite (%)", "Note du professeur (/20)", "Commentaire du professeur"],
+              ...toutes.map((t) => {
+                const note = t.max > 0 || t.noteProf != null; // une production pas encore corrigée n’a pas de note
+                return [dateFr(t.faiteLe, true), t.titre, t.niveau, COMPETENCES[t.competence], t.max > 0 ? t.score : "", t.max > 0 ? t.max : "", note ? Math.round(taux(t) * 100) : "", t.noteProf, t.commentaireProf];
+              }),
+            ]), "text/csv")}>Exporter (CSV)</button>
+          )}
           {prof && (
             <div className="filtres-boutons" role="group" aria-label="Filtrer l’historique">
               <button className={`btn petit-btn ${filtre === "tout" ? "" : "secondaire"}`} aria-pressed={filtre === "tout"} onClick={() => setFiltre("tout")}>Tout</button>

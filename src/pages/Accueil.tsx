@@ -3,7 +3,7 @@ import { useDonnee, useProfil } from "../lib/hooks";
 import { activite } from "../data/activities";
 import { EXAMENS } from "../data/exams";
 import { NIVEAUX, type ExamId, type Niveau, type Profil } from "../lib/types";
-import { dateFr, jourLocal, joursAvant, pct, serieJours, statistiques, taux } from "../lib/util";
+import { csv, dateFr, jourLocal, joursAvant, pct, serieJours, statistiques, taux, telechargerTexte } from "../lib/util";
 import { prochaineEtape, suggestions } from "../lib/plan";
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 
@@ -182,6 +182,7 @@ function AccueilProf() {
       derniere,
       inactif: !l.suspendu && (!derniere || Date.now() - new Date(derniere).getTime() > 7 * JOUR),
       semaine: ts.filter((t) => Date.now() - new Date(t.faiteLe).getTime() < 7 * JOUR).length,
+      total: ts.length,
       moy: ts.length ? ts.reduce((s, t) => s + taux(t), 0) / ts.length : undefined,
       nonLus: data?.nonLus[l.eleveId!] ?? 0,
     };
@@ -216,7 +217,18 @@ function AccueilProf() {
         )}
       </section>
       <section className="carte">
-        <h2>Mes élèves</h2>
+        <div className="titre-ligne">
+          <h2>Mes élèves</h2>
+          {lignes.length > 0 && (
+            <button className="btn secondaire petit-btn" onClick={() => telechargerTexte(`tremplin-suivi-${auj}.csv`, csv([
+              ["Élève", "Adresse", "Examen visé", "Niveau visé", "Date d’examen", "Activités (7 jours)", "Activités (total)", "Réussite moyenne (%)", "Productions à corriger", "Devoirs à faire", "Devoirs en retard", "Dernière activité", "Lien"],
+              ...lignes.map((x) => [
+                x.nom, x.l.eleveEmail, EXAMENS.find((e) => e.id === x.l.eleveObjectif?.examen)?.nom, x.l.eleveObjectif?.niveau, x.l.eleveObjectif?.dateExamen,
+                x.semaine, x.total, x.moy === undefined ? "" : Math.round(x.moy * 100), x.aCorriger, x.aFaire, x.enRetard, x.derniere ? dateFr(x.derniere) : "", x.l.suspendu ? "suspendu" : "actif",
+              ]),
+            ]), "text/csv")}>Exporter le suivi (CSV)</button>
+          )}
+        </div>
         {data && lignes.length === 0 ? (
           <Vide>Aucun élève lié pour l’instant. Invitez vos élèves par courriel : ils acceptent, et vous suivez leurs progrès.</Vide>
         ) : (

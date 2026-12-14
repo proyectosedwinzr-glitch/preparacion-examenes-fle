@@ -51,7 +51,7 @@ export default function Exercice({ id }: { id: string }) {
         </div>
         <div className="titre-ligne">
           <h1><T>{a.titre}</T></h1>
-          {apercu && <button className="btn" onClick={() => setAssigner(true)}>Assigner à un élève</button>}
+          {apercu && <button className="btn" onClick={() => setAssigner(true)}>Assigner à mes élèves</button>}
         </div>
         <p className="petit">Examens : {nomsExamens(a)}</p>
         {apercu && <p className="note">Aperçu professeur : vous pouvez faire l’activité, rien n’est enregistré.</p>}

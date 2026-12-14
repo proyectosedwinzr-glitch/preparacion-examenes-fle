@@ -53,7 +53,7 @@ function DetailExamenBlanc({ eb, tentatives }: { eb: ExamenBlanc; tentatives: Te
       <a href="#/examens-blancs" className="retour">← Examens blancs</a>
       <div className="titre-ligne">
         <h1><T>{eb.titre}</T></h1>
-        {!eleve && <button className="btn" onClick={() => setAssigner(true)}>Assigner l’examen à un élève</button>}
+        {!eleve && <button className="btn" onClick={() => setAssigner(true)}>Assigner l’examen à mes élèves</button>}
       </div>
       <p className="note"><T>{REGLE}</T> <T>{LIMITES}</T></p>
       {eleve && <ResultatExamen eb={eb} tentatives={tentatives} />}
