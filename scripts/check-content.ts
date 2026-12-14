@@ -12,6 +12,8 @@ import { rechercher } from "../src/lib/recherche.ts";
 import { decouper } from "../src/lib/voix.ts";
 import { normaliserActivite, problemesActivite } from "../src/lib/activitePerso.ts";
 import { deNom } from "../src/lib/util.ts";
+import { analyseClasse, carnetErreurs, detailTentative } from "../src/lib/analyse.ts";
+import type { Tentative } from "../src/lib/types.ts";
 
 const erreurs: string[] = [];
 const ids = new Set<string>();
@@ -153,6 +155,28 @@ const parNiveau = Object.fromEntries(NIVEAUX_CECRL.map((n) => [n.niveau, ACTIVIT
     else if (long(n) !== long(a)) erreurs.push(`${a.id} : documents tronqués par normaliserActivite`);
   }
   if (deNom("Edwin") !== "d’Edwin" || deNom("Marc") !== "de Marc" || deNom("Hélène") !== "d’Hélène") erreurs.push("deNom : élision incorrecte");
+}
+
+// Analyse pédagogique : carnet d’erreurs et réussite de la classe, question par question.
+{
+  const trouver = (id: string) => ACTIVITES.find((x) => x.id === id);
+  const q = ACTIVITES.find((x): x is Extract<Activite, { type: "qcm" }> => x.type === "qcm" && x.items.length >= 3)!;
+  const tent = (eleveId: string, faiteLe: string, reponses: Record<string, string>, a: Activite = q, max = q.items.length): Tentative =>
+    ({ id: eleveId + faiteLe, eleveId, activiteId: a.id, titre: a.titre, niveau: a.niveau, competence: a.competence, examens: a.examens, score: 0, max, reponses, faiteLe });
+  const juste = Object.fromEntries(q.items.map((it, i) => [`Q${i + 1}`, it.options[it.bonne]]));
+  const faux = { ...juste, Q1: q.items[0].options[(q.items[0].bonne + 1) % q.items[0].options.length], Q2: "(sans réponse)" };
+  const ts = [tent("e1", "2026-01-01T10:00:00Z", faux), tent("e1", "2026-01-02T10:00:00Z", juste), tent("e2", "2026-01-01T11:00:00Z", faux)];
+  const c1 = carnetErreurs(ts.filter((t) => t.eleveId === "e1"), trouver);
+  if (c1.total !== 0 || c1.corrigees !== 2) erreurs.push("carnetErreurs : une erreur réussie en refaisant l’activité doit sortir de la liste");
+  const c2 = carnetErreurs(ts.filter((t) => t.eleveId === "e2"), trouver);
+  if (c2.total !== 2 || c2.parActivite[0].erreurs[1].reponse !== undefined) erreurs.push("carnetErreurs : erreurs (dont « sans réponse ») mal relevées");
+  const an = analyseClasse(q, ts);
+  if (!an || an[0].justes !== 0 || an[0].repondu !== 2 || an[0].erreursFrequentes[0]?.nb !== 2 || an[1].sansReponse !== 2 || an[2].justes !== 2)
+    erreurs.push("analyseClasse : statistiques par question incorrectes (première tentative de chaque élève)");
+  if (detailTentative(q, tent("e3", "2026-01-03T10:00:00Z", juste, q, q.items.length + 1))) erreurs.push("detailTentative : une tentative faite sur une version différente de l’activité doit être ignorée");
+  const tr = ACTIVITES.find((x): x is Extract<Activite, { type: "trous" }> => x.type === "trous" && x.phrases.length >= 2)!;
+  const d = detailTentative(tr, tent("e4", "2026-01-04T10:00:00Z", { "1": ` ${tr.phrases[0].reponses[0].toUpperCase()} `, "2": "(vide)" }, tr, tr.phrases.length));
+  if (!d || !d[0].juste || d[1].juste || d[1].reponse !== undefined) erreurs.push("detailTentative : texte à trous mal corrigé (casse, espaces, trou vide)");
 }
 
 console.log(`${ACTIVITES.length} activités`, parNiveau, `· ${NIVEAUX_CECRL.reduce((s, n) => s + n.fiches.length, 0)} fiches · ${THEMES.length} révisions · ${EXAMENS_BLANCS.length} examens blancs · ${TEST_NIVEAU.length} questions de test · ${EXAMENS.length} examens`);

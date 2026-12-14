@@ -21,6 +21,7 @@ import TestNiveau from "./pages/TestNiveau";
 import Legal from "./pages/Legal";
 import Editeur from "./pages/Editeur";
 import CreerActivite from "./pages/CreerActivite";
+import Analyse from "./pages/Analyse";
 import { definirActivitesPerso } from "./data/activities";
 import { estPerso } from "./lib/activitePerso";
 
@@ -127,7 +128,7 @@ function Coquille({ theme: [theme, setTheme], segments }: { theme: Theme; segmen
   }, [actif]);
 
   const page = (() => {
-    if ((s0 === "activite" || s0 === "creer") && s1 && estPerso(s1) && perso === undefined) return <p className="petit">Chargement de l’activité…</p>;
+    if ((s0 === "activite" || s0 === "creer" || s0 === "analyse") && s1 && estPerso(s1) && perso === undefined) return <p className="petit">Chargement de l’activité…</p>;
     switch (s0) {
       case undefined: return <Accueil />;
       case "examens": return <Examens key={s1} id={s1} />;
@@ -146,6 +147,7 @@ function Coquille({ theme: [theme, setTheme], segments }: { theme: Theme; segmen
       case "eleve": return <EleveDetail key={s1} id={s1} />;
       case "legal": return <Legal page={s1} />;
       case "editeur": return <Editeur />;
+      case "analyse": return profil.role === "professeur" && s1 ? <Analyse key={s1} id={s1} /> : <Accueil />;
       case "creer": return profil.role === "professeur" ? <CreerActivite key={s1 ?? "nouvelle"} id={s1} /> : <Accueil />;
       default:
         return actif.includes("=") ? <Accueil /> : <p>Page introuvable. <a href="#/">Retour à l’accueil</a></p>;

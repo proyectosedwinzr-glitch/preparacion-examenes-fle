@@ -2,13 +2,13 @@ import { backend } from "../lib/instance";
 import { useDonnee, useProfil } from "../lib/hooks";
 import { activite } from "../data/activities";
 import { EXAMENS } from "../data/exams";
-import { NIVEAUX, type ExamId, type Niveau, type Profil } from "../lib/types";
-import { csv, dateFr, jourLocal, joursAvant, pct, serieJours, statistiques, taux, telechargerTexte } from "../lib/util";
+import { NIVEAUX, type ExamId, type Niveau, type Profil, type Tentative } from "../lib/types";
+import { premieresTentatives } from "../lib/analyse";
+import { csv, dateFr, jourLocal, joursAvant, pct, pluriel, serieJours, statistiques, taux, telechargerTexte } from "../lib/util";
 import { prochaineEtape, suggestions } from "../lib/plan";
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 
 const prenom = (p: Profil) => (p.nom || p.email).split(/[ @]/)[0];
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 const JOUR = 86400000;
 
 export default function Accueil() {
@@ -188,6 +188,22 @@ function AccueilProf() {
     };
   });
   const attente = (data?.liens ?? []).filter((l) => l.statut === "en_attente");
+  // Devoirs de la classe, regroupés par activité : combien l’ont rendu, et avec quelle réussite.
+  const parActivite = new Map<string, { id: string; assignes: number; rendus: number; enRetard: number; dernier: string; premieres: Tentative[] }>();
+  for (const { l, ts, ds } of data?.details ?? []) {
+    if (l.suspendu) continue;
+    for (const d of ds) {
+      const g = parActivite.get(d.activiteId) ?? { id: d.activiteId, assignes: 0, rendus: 0, enRetard: 0, dernier: "", premieres: [] };
+      g.assignes++;
+      if (d.statut === "fait") g.rendus++;
+      else if (d.echeance && d.echeance < auj) g.enRetard++;
+      if (d.creeLe > g.dernier) g.dernier = d.creeLe;
+      const p = premieresTentatives(ts.filter((t) => t.activiteId === d.activiteId))[0];
+      if (p && !g.premieres.includes(p)) g.premieres.push(p);
+      parActivite.set(d.activiteId, g);
+    }
+  }
+  const devoirsClasse = [...parActivite.values()].filter((g) => activite(g.id)).sort((a, b) => b.dernier.localeCompare(a.dernier)).slice(0, 8);
   const alertes: { cle: string; texte: string; href: string; ton: "attention" | "info" }[] = [];
   for (const x of lignes) {
     const id = x.l.eleveId!;
@@ -263,6 +279,28 @@ function AccueilProf() {
           </div>
         )}
       </section>
+      {devoirsClasse.length > 0 && (
+        <section className="carte">
+          <h2>Devoirs de la classe</h2>
+          <p className="petit">Par activité : devoirs rendus et réussite à la première tentative. Ouvrez une activité pour voir les questions que la classe rate.</p>
+          <ul className="liste">
+            {devoirsClasse.map((g) => {
+              const a = activite(g.id)!;
+              const moy = g.premieres.length ? g.premieres.reduce((s, t) => s + taux(t), 0) / g.premieres.length : undefined;
+              const production = a.type === "production" || a.type === "oral";
+              return (
+                <li key={g.id} className="ligne-lien">
+                  <span>
+                    <BadgeComp c={a.competence} /> <Badge>{a.niveau}</Badge> <a href={`#/analyse/${g.id}`}>{a.titre}</a>
+                    <span className="petit"> · {g.rendus}/{g.assignes} {g.rendus > 1 ? "rendus" : "rendu"}{g.enRetard > 0 && <span className="texte-alerte"> · {g.enRetard} en retard</span>}{moy !== undefined && !production && <> · réussite {pct(moy)}</>}</span>
+                  </span>
+                  <a className="lien-fleche" href={`#/analyse/${g.id}`}>Résultats →</a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

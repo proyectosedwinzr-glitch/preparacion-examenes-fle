@@ -56,6 +56,7 @@ export default function Exercice({ id }: { id: string }) {
           {apercu && (
             <div className="actions">
               {estPerso(a.id) ? <a className="btn secondaire" href={`#/creer/${a.id}`}>Modifier</a> : <a className="btn secondaire" href={`#/creer?depuis=${a.id}`}>Adapter</a>}
+              <a className="btn secondaire" href={`#/analyse/${a.id}`}>Résultats de la classe</a>
               <button className="btn" onClick={() => setAssigner(true)}>Assigner à mes élèves</button>
             </div>
           )}

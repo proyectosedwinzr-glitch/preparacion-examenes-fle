@@ -234,11 +234,38 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.goto(URL + "#/");
   await page.getByRole("link", { name: "Le passé composé au marché" }).click();
   await voir("Activité d’Edwin Martín", "l’élève ouvre l’activité créée par son professeur");
+  await page.getByRole("radio", { name: "a allé", exact: true }).check();
+  await page.getByRole("button", { name: "Valider mes réponses" }).click();
+  await page.getByRole("heading", { name: /Résultat.*0 \/ 1/ }).waitFor();
+  await voir("le participe s’accorde avec le sujet", "réponse fausse : l’explication du professeur s’affiche");
+  await voir("devoir rendu à votre professeur", "devoir de l’activité créée rendu");
+  await page.goto(URL + "#/progres");
+  const blocErreur = page.locator(".bloc-erreurs").filter({ hasText: "Le passé composé au marché" });
+  await blocErreur.waitFor();
+  ok((await blocErreur.textContent()).includes("Bonne réponse") && (await blocErreur.textContent()).includes("est allé"), "carnet d’erreurs : la question ratée, avec la bonne réponse");
+  await shot("14-carnet-erreurs");
+  await blocErreur.getByRole("link", { name: "Refaire l’activité" }).click();
   await page.getByRole("radio", { name: "est allé", exact: true }).check();
   await page.getByRole("button", { name: "Valider mes réponses" }).click();
   await page.getByRole("heading", { name: /Résultat.*1 \/ 1/ }).waitFor();
-  await voir("le participe s’accorde avec le sujet", "bonne réponse reconnue, explication du professeur affichée");
-  await voir("devoir rendu à votre professeur", "devoir de l’activité créée rendu");
+  await page.goto(URL + "#/progres");
+  await page.locator(".carnet-erreurs").waitFor();
+  ok((await blocErreur.count()) === 0 && (await page.locator(".carnet-erreurs").textContent()).includes("corrigée"), "erreur réussie en refaisant l’activité : elle sort du carnet");
+  await deconnexion();
+
+  // 9 bis. Professeur : résultats de la classe, question par question
+  await connexion("professeur", "Edwin Martín", "prof@exemple.com");
+  const ligneDevoir = page.locator(".liste li").filter({ hasText: "Le passé composé au marché" });
+  await ligneDevoir.waitFor();
+  ok((await ligneDevoir.textContent()).includes("1/1 rendu") && (await ligneDevoir.textContent()).includes("réussite 0 %"), "accueil du professeur : devoirs de la classe, rendus et réussite à la 1re tentative");
+  await ligneDevoir.getByRole("link", { name: "Résultats →" }).click();
+  await voir("Question par question", "page des résultats de la classe pour une activité");
+  const texteItem = (await page.locator(".analyse-items li").first().textContent()).replace(/[\u00a0\u202f]/g, " ");
+  ok(texteItem.includes("0/1 réussite") && texteItem.includes("« a allé » (1 élève)") && texteItem.includes("À reprendre en classe"),
+    "analyse : réussite, erreur fréquente et question à reprendre en classe");
+  await shot("15-analyse-classe");
+  await deconnexion();
+  await connexion("eleve", "Lucía Gómez", "lucia@exemple.com");
 
   // 10. Données personnelles : export puis suppression du compte
   await page.goto(URL + "#/compte");

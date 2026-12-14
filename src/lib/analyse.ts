@@ -1,0 +1,132 @@
+// Analyse pédagogique des résultats, question par question.
+// - Pour l’élève (et son professeur, qui voit la même chose) : les erreurs encore à revoir.
+// - Pour le professeur : ce que la classe réussit ou rate dans une activité.
+// Fonctions pures : la correction est refaite à partir de l’activité et des réponses enregistrées.
+import type { Activite } from "../data/activities.ts";
+import type { Tentative } from "./types.ts";
+import { normaliser, verifier } from "./util.ts";
+
+export interface ResultatItem {
+  /** Rang de la question ou de la phrase dans l’activité (à partir de 0). */
+  index: number;
+  /** Question posée, ou phrase à trou. */
+  enonce: string;
+  bonne: string;
+  explication: string;
+  /** Réponse donnée ; absente si l’élève n’a rien répondu. */
+  reponse?: string;
+  juste: boolean;
+}
+
+/**
+ * Détail d’une tentative, question par question. Undefined pour les activités notées globalement
+ * (productions, oral) et quand l’activité a changé depuis la tentative (nombre de questions différent).
+ */
+export function detailTentative(a: Activite, t: Tentative): ResultatItem[] | undefined {
+  if (!t.reponses) return undefined;
+  if (a.type === "qcm" && t.max === a.items.length) {
+    return a.items.map((it, i) => {
+      const r = t.reponses![`Q${i + 1}`];
+      const reponse = r && r !== "(sans réponse)" ? r : undefined;
+      return { index: i, enonce: it.q, bonne: it.options[it.bonne], explication: it.explication, reponse, juste: reponse === it.options[it.bonne] };
+    });
+  }
+  if (a.type === "trous" && t.max === a.phrases.length) {
+    return a.phrases.map((p, i) => {
+      const r = t.reponses![`${i + 1}`];
+      const reponse = r && r !== "(vide)" ? r : undefined;
+      return { index: i, enonce: p.texte, bonne: p.reponses[0], explication: p.explication, reponse, juste: !!reponse && verifier(reponse, p.reponses) === "juste" };
+    });
+  }
+  return undefined;
+}
+
+export interface ErreurARevoir extends ResultatItem {
+  /** Nombre de tentatives où la question a été ratée. */
+  fois: number;
+  derniereFois: string;
+}
+export interface CarnetErreurs {
+  /** Activités où il reste des erreurs, la plus récente d’abord. */
+  parActivite: { activite: Activite; erreurs: ErreurARevoir[]; derniereFois: string }[];
+  total: number;
+  /** Questions ratées une fois, puis réussies en refaisant l’activité. */
+  corrigees: number;
+}
+
+/** Erreurs encore à revoir : la dernière réponse donnée à la question est fausse. */
+export function carnetErreurs(ts: Tentative[], trouver: (id: string) => Activite | undefined): CarnetErreurs {
+  const parAct = new Map<string, Tentative[]>();
+  for (const t of ts) parAct.set(t.activiteId, [...(parAct.get(t.activiteId) ?? []), t]);
+  const parActivite: CarnetErreurs["parActivite"] = [];
+  let corrigees = 0;
+  for (const [id, liste] of parAct) {
+    const a = trouver(id);
+    if (!a) continue;
+    const etat = new Map<number, { dernier: ResultatItem; fois: number; quand: string }>();
+    for (const t of [...liste].sort((x, y) => x.faiteLe.localeCompare(y.faiteLe))) {
+      for (const r of detailTentative(a, t) ?? []) {
+        const e = etat.get(r.index);
+        etat.set(r.index, { dernier: r, fois: (e?.fois ?? 0) + (r.juste ? 0 : 1), quand: r.juste ? (e?.quand ?? "") : t.faiteLe });
+      }
+    }
+    const erreurs: ErreurARevoir[] = [];
+    for (const e of etat.values()) {
+      if (!e.dernier.juste) erreurs.push({ ...e.dernier, fois: e.fois, derniereFois: e.quand });
+      else if (e.fois > 0) corrigees++;
+    }
+    if (erreurs.length) parActivite.push({ activite: a, erreurs: erreurs.sort((x, y) => x.index - y.index), derniereFois: erreurs.reduce((m, x) => (x.derniereFois > m ? x.derniereFois : m), "") });
+  }
+  parActivite.sort((x, y) => y.derniereFois.localeCompare(x.derniereFois));
+  return { parActivite, total: parActivite.reduce((s, x) => s + x.erreurs.length, 0), corrigees };
+}
+
+export interface AnalyseItem {
+  index: number;
+  enonce: string;
+  bonne: string;
+  explication: string;
+  repondu: number;
+  justes: number;
+  /** Réponses fausses les plus fréquentes (sans « pas de réponse »). */
+  erreursFrequentes: { reponse: string; nb: number }[];
+  sansReponse: number;
+}
+
+/** Première tentative de chaque élève : ce que la classe savait avant de voir le corrigé. */
+export function premieresTentatives(ts: Tentative[]): Tentative[] {
+  const m = new Map<string, Tentative>();
+  for (const t of ts) {
+    const p = m.get(t.eleveId);
+    if (!p || t.faiteLe < p.faiteLe) m.set(t.eleveId, t);
+  }
+  return [...m.values()];
+}
+
+/** Réussite de la classe, question par question, sur la première tentative de chaque élève. */
+export function analyseClasse(a: Activite, ts: Tentative[]): AnalyseItem[] | undefined {
+  const details = premieresTentatives(ts.filter((t) => t.activiteId === a.id))
+    .map((t) => detailTentative(a, t))
+    .filter((d): d is ResultatItem[] => !!d);
+  if (!details.length) return undefined;
+  const n = a.type === "qcm" ? a.items.length : a.type === "trous" ? a.phrases.length : 0;
+  return Array.from({ length: n }, (_, i) => {
+    const rs = details.map((d) => d[i]);
+    const fausses = new Map<string, { reponse: string; nb: number }>();
+    for (const r of rs) {
+      if (r.juste || !r.reponse) continue;
+      const cle = normaliser(r.reponse);
+      fausses.set(cle, { reponse: fausses.get(cle)?.reponse ?? r.reponse, nb: (fausses.get(cle)?.nb ?? 0) + 1 });
+    }
+    return {
+      index: i,
+      enonce: rs[0].enonce,
+      bonne: rs[0].bonne,
+      explication: rs[0].explication,
+      repondu: rs.length,
+      justes: rs.filter((r) => r.juste).length,
+      erreursFrequentes: [...fausses.values()].sort((x, y) => y.nb - x.nb || x.reponse.localeCompare(y.reponse)).slice(0, 3),
+      sansReponse: rs.filter((r) => !r.reponse).length,
+    };
+  });
+}

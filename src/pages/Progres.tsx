@@ -7,6 +7,7 @@ import { csv, dateFr, jourLocal, pct, statistiques, taux, telechargerTexte, TEST
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 import CorrectionVue from "../components/CorrectionVue";
 import PlanVue from "../components/PlanVue";
+import CarnetErreurs from "../components/CarnetErreurs";
 import { EXAMENS } from "../data/exams";
 import { EXAMENS_BLANCS } from "../data/examensBlancs";
 import { ResultatExamen } from "./ExamensBlancs";
@@ -123,6 +124,8 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
           <Vide>Pas encore de plan. {estEleve ? "Il se construit à partir de vos résultats : créez-le maintenant, puis actualisez-le chaque semaine." : "L’élève peut le créer depuis ses progrès."}</Vide>
         )}
       </section>
+
+      <CarnetErreurs ts={liste} estEleve={estEleve} />
 
       <section className="carte">
         <div className="titre-ligne">

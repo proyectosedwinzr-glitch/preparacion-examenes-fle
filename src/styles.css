@@ -385,3 +385,15 @@ audio { display: block; margin-top: 0.75rem; width: 100%; }
 .choix-type label.actif { border-color: var(--primaire); background: color-mix(in srgb, var(--primaire) 12%, transparent); font-weight: 600; }
 .choix-examens { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; }
 .bloc-item .btn-lien { margin-top: -0.3rem; }
+.bloc-erreurs { border-top: 1px solid var(--bord); padding-top: 0.6rem; margin-top: 0.8rem; }
+.bloc-erreurs h3 { font-size: 1.02rem; margin: 0; }
+.liste-erreurs { list-style: none; padding: 0; margin: 0.4rem 0 0; }
+.liste-erreurs li { padding: 0.45rem 0; }
+.liste-erreurs li + li { border-top: 1px dashed var(--bord); }
+.liste-erreurs p { margin: 0.15rem 0; }
+.reponse-fausse { color: var(--erreur); text-decoration: line-through; text-decoration-thickness: 1px; }
+.analyse-items { padding-left: 1.4rem; margin: 0.5rem 0 0; }
+.analyse-items li { padding: 0.5rem 0; }
+.analyse-items li + li { border-top: 1px dashed var(--bord); }
+.analyse-items p { margin: 0.2rem 0; }
+.analyse-items .cellule-jauge { max-width: 28rem; }
