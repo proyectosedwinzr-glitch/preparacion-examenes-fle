@@ -89,6 +89,7 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.locator(".carte-memoire").click();
   await page.getByRole("button", { name: "Je savais" }).click();
   await voir("1 / 8 mots acquis", "cartes de mémorisation : progression enregistrée");
+  ok((await page.locator(".cartes").textContent()).startsWith("7 cartes pour aujourd’hui"), "révision espacée : le mot su sort des cartes du jour");
   await shot("03-cartes");
   await page.getByRole("link", { name: "Faire le quiz" }).click();
   await repondreQcm();
@@ -277,6 +278,27 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.goto(URL + "#/progres");
   await page.locator(".carnet-erreurs").waitFor();
   ok((await blocErreur.count()) === 0 && (await page.locator(".carnet-erreurs").textContent()).includes("corrigée"), "erreur réussie en refaisant l’activité : elle sort du carnet");
+  ok((await page.locator(".carnet-erreurs").textContent()).includes("à revoir demain"), "carnet d’erreurs : date de la prochaine révision");
+  // Révision espacée : deux jours plus tard (horloge avancée dans un autre onglet, mêmes données)
+  {
+    const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, storageState: await ctx.storageState() });
+    const p2 = await ctx2.newPage();
+    p2.on("pageerror", (e) => erreurs.push(e.message));
+    await p2.clock.setFixedTime(new Date(Date.now() + 2 * 86400000));
+    await p2.goto(URL + "#/");
+    const bloc = p2.locator(".a-revoir");
+    await bloc.waitFor();
+    const texte = (await bloc.textContent()).replace(/[\u00a0\u202f]/g, " ");
+    ok(texte.includes("Raconter au passé") && texte.includes("1 erreur à corriger"), "révision espacée : l’activité ratée revient deux jours plus tard");
+    ok(texte.includes("Cartes : Le travail") && texte.includes("1 mot à revoir"), "révision espacée : le mot su revient à son tour");
+    await p2.screenshot({ path: `${OUT}/19-a-revoir.png`, fullPage: true });
+    await bloc.getByRole("link", { name: /Cartes : Le travail/ }).click();
+    await p2.getByText("À revoir · quel est le mot ?").waitFor();
+    ok((await p2.locator(".cartes").textContent()).startsWith("8 cartes pour aujourd’hui (1 à revoir, 7 nouvelles)"), "le lien ouvre les cartes du thème, le mot à revoir en premier");
+    await p2.goto(URL + "#/revisions");
+    ok((await p2.locator(".mini-carte").filter({ hasText: "Le travail" }).textContent()).includes("1 mot à revoir"), "révisions : le thème signale les mots à revoir");
+    await ctx2.close();
+  }
   await deconnexion();
 
   // 9 bis. Professeur : résultats de la classe, question par question

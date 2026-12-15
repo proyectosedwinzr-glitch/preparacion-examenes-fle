@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { THEMES, themeFiche, idQuizLexique, type FicheThematique } from "../data/themes";
 import { NIVEAUX } from "../lib/types";
-import { useProfil } from "../lib/hooks";
+import { useProfil, useRoute } from "../lib/hooks";
+import { chargerCartes, sauverCartes } from "../lib/cartes";
+import { noterCarte, pileDuJour, quand, type EtatCartes } from "../lib/revision";
+import { jourLocal, pluriel, typo } from "../lib/util";
 import { Badge, T } from "../components/ui";
 import { BoutonEcoute } from "../components/Lecteur";
 import Assigner from "../components/Assigner";
@@ -13,6 +16,7 @@ export default function Revisions({ id }: { id?: string }) {
   if (id && !t) return <p>Révision introuvable. <a href="#/revisions">Retour</a></p>;
   if (t) return <Detail t={t} />;
   const liste = THEMES.filter((x) => !niveau || x.niveau === niveau);
+  const auj = jourLocal();
   return (
     <div className="pile">
       <h1>Révisions thématiques</h1>
@@ -25,7 +29,7 @@ export default function Revisions({ id }: { id?: string }) {
       <div className="grille-cartes">
         {liste.map((x) => (
           <a key={x.id} className="mini-carte" href={`#/revisions/${x.id}`}>
-            <div className="badges"><Badge>{x.niveau}</Badge></div>
+            <div className="badges"><Badge>{x.niveau}</Badge><CartesDues t={x} auj={auj} /></div>
             <b>{x.theme}</b>
             <span className="petit">{x.resume}</span>
             <span className="petit">{x.lexique.length} mots · {x.expressions.length} expressions</span>
@@ -36,9 +40,17 @@ export default function Revisions({ id }: { id?: string }) {
   );
 }
 
+/** Pastille « 3 mots à revoir » d’un thème déjà commencé. */
+function CartesDues({ t, auj }: { t: FicheThematique; auj: string }) {
+  const { profil } = useProfil();
+  const n = pileDuJour(t.lexique.map((e) => e.mot), chargerCartes(profil.id, t.id, auj), auj).dus.length;
+  return n > 0 ? <Badge ton="attention">{pluriel(n, "mot")} à revoir</Badge> : null;
+}
+
 function Detail({ t }: { t: FicheThematique }) {
   const { profil } = useProfil();
-  const [mode, setMode] = useState<"liste" | "cartes">("liste");
+  const { params } = useRoute();
+  const [mode, setMode] = useState<"liste" | "cartes">(params.has("cartes") ? "cartes" : "liste");
   const [assigner, setAssigner] = useState(false);
   return (
     <article className="pile">
@@ -90,53 +102,53 @@ function Detail({ t }: { t: FicheThematique }) {
   );
 }
 
-/** Cartes de mémorisation : définition au recto, mot et exemple au verso. Les mots acquis sont gardés sur l’appareil. */
+/**
+ * Cartes de mémorisation en révision espacée : définition au recto, mot et exemple au verso.
+ * Un mot réussi revient de plus en plus tard (1, 3, 7, 14 puis 30 jours) ; un mot à revoir revient
+ * aujourd’hui même. L’état des mots est gardé sur l’appareil.
+ */
 function Cartes({ t }: { t: FicheThematique }) {
-  const cle = `tremplin-cartes-${t.id}`;
-  const lireSus = (): string[] => {
-    try {
-      return JSON.parse(localStorage.getItem(cle) ?? "[]");
-    } catch {
-      return [];
-    }
-  };
-  const [sus, setSus] = useState<string[]>(lireSus);
+  const { profil } = useProfil();
+  const auj = jourLocal();
+  const [etat, setEtat] = useState<EtatCartes>(() => chargerCartes(profil.id, t.id, auj));
   const [i, setI] = useState(0);
   const [retournee, setRetournee] = useState(false);
-  const pile = t.lexique.filter((e) => !sus.includes(e.mot));
-  const e = pile.length ? pile[i % pile.length] : undefined;
-  const enregistrer = (n: string[]) => {
-    setSus(n);
-    try {
-      localStorage.setItem(cle, JSON.stringify(n));
-    } catch {
-      /* stockage indisponible */
-    }
+  const mots = t.lexique.map((e) => e.mot);
+  const { dus, nouveaux, memorises, prochaine } = pileDuJour(mots, etat, auj);
+  const pile = [...dus, ...nouveaux];
+  const e = pile.length ? t.lexique.find((x) => x.mot === pile[i % pile.length]) : undefined;
+  const acquis = mots.length - pile.length;
+  const enregistrer = (n: EtatCartes) => {
+    setEtat(n);
+    sauverCartes(profil.id, t.id, n);
   };
   const noter = (su: boolean) => {
     if (!e) return;
     setRetournee(false);
-    if (su) enregistrer([...sus, e.mot]);
-    else setI((x) => x + 1);
+    enregistrer(noterCarte(etat, e.mot, su, auj));
+    if (!su) setI((x) => x + 1);
   };
 
   if (!e)
     return (
       <section className="carte cartes-fin">
         <h2>Bravo !</h2>
-        <p>Vous connaissez les {t.lexique.length} mots de ce thème.</p>
+        <p>{typo(`Plus rien à revoir aujourd’hui dans ce thème${prochaine ? ` : les prochains mots reviennent ${quand(prochaine, auj)}` : ""}.`)}</p>
+        {memorises > 0 && <p className="petit">{pluriel(memorises, "mot")} en mémoire longue (réussis à chaque révision, jusqu’à 30 jours d’écart).</p>}
         <div className="actions">
           <a className="btn" href={`#/activite/${idQuizLexique(t.id)}`}>Vérifier avec le quiz</a>
-          <button className="btn secondaire" onClick={() => enregistrer([])}>Recommencer les cartes</button>
+          <button className="btn secondaire" onClick={() => enregistrer({})}>Recommencer les cartes</button>
         </div>
       </section>
     );
   return (
     <section className="carte cartes">
-      <p className="petit" aria-live="polite">{sus.length} / {t.lexique.length} mots acquis</p>
+      <p className="petit" aria-live="polite">
+        {pluriel(pile.length, "carte")} pour aujourd’hui{dus.length > 0 && nouveaux.length > 0 ? ` (${dus.length} à revoir, ${pluriel(nouveaux.length, "nouvelle")})` : ""} · {acquis} / {mots.length} mots acquis
+      </p>
       <button className={`carte-memoire ${retournee ? "retournee" : ""}`} onClick={() => setRetournee(!retournee)} aria-label={retournee ? "Revoir la définition" : "Retourner la carte pour voir la réponse"}>
         {!retournee ? (
-          <span className="carte-recto"><span className="petit">Quel est le mot ?</span><span><T>{e.indice}</T></span></span>
+          <span className="carte-recto"><span className="petit">{etat[e.mot] ? "À revoir · quel est le mot ?" : "Quel est le mot ?"}</span><span><T>{e.indice}</T></span></span>
         ) : (
           <span className="carte-verso"><b>{e.mot}</b><span><T>{e.exemple}</T></span></span>
         )}
@@ -149,6 +161,7 @@ function Cartes({ t }: { t: FicheThematique }) {
       ) : (
         <p className="petit">Cherchez le mot, puis touchez la carte pour vérifier.</p>
       )}
+      <p className="petit">{typo("Un mot réussi revient dans 1 jour, puis 3, 7, 14 et 30 jours ; un mot à revoir revient aujourd’hui même.")}</p>
     </section>
   );
 }

@@ -6,7 +6,9 @@ import { EXAMENS } from "../data/exams";
 import { EXAMENS_BLANCS } from "../data/examensBlancs";
 import { NIVEAUX, type Competence, type ExamId, type Groupe, type Niveau, type Profil, type Tentative } from "../lib/types";
 import { premieresTentatives } from "../lib/analyse";
-import { csv, dateFr, jourLocal, joursAvant, pct, pluriel, serieJours, slug, statistiques, taux, telechargerTexte } from "../lib/util";
+import { csv, dateFr, jourLocal, joursAvant, pct, pluriel, serieJours, slug, statistiques, taux, telechargerTexte, typo } from "../lib/util";
+import { quand, revisionsActivites } from "../lib/revision";
+import { cartesDuJour } from "../lib/cartes";
 import { prochaineEtape, suggestions } from "../lib/plan";
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 
@@ -56,6 +58,42 @@ function Objectif() {
   );
 }
 
+/** Révision espacée : les activités à refaire et les mots qui reviennent aujourd’hui. */
+function ARevoir({ ts }: { ts: Tentative[] }) {
+  const { profil } = useProfil();
+  const auj = jourLocal();
+  const revisions = revisionsActivites(ts, activite);
+  const dues = revisions.filter((r) => r.jour <= auj);
+  const cartes = cartesDuJour(profil.id, auj);
+  const suivante = revisions.find((r) => r.jour > auj);
+  if (!dues.length && !cartes.length && !suivante) return null;
+  return (
+    <section className="carte a-revoir">
+      <h2>À revoir aujourd’hui</h2>
+      {!dues.length && !cartes.length ? (
+        <p>{typo(`Rien à revoir aujourd’hui. Prochaine révision ${quand(suivante!.jour, auj)} : « ${suivante!.activite.titre} ».`)}</p>
+      ) : (
+        <ul className="liste">
+          {dues.slice(0, 4).map((r) => (
+            <li key={r.activite.id}>
+              <a href={`#/activite/${r.activite.id}`}>{typo(r.activite.titre)}</a> <BadgeComp c={r.activite.competence} /> <Badge>{r.activite.niveau}</Badge>
+              <span className="petit"> · {r.motif === "erreurs" ? `${pluriel(r.erreurs, "erreur")} à corriger` : "vérifier que c’est acquis"}</span>
+            </li>
+          ))}
+          {dues.length > 4 && <li className="petit">Et {pluriel(dues.length - 4, "autre activité")} : <a href="#/progres">voir les erreurs à revoir</a></li>}
+          {cartes.slice(0, 3).map((c) => (
+            <li key={c.theme.id}>
+              <a href={`#/revisions/${c.theme.id}?cartes`}>{typo(`Cartes : ${c.theme.theme}`)}</a> <Badge>{c.theme.niveau}</Badge>
+              <span className="petit"> · {pluriel(c.dus, "mot")} à revoir</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="petit">{typo("Revoir une notion juste avant de l’oublier la fixe durablement : ce que vous réussissez revient de plus en plus tard (1, 3, 7… jours), ce que vous ratez revient dès le lendemain.")}</p>
+    </section>
+  );
+}
+
 function AccueilEleve() {
   const { profil } = useProfil();
   const { data: devoirs } = useDonnee(() => backend.devoirs(), []);
@@ -85,6 +123,8 @@ function AccueilEleve() {
         <p>{etape.texte}</p>
         <a className="btn" href={etape.href}>{etape.bouton}</a>
       </section>
+
+      <ARevoir ts={ts} />
 
       <div className="grille-2">
         <Objectif />

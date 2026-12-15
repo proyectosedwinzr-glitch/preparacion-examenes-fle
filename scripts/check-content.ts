@@ -14,6 +14,7 @@ import { normaliserActivite, problemesActivite } from "../src/lib/activitePerso.
 import { csv, deNom, nombre } from "../src/lib/util.ts";
 import { analyseClasse, carnetErreurs, detailTentative, syntheseGrilles } from "../src/lib/analyse.ts";
 import { criteresPour, MAX_CRITERES, noteDeLaGrille, normaliserGrille, seCorrigeALaGrille, texteGrille } from "../src/lib/grille.ts";
+import { ajouterJours, BOITE_MAX, lireEtatCartes, noterCarte, pileDuJour, quand, revisionsActivites } from "../src/lib/revision.ts";
 import { REGLES_TYPO, textesDuContenu } from "./textes.ts";
 import type { CritereEvalue, NiveauMaitrise, Tentative } from "../src/lib/types.ts";
 
@@ -220,6 +221,51 @@ for (const { chemin, texte } of textesDuContenu())
   const ligne = csv([["=HYPERLINK(\"x\")", 13.5, -2, "a;b", "@SOMME"]]);
   if (ligne !== '\ufeff"\'=HYPERLINK(""x"")";13,5;-2;"a;b";\'@SOMME') erreurs.push(`csv : formule non neutralisée ou décimale sans virgule (${ligne})`);
   if (nombre(13.5) !== "13,5" || nombre(14) !== "14") erreurs.push("nombre : virgule décimale attendue");
+}
+
+// Révision espacée : cartes (boîtes de Leitner) et activités à refaire.
+{
+  if (ajouterJours("2026-12-31", 1) !== "2027-01-01" || ajouterJours("2026-03-28", 1) !== "2026-03-29" || ajouterJours("2026-01-31", 30) !== "2026-03-02")
+    erreurs.push("ajouterJours : calcul de date incorrect");
+  if (quand("2026-12-14", "2026-12-15") !== "aujourd’hui" || quand("2026-12-16", "2026-12-15") !== "demain" || quand("2026-12-20", "2026-12-15") !== "le 20 déc.")
+    erreurs.push(`quand : formulation incorrecte (${quand("2026-12-20", "2026-12-15")})`);
+  const auj = "2026-12-15";
+  const ancien = lireEtatCartes(["maison", 3], auj);
+  if (JSON.stringify(ancien) !== JSON.stringify({ maison: { boite: 2, revoir: "2026-12-18" } })) erreurs.push("lireEtatCartes : ancien format mal repris");
+  const lu = lireEtatCartes({ a: { boite: 3, revoir: "2026-12-20" }, b: { boite: 6, revoir: "2026-12-20" }, c: { boite: 1, revoir: "demain" }, d: null }, auj);
+  if (Object.keys(lu).join() !== "a") erreurs.push("lireEtatCartes : états invalides mal écartés");
+  let e = noterCarte({}, "a", true, auj);
+  if (e.a.boite !== 1 || e.a.revoir !== "2026-12-16") erreurs.push("noterCarte : un nouveau mot su revient le lendemain");
+  e = noterCarte(noterCarte(e, "a", true, "2026-12-16"), "a", true, "2026-12-19");
+  if (e.a.boite !== 3 || e.a.revoir !== "2026-12-26") erreurs.push("noterCarte : boîte 3 attendue, retour 7 jours plus tard");
+  e = noterCarte({ a: { boite: BOITE_MAX, revoir: auj } }, "a", true, auj);
+  if (e.a.boite !== BOITE_MAX || e.a.revoir !== "2027-01-14") erreurs.push("noterCarte : la dernière boîte revient tous les 30 jours");
+  e = noterCarte(e, "a", false, auj);
+  if (e.a.boite !== 1 || e.a.revoir !== auj) erreurs.push("noterCarte : un mot à revoir revient en boîte 1, le jour même");
+  const p = pileDuJour(["a", "b", "c", "d"], { a: { boite: 2, revoir: "2026-12-15" }, b: { boite: 1, revoir: "2026-12-10" }, c: { boite: BOITE_MAX, revoir: "2027-01-02" } }, auj);
+  if (p.dus.join() !== "b,a" || p.nouveaux.join() !== "d" || p.memorises !== 1 || p.prochaine !== "2027-01-02") erreurs.push("pileDuJour : cartes du jour mal établies");
+
+  const trous = ACTIVITES.find((x) => x.id === "b1-ls-imparfait-pc")!;
+  const ce = ACTIVITES.find((x) => x.type === "qcm" && x.competence === "CE" && !EXAMENS_BLANCS.some((eb) => eb.epreuves.some((ep) => ep.activites.includes(x.id))))!;
+  const partieExamen = ACTIVITES.find((x) => x.id === EXAMENS_BLANCS[0].epreuves.find((ep) => ep.competence === "CO")!.activites[0])!;
+  const t = (a: Activite, faiteLe: string, score: number, max = 5): Tentative =>
+    ({ id: a.id + faiteLe, eleveId: "e", activiteId: a.id, titre: a.titre, niveau: a.niveau, competence: a.competence, examens: a.examens, score, max, faiteLe });
+  const revoir = (ts: Tentative[]) => revisionsActivites(ts, (id) => ACTIVITES.find((x) => x.id === id)).map((r) => `${r.activite.id}:${r.motif}:${r.erreurs}:${r.jour}`).join(" ");
+  const h = [t(trous, "2026-12-01T09:00:00Z", 3)];
+  if (revoir(h) !== `${trous.id}:erreurs:2:2026-12-02`) erreurs.push(`revisionsActivites : erreurs à revoir le lendemain (${revoir(h)})`);
+  h.push(t(trous, "2026-12-01T09:10:00Z", 5));
+  if (revoir(h) !== `${trous.id}:consolidation:0:2026-12-02`) erreurs.push("revisionsActivites : corrigée le jour même, la notion revient le lendemain");
+  h.push(t(trous, "2026-12-02T12:00:00Z", 5));
+  if (revoir(h) !== `${trous.id}:consolidation:0:2026-12-05`) erreurs.push("revisionsActivites : après une réussite, 3 jours");
+  h.push(t(trous, "2026-12-05T12:00:00Z", 5));
+  if (revoir(h) !== `${trous.id}:consolidation:0:2026-12-12`) erreurs.push("revisionsActivites : après deux réussites, 7 jours");
+  h.push(t(trous, "2026-12-12T12:00:00Z", 5));
+  if (revoir(h) !== "") erreurs.push("revisionsActivites : après trois réussites espacées, la notion est acquise");
+  h.push(t(trous, "2026-12-20T12:00:00Z", 4));
+  if (revoir(h) !== `${trous.id}:erreurs:1:2026-12-21`) erreurs.push("revisionsActivites : une nouvelle erreur relance les révisions");
+  if (revoir([t(ce, "2026-12-01T12:00:00Z", 2), t(ce, "2026-12-01T12:30:00Z", 5)]) !== "") erreurs.push("revisionsActivites : une compréhension réussie n’a pas de consolidation");
+  if (revoir([t(partieExamen, "2026-12-01T12:00:00Z", 1)]) !== "") erreurs.push("revisionsActivites : les épreuves des examens blancs ne reviennent pas en révision");
+  if (revoir([t(trous, "2026-12-01T12:00:00Z", 5)]) !== "") erreurs.push("revisionsActivites : une activité réussie du premier coup ne revient pas");
 }
 
 console.log(`${ACTIVITES.length} activités`, parNiveau, `· ${NIVEAUX_CECRL.reduce((s, n) => s + n.fiches.length, 0)} fiches · ${THEMES.length} révisions · ${EXAMENS_BLANCS.length} examens blancs · ${TEST_NIVEAU.length} questions de test · ${EXAMENS.length} examens`);

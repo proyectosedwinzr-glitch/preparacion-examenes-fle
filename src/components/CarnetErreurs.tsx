@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { activite } from "../data/activities";
 import { carnetErreurs } from "../lib/analyse";
+import { quand, revisionsActivites } from "../lib/revision";
 import type { Tentative } from "../lib/types";
-import { pluriel, typo } from "../lib/util";
+import { jourLocal, pluriel, typo } from "../lib/util";
 import { Badge, BadgeComp } from "./ui";
 
 /**
@@ -12,6 +13,8 @@ import { Badge, BadgeComp } from "./ui";
 export default function CarnetErreurs({ ts, estEleve }: { ts: Tentative[]; estEleve: boolean }) {
   const [tout, setTout] = useState(false);
   const c = carnetErreurs(ts, activite);
+  const auj = jourLocal();
+  const prevues = new Map(revisionsActivites(ts, activite).map((r) => [r.activite.id, r.jour]));
   const corrigeables = ts.some((t) => ["qcm", "trous"].includes(activite(t.activiteId)?.type ?? ""));
   if (!corrigeables) return null;
   const blocs = tout ? c.parActivite : c.parActivite.slice(0, 3);
@@ -33,7 +36,10 @@ export default function CarnetErreurs({ ts, estEleve }: { ts: Tentative[]; estEl
             <div key={a.id} className="bloc-erreurs">
               <div className="titre-ligne">
                 <h3><a href={`#/activite/${a.id}`}>{typo(a.titre)}</a> <Badge>{a.niveau}</Badge> <BadgeComp c={a.competence} /></h3>
-                {estEleve && <a className="btn secondaire petit-btn" href={`#/activite/${a.id}`}>Refaire l’activité</a>}
+                <span className="actions-ligne">
+                  {prevues.has(a.id) && (prevues.get(a.id)! <= auj ? <Badge ton="attention">à revoir aujourd’hui</Badge> : <span className="petit">à revoir {quand(prevues.get(a.id)!, auj)}</span>)}
+                  {estEleve && <a className="btn secondaire petit-btn" href={`#/activite/${a.id}`}>Refaire l’activité</a>}
+                </span>
               </div>
               <ul className="liste-erreurs">
                 {erreurs.map((e) => (

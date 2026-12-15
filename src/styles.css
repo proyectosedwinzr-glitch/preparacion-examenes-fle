@@ -379,6 +379,7 @@ audio { display: block; margin-top: 0.75rem; width: 100%; }
 .carte-recto, .carte-verso { display: flex; flex-direction: column; gap: 0.6rem; }
 .carte-verso b { font-family: var(--police-titre); font-size: 1.5rem; color: var(--accent); }
 .cartes-fin { text-align: center; }
+.actions-ligne { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .test-progression { display: flex; align-items: center; gap: 0.8rem; }
 .corrige-test { margin-bottom: 0.6rem; }
 .legal h3 { margin-top: 0.9rem; }
