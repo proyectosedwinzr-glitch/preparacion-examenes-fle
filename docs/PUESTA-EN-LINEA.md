@@ -6,10 +6,11 @@ Guía paso a paso. Las etapas A a D se hacen una sola vez. Lo que requiere tu cu
 
 | Pieza | Estado |
 | --- | --- |
-| Aplicación (alumno, profesor, vínculo, progreso, deberes, mensajes, test de nivel, revisiones, exámenes simulados) | Lista y probada en navegador (modo demostración, 45 comprobaciones) |
-| Base de datos y reglas de seguridad | Lista y probada: 62 escenarios en PostgreSQL 16 (`supabase/tests/run.sh`) |
+| Aplicación (alumno, profesor, vínculo, progreso, deberes, mensajes, test de nivel, revisiones, exámenes simulados) | Lista y probada en navegador (modo demostración, 100 comprobaciones) |
+| Base de datos y reglas de seguridad | Lista y probada: 157 escenarios en PostgreSQL 16 (`supabase/tests/run.sh`) |
 | Acceso de pago con códigos de activación | Listo y probado en la base de datos |
 | Función de IA (corrección escrita y oral, tutor, plan) | Escrita, **no probada** con una clave real |
+| Grabaciones de voz de los alumnos (almacenamiento privado) | Lista; probada en modo demostración y en las reglas de la base, **no probada** en un proyecto Supabase real |
 | Pago en línea automático | **No conectado**: falta elegir proveedor (etapa F) |
 | Aplicación instalable y sin conexión (PWA) | Lista |
 | Verificaciones automáticas y publicación de la demo en GitHub | Listas |
@@ -31,6 +32,7 @@ Notas:
 - El envío de correos incluido en Supabase está muy limitado (pensado para pruebas). Antes de abrir al público, configura un SMTP propio en **Authentication → SMTP Settings** (Resend, Brevo, etc.).
 - El enlace de conexión debe abrirse en el mismo navegador donde se pidió (seguridad PKCE). La página de conexión ya lo explica.
 - El tiempo real (los cambios del alumno aparecen solos en la pantalla del profesor y al revés) queda activado por la migración 002.
+- La migración 007 crea el espacio privado **productions-orales** (*Storage*) para las grabaciones de voz que el alumno adjunta a su resultado: 12 MB como máximo por archivo y 300 grabaciones por alumno. Solo el alumno y su profesor vinculado pueden escucharlas, y se borran al eliminar la cuenta. Se graba a 32 kbit/s: una intervención de 3 minutos ocupa unos 0,7 MB, así que el giga del plan gratuito de Supabase da para unas 1400 grabaciones. Comprueba en **Storage** que el espacio aparece tras la migración.
 
 ## C. Inteligencia artificial (Anthropic), 15 minutos
 
@@ -120,5 +122,6 @@ Recomendación: empezar con los **códigos de activación** (etapa D) durante el
 - [ ] Prueba de la IA con 10 a 20 redacciones e intervenciones orales reales, comparada con tu propia corrección.
 - [ ] Audios reales para la comprensión oral (ver README, sección «Audios»).
 - [ ] SMTP propio para los correos de conexión.
+- [ ] Decidir cuánto tiempo se conservan las grabaciones de voz (por ejemplo, un año) y si el cupo de 300 por alumno conviene.
 - [ ] Completar los datos entre corchetes de la página **Conditions et confidentialité** (`src/pages/Legal.tsx`): editor, contacto, alojamiento. Hacerla revisar por un profesional.
 - [ ] Prueba piloto con 3 a 5 parejas profesor-alumno.

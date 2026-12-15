@@ -35,6 +35,10 @@ export interface Backend {
   // Activités réalisées
   enregistrerTentative(t: Omit<Tentative, "id" | "eleveId" | "faiteLe">): Promise<Tentative>;
   tentatives(eleveId: string): Promise<Tentative[]>;
+  /** Dépose l’enregistrement d’une prise de parole de l’élève connecté ; renvoie le chemin à joindre au résultat. */
+  deposerEnregistrement(audio: Blob): Promise<string>;
+  /** Adresse pour écouter un enregistrement : celui de l’élève connecté, ou d’un élève lié au professeur. */
+  urlEnregistrement(chemin: string): Promise<string>;
   /** Commentaire, note sur 20 et grille du professeur (une grille vide efface la grille). */
   commenterTentative(id: string, commentaire: string, note?: number, grille?: CritereEvalue[]): Promise<void>;
 

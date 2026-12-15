@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ACTIVITES, activite, type Activite, type ItemQCM } from "../data/activities";
 import { EXAMENS } from "../data/exams";
 import { backend } from "../lib/instance";
@@ -11,8 +11,11 @@ import CorrectionVue from "../components/CorrectionVue";
 import Lecteur from "../components/Lecteur";
 import Assigner from "../components/Assigner";
 import { estPerso } from "../lib/activitePerso";
+import { DUREE_MAX_ENREGISTREMENT, duree, FORMATS_ENREGISTREMENT } from "../lib/audio";
+import { LecteurAudio } from "../components/EcouteEnregistrement";
 
-type Enregistrer = (score: number, max: number, extra?: { reponses?: Record<string, string>; production?: string; correction?: CorrectionIA }) => Promise<void>;
+/** Enregistre le résultat ; l’audio éventuel est d’abord déposé, puis joint au résultat. Renvoie false en cas d’échec. */
+type Enregistrer = (score: number, max: number, extra?: { reponses?: Record<string, string>; production?: string; correction?: CorrectionIA; audio?: Blob }) => Promise<boolean>;
 
 const nomsExamens = (a: Activite) => a.examens.map((e) => EXAMENS.find((x) => x.id === e)?.nom).join(", ");
 
@@ -24,6 +27,8 @@ export default function Exercice({ id }: { id: string }) {
   const eb = params.get("eb");
   const [enregistre, setEnregistre] = useState<{ ok: boolean; t: string }>();
   const [assigner, setAssigner] = useState(false);
+  // Enregistrements déjà déposés : si l’enregistrement du résultat échoue, un nouvel essai ne renvoie pas le fichier.
+  const deposes = useRef(new WeakMap<Blob, string>());
 
   if (!a) return <p>Activité introuvable. <a href="#/activites">Retour</a></p>;
   const apercu = profil.role === "professeur";
@@ -31,15 +36,23 @@ export default function Exercice({ id }: { id: string }) {
   const suivante = eb ? undefined : ACTIVITES.find((x, i) => i > position && x.niveau === a.niveau && x.competence === a.competence && !x.id.startsWith("eb-"));
 
   const enregistrer: Enregistrer = async (score, max, extra) => {
-    if (apercu) return setEnregistre({ ok: true, t: "Aperçu professeur : le résultat n’est pas enregistré." });
+    if (apercu) {
+      setEnregistre({ ok: true, t: "Aperçu professeur : le résultat n’est pas enregistré." });
+      return true;
+    }
     try {
+      const { audio, ...reste } = extra ?? {};
+      const enregistrement = audio ? deposes.current.get(audio) ?? (await backend.deposerEnregistrement(audio)) : undefined;
+      if (audio && enregistrement) deposes.current.set(audio, enregistrement);
       await backend.enregistrerTentative({
         activiteId: a.id, titre: a.titre, niveau: a.niveau, competence: a.competence, examens: a.examens,
-        score, max, devoirId, ...extra,
+        score, max, devoirId, ...reste, ...(enregistrement ? { enregistrement } : {}),
       });
       setEnregistre({ ok: true, t: devoirId ? "Résultat enregistré et devoir rendu à votre professeur." : "Résultat enregistré dans vos progrès." });
+      return true;
     } catch (e) {
       setEnregistre({ ok: false, t: (e as Error).message });
+      return false;
     }
   };
 
@@ -374,9 +387,14 @@ const Reco = fenetre.SpeechRecognition ?? fenetre.webkitSpeechRecognition;
 
 function Oral({ a, enregistrer }: { a: Extract<Activite, { type: "oral" }>; enregistrer: Enregistrer }) {
   const { profil } = useProfil();
+  const apercu = profil.role === "professeur"; // le professeur peut s’enregistrer pour essayer, rien n’est envoyé
   const [coches, setCoches] = useState<boolean[]>(a.points.map(() => false));
-  const [audio, setAudio] = useState<string>();
+  const [audio, setAudio] = useState<{ blob: Blob; url: string }>();
   const [enreg, setEnreg] = useState<MediaRecorder | null>(null);
+  const [secondes, setSecondes] = useState(0);
+  const [joindre, setJoindre] = useState(true);
+  const enregRef = useRef<MediaRecorder | null>(null);
+  const urlRef = useRef<string>();
   const [erreurMicro, setErreurMicro] = useState("");
   const [transcription, setTranscription] = useState("");
   const [dictee, setDictee] = useState<{ stop: () => void } | null>(null);
@@ -386,19 +404,43 @@ function Oral({ a, enregistrer }: { a: Extract<Activite, { type: "oral" }>; enre
   const [fini, setFini] = useState(false);
   const mots = compterMots(transcription);
   useEffect(() => () => dictee?.stop(), [dictee]);
+  // En quittant la page : arrêter le micro et libérer l’enregistrement.
+  useEffect(() => () => {
+    if (enregRef.current?.state === "recording") enregRef.current.stop();
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+  }, []);
+  // Chronomètre de l’enregistrement, arrêt automatique à la durée maximale.
+  useEffect(() => {
+    if (!enreg) return;
+    const debut = Date.now();
+    const id = setInterval(() => {
+      const s = Math.floor((Date.now() - debut) / 1000);
+      setSecondes(s);
+      if (s >= DUREE_MAX_ENREGISTREMENT * 60 && enreg.state === "recording") enreg.stop();
+    }, 500);
+    return () => clearInterval(id);
+  }, [enreg]);
 
   async function demarrer() {
     setErreurMicro("");
     try {
       const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const r = new MediaRecorder(flux);
+      const mimeType = FORMATS_ENREGISTREMENT.find((f) => MediaRecorder.isTypeSupported?.(f));
+      const r = new MediaRecorder(flux, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 32000 });
       const morceaux: Blob[] = [];
-      r.ondataavailable = (e) => morceaux.push(e.data);
+      r.ondataavailable = (e) => { if (e.data.size) morceaux.push(e.data); };
       r.onstop = () => {
-        setAudio(URL.createObjectURL(new Blob(morceaux, { type: r.mimeType })));
         flux.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(morceaux, { type: r.mimeType || mimeType || "audio/webm" });
+        if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+        urlRef.current = URL.createObjectURL(blob);
+        setAudio({ blob, url: urlRef.current });
+        enregRef.current = null;
+        setEnreg(null);
       };
-      r.start();
+      r.start(1000);
+      setSecondes(0);
+      enregRef.current = r;
       setEnreg(r);
     } catch {
       setErreurMicro("Micro inaccessible : autorisez-le dans le navigateur, ou entraînez-vous sans enregistrement.");
@@ -439,12 +481,15 @@ function Oral({ a, enregistrer }: { a: Extract<Activite, { type: "oral" }>; enre
     }
   }
 
-  function terminer() {
+  async function terminer() {
     setFini(true);
     const reponses: Record<string, string> = {};
     a.points.forEach((p, i) => (reponses[typo(p)] = coches[i] ? "oui" : "non"));
-    if (correction) enregistrer(Math.round(correction.note * 10) / 10, 20, { reponses, production: transcription, correction });
-    else enregistrer(coches.filter(Boolean).length, a.points.length, { reponses, production: transcription.trim() || undefined });
+    const joint = joindre && audio && !apercu ? { audio: audio.blob } : {};
+    const ok = correction
+      ? await enregistrer(Math.round(correction.note * 10) / 10, 20, { reponses, production: transcription, correction, ...joint })
+      : await enregistrer(coches.filter(Boolean).length, a.points.length, { reponses, production: transcription.trim() || undefined, ...joint });
+    if (!ok) setFini(false); // l’élève peut réessayer
   }
 
   return (
@@ -462,11 +507,20 @@ function Oral({ a, enregistrer }: { a: Extract<Activite, { type: "oral" }>; enre
         <section className="carte"><Chrono minutes={a.parole} label="Prise de parole" /></section>
       </div>
       <section className="carte">
-        <h2>S’enregistrer pour se réécouter</h2>
-        <p className="petit">L’enregistrement reste sur votre appareil ; il n’est envoyé à personne.</p>
-        {!enreg ? <button className="btn" onClick={demarrer}>● Enregistrer</button>
-          : <button className="btn attention-btn" onClick={() => { enreg.stop(); setEnreg(null); }}>■ Arrêter</button>}
-        {audio && <audio controls src={audio} />}
+        <h2>S’enregistrer</h2>
+        <p className="petit">{typo("Enregistrez votre prise de parole pour vous réécouter. Si vous joignez l’enregistrement à votre résultat, votre professeur pourra aussi évaluer votre prononciation et votre aisance ; personne d’autre n’y a accès.")}</p>
+        {!enreg ? <button className="btn" onClick={demarrer} disabled={fini}>{audio ? "● Recommencer l’enregistrement" : "● Enregistrer"}</button>
+          : <button className="btn attention-btn" onClick={() => enreg.state === "recording" && enreg.stop()}>■ Arrêter ({duree(secondes)})</button>}
+        {enreg && <p className="petit">Enregistrement en cours. Il s’arrête de lui-même au bout de {DUREE_MAX_ENREGISTREMENT} minutes.</p>}
+        {audio && !enreg && (
+          <>
+            <LecteurAudio src={audio.url} label="Votre enregistrement" />
+            {!apercu && <label className="case">
+              <input type="checkbox" checked={joindre} disabled={fini} onChange={(e) => setJoindre(e.target.checked)} />
+              Joindre l’enregistrement à mon résultat (vous et votre professeur pourrez l’écouter)
+            </label>}
+          </>
+        )}
       </section>
       <section className="carte">
         <h2>Transcription et retour de l’IA</h2>
@@ -503,11 +557,17 @@ function Oral({ a, enregistrer }: { a: Extract<Activite, { type: "oral" }>; enre
           </label>
         ))}
         {!fini ? (
-          <button className="btn" onClick={terminer}>
-            {correction ? typo(`Enregistrer (note de l’IA : ${nombre(correction.note)}/20)`) : "Enregistrer mon auto-évaluation"}
-          </button>
+          <>
+            <button className="btn" onClick={terminer} disabled={!!enreg}>
+              {correction ? typo(`Enregistrer (note de l’IA : ${nombre(correction.note)}/20)`) : "Enregistrer mon auto-évaluation"}
+            </button>
+            {enreg && <p className="petit">Arrêtez d’abord l’enregistrement en cours.</p>}
+          </>
         ) : (
-          <p>{typo(correction ? `Note enregistrée : ${nombre(correction.note)}/20.` : `Auto-évaluation : ${coches.filter(Boolean).length}/${a.points.length}`)}</p>
+          <p>
+            {typo(correction ? `Note enregistrée : ${nombre(correction.note)}/20.` : `Auto-évaluation : ${coches.filter(Boolean).length}/${a.points.length}.`)}
+            {joindre && audio && !apercu && " Enregistrement joint à votre résultat."}
+          </p>
         )}
       </section>
     </>

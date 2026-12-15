@@ -6,8 +6,9 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
 
 (async () => {
   require("fs").mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  // Micro simulé (signal de test) pour l’enregistrement des prises de parole.
+  const browser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ["microphone"] });
   const page = await ctx.newPage();
   const erreurs = [];
   page.on("pageerror", (e) => erreurs.push(e.message));
@@ -31,6 +32,24 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
     await page.waitForSelector(".entete");
   };
   const deconnexion = async () => { await page.goto(URL + "#/compte"); await page.getByRole("button", { name: "Se déconnecter" }).click(); await page.waitForSelector(".connexion"); };
+  // Nombre d’enregistrements audio gardés par le mode démonstration (IndexedDB).
+  const nbAudios = () => page.evaluate(() => new Promise((res, rej) => {
+    const r = indexedDB.open("tremplin-demo-audio", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("enregistrements");
+    r.onerror = () => rej(r.error);
+    r.onsuccess = () => {
+      const c = r.result.transaction("enregistrements").objectStore("enregistrements").count();
+      c.onsuccess = () => { r.result.close(); res(c.result); };
+      c.onerror = () => rej(c.error);
+    };
+  }));
+  // Lecteur d’un enregistrement : adresse locale, durée connue (≈ 1,6 s) et lecture prête au début.
+  const lecteurPret = async (lecteur) => {
+    await lecteur.waitFor();
+    await page.waitForFunction((el) => el.readyState >= 1 && Number.isFinite(el.duration) && el.currentTime === 0 && !el.seeking, await lecteur.elementHandle(), { timeout: 6000 });
+    const duree = await lecteur.evaluate((el) => el.duration);
+    return (await lecteur.getAttribute("src")).startsWith("blob:") && duree > 1 && duree < 4;
+  };
   const dansJours = (j) => { const d = new Date(); d.setDate(d.getDate() + j); return d.toISOString().slice(0, 10); };
 
   // 0. Page de connexion et pages légales accessibles sans compte
@@ -77,11 +96,20 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.getByRole("button", { name: "Envoyer à la correction IA" }).click();
   await voir("Connecteurs repérés", "production écrite corrigée (mode démo)");
   await page.goto(URL + "#/activite/b1-po-point-de-vue");
+  await page.getByRole("button", { name: "● Enregistrer", exact: true }).click();
+  await page.getByRole("button", { name: /■ Arrêter \(0:0\d\)/ }).waitFor();
+  ok(await page.getByRole("button", { name: /Enregistrer \(note|Enregistrer mon auto-évaluation/ }).isDisabled(), "enregistrement en cours : chronomètre, résultat bloqué jusqu’à l’arrêt");
+  await page.waitForTimeout(1600);
+  await page.getByRole("button", { name: /■ Arrêter/ }).click();
+  ok(await lecteurPret(page.getByLabel("Votre enregistrement")), "prise de parole enregistrée (micro simulé) : l’élève peut se réécouter");
+  ok(await page.getByLabel(/Joindre l’enregistrement à mon résultat/).isChecked(), "l’enregistrement sera joint au résultat (choix par défaut, modifiable)");
   await page.getByLabel("Transcription (modifiable)").fill(("Ce document parle des réseaux sociaux. À mon avis, les adolescents passent trop de temps sur leur téléphone. D’abord, ils dorment moins. Ensuite, ils lisent moins. Pour conclure, il faut apprendre à les utiliser. ").repeat(2));
   await page.getByRole("button", { name: "Obtenir un retour sur ma prise de parole" }).click();
   await page.getByRole("heading", { name: "Correction" }).waitFor();
   await page.getByRole("button", { name: /Enregistrer \(note de l’IA/ }).click();
   await voir("Note enregistrée", "prise de parole transcrite, commentée et enregistrée");
+  await voir("Enregistrement joint à votre résultat.", "enregistrement audio joint au résultat");
+  ok((await nbAudios()) === 1, "mode démo : l’enregistrement est gardé dans le navigateur (IndexedDB)");
 
   // 4. Révisions thématiques : cartes et quiz
   await page.goto(URL + "#/revisions/b1-travail");
@@ -146,6 +174,12 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.getByRole("heading", { name: "Progrès de Lucía Gómez" }).waitFor();
   await page.getByRole("button", { name: "À corriger (2)" }).click();
   ok((await page.locator(".historique > li").count()) === 2, "filtre « à corriger » : seulement les productions en attente");
+  const ligneOrale = page.locator(".ligne-hist").filter({ hasText: "Monologue suivi" });
+  ok((await ligneOrale.textContent()).includes("🎧"), "historique : la prise de parole signale son enregistrement");
+  await ligneOrale.click();
+  ok(await lecteurPret(page.getByLabel("Enregistrement de la prise de parole")), "le professeur écoute l’enregistrement de la prise de parole");
+  ok((await page.locator(".grille-eval").getByRole("group").count()) === 5 && (await page.locator(".grille-eval").getByRole("group", { name: "Prononciation et fluidité" }).count()) === 1, "prise de parole : grille orale à 5 critères, dont la prononciation");
+  await shot("20-ecoute-prof");
   await page.locator(".ligne-hist").filter({ hasText: "Forum" }).click();
   const grilleEval = page.locator(".grille-eval");
   const niveauxGrille = {
@@ -242,6 +276,8 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.locator(".commentaire-prof").screenshot({ path: `${OUT}/18-grille-eleve-mobile.png` });
   ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390, "grille lue par l’élève sur téléphone : pas de défilement horizontal");
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.locator(".ligne-hist").filter({ hasText: "Monologue suivi" }).click();
+  ok(await lecteurPret(page.getByLabel("Enregistrement de la prise de parole")), "l’élève réécoute son enregistrement dans ses progrès");
   await page.goto(URL + "#/messages");
   await voir("Bravo pour ton travail cette semaine !", "l’élève lit le message");
   await page.waitForTimeout(300);
@@ -351,6 +387,7 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.getByRole("button", { name: "Supprimer définitivement" }).click();
   await page.waitForSelector(".connexion");
   ok(true, "suppression du compte : retour à la page de connexion");
+  ok((await nbAudios()) === 0, "suppression du compte : ses enregistrements audio sont effacés");
 
   // 10 bis. Espace éditeur : créer des codes, les vendre, suivre leur usage
   await connexion("professeur", "Edwin (éditeur)", "editeur@exemple.com");

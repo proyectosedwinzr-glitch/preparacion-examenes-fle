@@ -4,6 +4,7 @@ import type { Activite } from "../data/activities";
 import { estPerso, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
 import type { CodeActivation, CritereEvalue, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 import { normaliserGrille } from "./grille";
+import { cheminEnregistrement, ESPACE_ORAL, problemeEnregistrement, typeDeBase } from "./audio";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Ligne = Record<string, any>;
@@ -33,6 +34,7 @@ const tentative = (r: Ligne): Tentative => ({
   max: Number(r.max),
   reponses: r.reponses ?? undefined,
   production: r.production ?? undefined,
+  enregistrement: r.enregistrement ?? undefined,
   correction: r.correction ?? undefined,
   commentaireProf: r.commentaire_prof ?? undefined,
   noteProf: r.note_prof == null ? undefined : Number(r.note_prof),
@@ -170,6 +172,8 @@ export class SupabaseBackend implements Backend {
   }
 
   async supprimerCompte() {
+    // Les fichiers du stockage ne disparaissent pas avec le compte : on efface d’abord les enregistrements.
+    await this.effacerMesEnregistrements().catch(() => undefined);
     ok(await this.client.rpc("supprimer_mon_compte"));
     this.cache = null;
     await this.client.auth.signOut();
@@ -237,6 +241,7 @@ export class SupabaseBackend implements Backend {
         max: t.max,
         reponses: t.reponses ?? null,
         production: t.production ?? null,
+        enregistrement: t.enregistrement ?? null,
         correction: t.correction ?? null,
         devoir_id: t.devoirId ?? null,
       })
@@ -256,6 +261,35 @@ export class SupabaseBackend implements Backend {
       await this.client.from("tentatives").select("*").eq("eleve_id", eleveId).order("faite_le", { ascending: false }).limit(1000),
     ) as Ligne[];
     return rows.map(tentative);
+  }
+
+  private async effacerMesEnregistrements() {
+    const uid = await this.uid();
+    const espace = this.client.storage.from(ESPACE_ORAL);
+    for (let tour = 0; tour < 10; tour++) {
+      const { data, error } = await espace.list(uid, { limit: 100 });
+      if (error || !data?.length) return;
+      const { data: effaces, error: e2 } = await espace.remove(data.map((f) => `${uid}/${f.name}`));
+      if (e2 || !effaces?.length) return;
+    }
+  }
+
+  async deposerEnregistrement(audio: Blob) {
+    const probleme = problemeEnregistrement(audio);
+    if (probleme) throw new Error(probleme);
+    const moi = await this.profilCourant();
+    if (moi && !abonnementValide(moi)) throw new Error(MSG_ACCES_EXPIRE);
+    const type = typeDeBase(audio.type || "audio/webm");
+    const chemin = cheminEnregistrement(await this.uid(), crypto.randomUUID(), type);
+    const { error } = await this.client.storage.from(ESPACE_ORAL).upload(chemin, audio, { contentType: type, upsert: false });
+    if (error) throw new Error("L’enregistrement n’a pas pu être envoyé : vérifiez la connexion, puis réessayez.");
+    return chemin;
+  }
+
+  async urlEnregistrement(chemin: string) {
+    const { data, error } = await this.client.storage.from(ESPACE_ORAL).createSignedUrl(chemin, 3600);
+    if (error || !data?.signedUrl) throw new Error("Enregistrement inaccessible.");
+    return data.signedUrl;
   }
 
   async commenterTentative(id: string, commentaire: string, note?: number, grille?: CritereEvalue[]) {

@@ -9,6 +9,7 @@ import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 import CorrectionVue from "../components/CorrectionVue";
 import PlanVue from "../components/PlanVue";
 import CarnetErreurs from "../components/CarnetErreurs";
+import EcouteEnregistrement from "../components/EcouteEnregistrement";
 import { GrilleSaisie, GrilleVue } from "../components/GrilleEvaluation";
 import { activite } from "../data/activities";
 import { EXAMENS } from "../data/exams";
@@ -155,7 +156,7 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
             <li key={t.id}>
               <button className="ligne-hist" onClick={() => setOuverte(ouverte === t.id ? undefined : t.id)} aria-expanded={ouverte === t.id}>
                 <span className="petit">{dateFr(t.faiteLe, true)}</span>
-                <span><BadgeComp c={t.competence} /> <Badge>{t.niveau}</Badge> {t.titre}</span>
+                <span><BadgeComp c={t.competence} /> <Badge>{t.niveau}</Badge> {t.titre}{t.enregistrement && <span title="Enregistrement joint" aria-label="Enregistrement joint"> 🎧</span>}</span>
                 <span className="score">{nombre(t.score)}/{t.max}{t.noteProf != null && typo(` · prof : ${nombre(t.noteProf)}/20`)}</span>
                 <span>{t.commentaireProf ? <span title="Commentaire du professeur">💬</span> : t.grilleProf ? <span title="Grille du professeur">📋</span> : prof && aCorriger(t) ? <Badge ton="info">à corriger</Badge> : null}</span>
               </button>
@@ -210,6 +211,12 @@ function DetailTentative({ t, peutCommenter }: { t: Tentative; peutCommenter: bo
             <thead><tr><th>Question</th><th>Réponse de l’élève</th></tr></thead>
             <tbody>{Object.entries(t.reponses).map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody>
           </table>
+        </div>
+      )}
+      {t.enregistrement && (
+        <div className="ecoute-tentative">
+          <p className="petit">Enregistrement de la prise de parole</p>
+          <EcouteEnregistrement chemin={t.enregistrement} />
         </div>
       )}
       {t.production && (

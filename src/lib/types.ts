@@ -114,6 +114,8 @@ export interface Tentative {
   reponses?: Record<string, string>;
   /** Texte produit : production écrite, ou transcription d’une prise de parole. */
   production?: string;
+  /** Chemin de l’enregistrement audio joint par l’élève (prise de parole). */
+  enregistrement?: string;
   correction?: CorrectionIA;
   commentaireProf?: string;
   noteProf?: number;

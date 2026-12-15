@@ -15,6 +15,8 @@ import { csv, deNom, nombre } from "../src/lib/util.ts";
 import { analyseClasse, carnetErreurs, detailTentative, syntheseGrilles } from "../src/lib/analyse.ts";
 import { criteresPour, MAX_CRITERES, noteDeLaGrille, normaliserGrille, seCorrigeALaGrille, texteGrille } from "../src/lib/grille.ts";
 import { ajouterJours, BOITE_MAX, lireEtatCartes, noterCarte, pileDuJour, quand, revisionsActivites } from "../src/lib/revision.ts";
+import { cheminEnregistrement, duree, eleveDuChemin, extensionAudio, FORMATS_ENREGISTREMENT, MAX_OCTETS_ENREGISTREMENT, problemeEnregistrement, typeDeBase } from "../src/lib/audio.ts";
+import { readFileSync } from "node:fs";
 import { REGLES_TYPO, textesDuContenu } from "./textes.ts";
 import type { CritereEvalue, NiveauMaitrise, Tentative } from "../src/lib/types.ts";
 
@@ -266,6 +268,31 @@ for (const { chemin, texte } of textesDuContenu())
   if (revoir([t(ce, "2026-12-01T12:00:00Z", 2), t(ce, "2026-12-01T12:30:00Z", 5)]) !== "") erreurs.push("revisionsActivites : une compréhension réussie n’a pas de consolidation");
   if (revoir([t(partieExamen, "2026-12-01T12:00:00Z", 1)]) !== "") erreurs.push("revisionsActivites : les épreuves des examens blancs ne reviennent pas en révision");
   if (revoir([t(trous, "2026-12-01T12:00:00Z", 5)]) !== "") erreurs.push("revisionsActivites : une activité réussie du premier coup ne revient pas");
+}
+
+// Enregistrements des prises de parole : mêmes formats, chemins et limites que l’espace de stockage (migration 007).
+{
+  const migration = readFileSync(new URL("../supabase/migrations/007_enregistrements_oraux.sql", import.meta.url), "utf8");
+  const typesBase = [...(migration.match(/array\[([^\]]+)\]/)?.[1].matchAll(/'([^']+)'/g) ?? [])].map((m) => m[1]);
+  const extensionsBase = migration.match(/\\\.\(([a-z0-9|]+)\)\$/)?.[1].split("|") ?? [];
+  const tailleBase = Number(migration.match(/false, (\d+), array/)?.[1]);
+  if (!typesBase.length || !extensionsBase.length || tailleBase !== MAX_OCTETS_ENREGISTREMENT) erreurs.push("audio : limites de la migration 007 introuvables ou différentes");
+  for (const f of FORMATS_ENREGISTREMENT) {
+    const ext = extensionAudio(f);
+    if (!ext || !extensionsBase.includes(ext) || !typesBase.includes(typeDeBase(f))) erreurs.push(`audio : le format ${f} serait refusé par la base`);
+  }
+  for (const t of typesBase) if (!extensionsBase.includes(extensionAudio(t) ?? "")) erreurs.push(`audio : pas d’extension acceptée pour ${t}`);
+  if (typeDeBase(" Audio/WebM ; codecs=opus") !== "audio/webm" || extensionAudio("audio/mp4;codecs=mp4a.40.2") !== "m4a" || extensionAudio("video/webm") !== undefined)
+    erreurs.push("audio : type ou extension mal déduits");
+  const id = "0b7c43b6-3f0e-4f43-9f5e-2c1a8c3e9d11";
+  const chemin = cheminEnregistrement("e1f2", id, "audio/ogg;codecs=opus");
+  if (chemin !== `e1f2/${id}.ogg` || eleveDuChemin(chemin) !== "e1f2" || cheminEnregistrement("e1f2", id, "") !== `e1f2/${id}.webm`) erreurs.push("audio : chemin d’enregistrement incorrect");
+  if (duree(0) !== "0:00" || duree(75) !== "1:15" || duree(720.9) !== "12:00") erreurs.push("audio : durée mal affichée");
+  const blob = (taille: number, type: string) => ({ size: taille, type }) as Blob;
+  if (problemeEnregistrement(blob(1000, "audio/webm;codecs=opus")) || problemeEnregistrement(blob(1000, "")))
+    erreurs.push("audio : un enregistrement valide est refusé");
+  if (!problemeEnregistrement(blob(0, "audio/webm")) || !problemeEnregistrement(blob(MAX_OCTETS_ENREGISTREMENT + 1, "audio/webm")) || !problemeEnregistrement(blob(1000, "audio/wav")))
+    erreurs.push("audio : un enregistrement vide, trop lourd ou d’un autre format est accepté");
 }
 
 console.log(`${ACTIVITES.length} activités`, parNiveau, `· ${NIVEAUX_CECRL.reduce((s, n) => s + n.fiches.length, 0)} fiches · ${THEMES.length} révisions · ${EXAMENS_BLANCS.length} examens blancs · ${TEST_NIVEAU.length} questions de test · ${EXAMENS.length} examens`);

@@ -3,6 +3,8 @@ import type { Activite } from "../data/activities";
 import { estPerso, MAX_ACTIVITES_PERSO, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
 import type { CodeActivation, CritereEvalue, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 import { normaliserGrille } from "./grille";
+import { cheminEnregistrement, eleveDuChemin, problemeEnregistrement } from "./audio";
+import { effacerAudios, garderAudio, lireAudio } from "./audioLocal";
 
 const CLE = "tremplin-demo-v1";
 
@@ -177,6 +179,7 @@ export class LocalBackend implements Backend {
     for (const g of db.groupes) g.eleves = g.eleves.filter((e) => e !== moi.id);
     db.session = null;
     this.ecrire(db);
+    await effacerAudios(moi.id).catch(() => undefined);
   }
 
   private enrichir(db: Db, l: Lien, moi: Profil): Lien {
@@ -272,6 +275,27 @@ export class LocalBackend implements Backend {
     }
     this.ecrire(db);
     return n;
+  }
+
+  async deposerEnregistrement(audio: Blob) {
+    const db = lire();
+    const moi = this.moi(db);
+    if (!abonnementValide(moi)) throw new Error(MSG_ACCES_EXPIRE);
+    const probleme = problemeEnregistrement(audio);
+    if (probleme) throw new Error(probleme);
+    const chemin = cheminEnregistrement(moi.id, uid(), audio.type || "audio/webm");
+    await garderAudio(chemin, audio);
+    return chemin;
+  }
+
+  async urlEnregistrement(chemin: string) {
+    const db = lire();
+    const moi = this.moi(db);
+    const eleve = eleveDuChemin(chemin);
+    if (eleve !== moi.id && !(moi.role === "professeur" && this.lienOperationnel(db, moi.id, eleve))) throw new Error("Enregistrement inaccessible.");
+    const audio = await lireAudio(chemin);
+    if (!audio) throw new Error("Enregistrement introuvable dans ce navigateur.");
+    return URL.createObjectURL(audio);
   }
 
   async tentatives(eleveId: string) {
