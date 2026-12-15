@@ -146,13 +146,32 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.getByRole("button", { name: "À corriger (2)" }).click();
   ok((await page.locator(".historique > li").count()) === 2, "filtre « à corriger » : seulement les productions en attente");
   await page.locator(".ligne-hist").filter({ hasText: "Forum" }).click();
+  const grilleEval = page.locator(".grille-eval");
+  const niveauxGrille = {
+    "Respect de la consigne et du genre (message de forum)": "Très bonne",
+    "Opinion claire et justifiée": "Satisfaisante",
+    "Arguments illustrés d’exemples": "Fragile",
+    "Connecteurs et paragraphes": "Satisfaisante",
+    "Lexique et grammaire de niveau B1": "Satisfaisante",
+  };
+  ok((await grilleEval.getByRole("group").count()) === 5, "grille d’évaluation : les 5 critères de la grille de l’activité");
+  for (const [critere, niveau] of Object.entries(niveauxGrille)) await grilleEval.getByRole("group", { name: critere }).getByLabel(niveau, { exact: true }).check();
+  await voir(/Note proposée d’après la grille\s*:\s*13,5\/20/, "grille remplie : note proposée (10 points sur 15, soit 13,5/20)");
+  await grilleEval.getByRole("button", { name: "Reprendre cette note" }).click();
+  ok((await page.getByLabel("Note /20 (facultatif)").inputValue()) === "13.5", "la note proposée passe dans le champ de la note");
+  await shot("17-grille-correction");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await grilleEval.screenshot({ path: `${OUT}/17b-grille-mobile.png` });
+  ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390, "grille d’évaluation sur téléphone : pas de défilement horizontal");
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByLabel("Commentaire du professeur").fill("Bon plan. Varie les connecteurs et relis les accords.");
-  await page.getByLabel("Note /20 (facultatif)").fill("13");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  await voir("Commentaire enregistré", "commentaire et note du professeur");
+  await voir("Correction enregistrée", "grille, commentaire et note du professeur enregistrés");
+  ok((await page.locator(".ligne-hist").filter({ hasText: "Forum" }).textContent()).replace(/[\u00a0\u202f]/g, " ").includes("prof : 13,5/20"), "historique : note du professeur avec la virgule décimale");
   const [dlCsv] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exporter (CSV)" }).click()]);
   const contenuCsv = require("fs").readFileSync(await dlCsv.path(), "utf8");
   ok(contenuCsv.startsWith("\ufeffDate;Activité;") && contenuCsv.includes("Varie les connecteurs"), "export CSV des résultats de l’élève, lisible par Excel");
+  ok(contenuCsv.includes(";13,5;") && contenuCsv.includes("Arguments illustrés d’exemples : maîtrise fragile"), "export CSV : note décimale et grille du professeur");
   await page.getByRole("button", { name: "Assigner une activité" }).click();
   await page.locator(".modale select").selectOption("b2-ls-subjonctif");
   await page.locator(".modale").getByLabel(/Consigne personnelle/).fill("Révise la fiche sur le subjonctif avant.");
@@ -215,6 +234,13 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.goto(URL + "#/progres");
   await page.locator(".ligne-hist").filter({ hasText: "Forum" }).click();
   await voir("Varie les connecteurs", "l’élève lit le commentaire du professeur");
+  const ligneGrille = page.locator(".grille-vue dl > div").filter({ hasText: "Arguments illustrés d’exemples" });
+  ok((await page.locator(".grille-vue dl > div").count()) === 5 && (await ligneGrille.textContent()).includes("Maîtrise fragile"), "l’élève lit la grille remplie par son professeur");
+  ok((await page.locator(".commentaire-prof b").textContent()).replace(/[\u00a0\u202f]/g, " ") === "Correction du professeur : 13,5/20", "l’élève voit la note de son professeur");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".commentaire-prof").screenshot({ path: `${OUT}/18-grille-eleve-mobile.png` });
+  ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390, "grille lue par l’élève sur téléphone : pas de défilement horizontal");
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(URL + "#/messages");
   await voir("Bravo pour ton travail cette semaine !", "l’élève lit le message");
   await page.waitForTimeout(300);
@@ -264,6 +290,12 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   ok(texteItem.includes("0/1 réussite") && texteItem.includes("« a allé » (1 élève)") && texteItem.includes("À reprendre en classe"),
     "analyse : réussite, erreur fréquente et question à reprendre en classe");
   await shot("15-analyse-classe");
+  await page.goto(URL + "#/analyse/b1-pe-forum");
+  await voir("Critère par critère", "résultats d’une production : synthèse des grilles de la classe");
+  const critereFaible = (await page.locator(".analyse-items li").filter({ hasText: "Arguments illustrés d’exemples" }).textContent()).replace(/[\u00a0\u202f]/g, " ");
+  ok(critereFaible.includes("0/1 : maîtrise satisfaisante ou très bonne") && critereFaible.includes("À reprendre en classe") && critereFaible.includes("Fragile : 1"),
+    "synthèse : un critère peu maîtrisé est à reprendre en classe");
+  ok(!(await page.locator(".analyse-items li").filter({ hasText: "Opinion claire et justifiée" }).textContent()).includes("À reprendre"), "synthèse : un critère maîtrisé n’est pas signalé");
   // Groupes d’élèves
   await page.goto(URL + "#/");
   await page.getByRole("link", { name: "Créer des groupes" }).click();

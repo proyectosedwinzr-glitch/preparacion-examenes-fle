@@ -2,18 +2,21 @@ import { useState } from "react";
 import { backend } from "../lib/instance";
 import { useDonnee, useProfil } from "../lib/hooks";
 import { planAmelioration } from "../lib/ai";
-import { COMPETENCES, NIVEAUX, type Tentative } from "../lib/types";
-import { csv, dateFr, jourLocal, pct, slug, statistiques, taux, telechargerTexte, TEST_NIVEAU_ID } from "../lib/util";
+import { COMPETENCES, NIVEAUX, type CritereEvalue, type NiveauMaitrise, type Tentative } from "../lib/types";
+import { csv, dateFr, jourLocal, nombre, pct, slug, statistiques, taux, telechargerTexte, TEST_NIVEAU_ID, typo } from "../lib/util";
+import { criteresPour, noteDeLaGrille, seCorrigeALaGrille, texteGrille } from "../lib/grille";
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 import CorrectionVue from "../components/CorrectionVue";
 import PlanVue from "../components/PlanVue";
 import CarnetErreurs from "../components/CarnetErreurs";
+import { GrilleSaisie, GrilleVue } from "../components/GrilleEvaluation";
+import { activite } from "../data/activities";
 import { EXAMENS } from "../data/exams";
 import { EXAMENS_BLANCS } from "../data/examensBlancs";
 import { ResultatExamen } from "./ExamensBlancs";
 
-/** Production (écrite ou orale) que le professeur n’a pas encore commentée ni notée. */
-const aCorriger = (t: Tentative) => (t.competence === "PE" || t.competence === "PO") && t.commentaireProf == null && t.noteProf == null;
+/** Production (écrite ou orale) que le professeur n’a pas encore corrigée : ni commentaire, ni note, ni grille. */
+const aCorriger = (t: Tentative) => (t.competence === "PE" || t.competence === "PO") && t.commentaireProf == null && t.noteProf == null && t.grilleProf == null;
 
 /**
  * Vue partagée : l’élève et son professeur voient exactement les mêmes données.
@@ -65,7 +68,7 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
             <h2>Test de niveau : {test.niveau}</h2>
             {estEleve && <a href="#/test-niveau" className="lien-fleche">Refaire le test →</a>}
           </div>
-          <p className="petit">Passé le {dateFr(test.faiteLe)} · {test.score}/{test.max} bonnes réponses{test.reponses ? ` · ${Object.entries(test.reponses).map(([k, v]) => `${k} ${v}`).join(", ")}` : ""}</p>
+          <p className="petit">Passé le {dateFr(test.faiteLe)} · {nombre(test.score)}/{test.max} bonnes réponses{test.reponses ? ` · ${Object.entries(test.reponses).map(([k, v]) => `${k} ${v}`).join(", ")}` : ""}</p>
         </section>
       )}
       {liste.length === 0 ? (
@@ -132,10 +135,10 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
           <h2>Historique</h2>
           {toutes.length > 0 && (
             <button className="btn secondaire petit-btn" onClick={() => telechargerTexte(`tremplin-resultats-${slug(nomEleve ?? profil.nom)}-${jourLocal()}.csv`, csv([
-              ["Date", "Activité", "Niveau", "Compétence", "Résultat", "Sur", "Réussite (%)", "Note du professeur (/20)", "Commentaire du professeur"],
+              ["Date", "Activité", "Niveau", "Compétence", "Résultat", "Sur", "Réussite (%)", "Note du professeur (/20)", "Grille du professeur", "Commentaire du professeur"],
               ...toutes.map((t) => {
                 const note = t.max > 0 || t.noteProf != null; // une production pas encore corrigée n’a pas de note
-                return [dateFr(t.faiteLe, true), t.titre, t.niveau, COMPETENCES[t.competence], t.max > 0 ? t.score : "", t.max > 0 ? t.max : "", note ? Math.round(taux(t) * 100) : "", t.noteProf, t.commentaireProf];
+                return [dateFr(t.faiteLe, true), t.titre, t.niveau, COMPETENCES[t.competence], t.max > 0 ? t.score : "", t.max > 0 ? t.max : "", note ? Math.round(taux(t) * 100) : "", t.noteProf, texteGrille(t.grilleProf), t.commentaireProf];
               }),
             ]), "text/csv")}>Exporter (CSV)</button>
           )}
@@ -153,8 +156,8 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
               <button className="ligne-hist" onClick={() => setOuverte(ouverte === t.id ? undefined : t.id)} aria-expanded={ouverte === t.id}>
                 <span className="petit">{dateFr(t.faiteLe, true)}</span>
                 <span><BadgeComp c={t.competence} /> <Badge>{t.niveau}</Badge> {t.titre}</span>
-                <span className="score">{t.score}/{t.max}{t.noteProf != null && <> · prof : {t.noteProf}/20</>}</span>
-                <span>{t.commentaireProf ? <span title="Commentaire du professeur">💬</span> : prof && aCorriger(t) ? <Badge ton="info">à corriger</Badge> : null}</span>
+                <span className="score">{nombre(t.score)}/{t.max}{t.noteProf != null && typo(` · prof : ${nombre(t.noteProf)}/20`)}</span>
+                <span>{t.commentaireProf ? <span title="Commentaire du professeur">💬</span> : t.grilleProf ? <span title="Grille du professeur">📋</span> : prof && aCorriger(t) ? <Badge ton="info">à corriger</Badge> : null}</span>
               </button>
               {ouverte === t.id && <DetailTentative t={t} peutCommenter={prof} />}
             </li>
@@ -187,9 +190,18 @@ function Courbe({ ts }: { ts: Tentative[] }) {
 }
 
 function DetailTentative({ t, peutCommenter }: { t: Tentative; peutCommenter: boolean }) {
+  const a = activite(t.activiteId);
+  const avecGrille = seCorrigeALaGrille(a, t.competence);
+  // Critères de la grille de l’activité, plus ceux d’une grille déjà remplie si l’activité a changé depuis.
+  const base = avecGrille ? criteresPour(a, t.competence) : [];
+  const criteres = [...base, ...(t.grilleProf ?? []).map((c) => c.critere).filter((c) => !base.includes(c))];
   const [com, setCom] = useState(t.commentaireProf ?? "");
   const [note, setNote] = useState(t.noteProf?.toString() ?? "");
+  const [niveaux, setNiveaux] = useState<Record<string, NiveauMaitrise | undefined>>(() => Object.fromEntries((t.grilleProf ?? []).map((c) => [c.critere, c.niveau])));
   const [msg, setMsg] = useState<{ ok: boolean; t: string }>();
+  const grille: CritereEvalue[] = criteres.flatMap((c) => { const n = niveaux[c]; return n === undefined ? [] : [{ critere: c, niveau: n }]; });
+  const proposee = noteDeLaGrille(grille);
+  const corrigee = t.commentaireProf != null || t.noteProf != null || t.grilleProf != null;
   return (
     <div className="detail-tentative">
       {t.reponses && (
@@ -207,17 +219,37 @@ function DetailTentative({ t, peutCommenter }: { t: Tentative; peutCommenter: bo
         </>
       )}
       {t.correction && <CorrectionVue c={t.correction} />}
-      {t.commentaireProf && !peutCommenter && (
-        <div className="carte commentaire-prof"><b>Commentaire du professeur{t.noteProf != null ? ` (${t.noteProf}/20)` : ""} :</b><p>{t.commentaireProf}</p></div>
+      {corrigee && !peutCommenter && (
+        <div className="carte commentaire-prof">
+          <b>{typo(`Correction du professeur${t.noteProf != null ? ` : ${nombre(t.noteProf)}/20` : ""}`)}</b>
+          {t.grilleProf && <GrilleVue g={t.grilleProf} />}
+          {t.commentaireProf && <p>{t.commentaireProf}</p>}
+        </div>
       )}
       {peutCommenter && (
         <form className="commentaire-form" onSubmit={async (e) => {
           e.preventDefault();
           try {
-            await backend.commenterTentative(t.id, com, note === "" ? undefined : Number(note));
-            setMsg({ ok: true, t: "Commentaire enregistré : l’élève le voit dans ses progrès." });
+            await backend.commenterTentative(t.id, com, note === "" ? undefined : Number(note), avecGrille ? grille : undefined);
+            setMsg({ ok: true, t: "Correction enregistrée : l’élève la voit dans ses progrès." });
           } catch (x) { setMsg({ ok: false, t: (x as Error).message }); }
         }}>
+          {avecGrille && (
+            <section className="grille-eval" aria-labelledby={`grille-${t.id}`}>
+              <div className="titre-ligne">
+                <h3 id={`grille-${t.id}`}>Grille d’évaluation</h3>
+                {grille.length > 0 && <button type="button" className="btn secondaire petit-btn" onClick={() => setNiveaux({})}>Effacer la grille</button>}
+              </div>
+              <p className="petit">{typo("Niveau de maîtrise de chaque critère. Laissez vide un critère que vous n’évaluez pas : seuls les critères évalués comptent dans la note proposée.")}</p>
+              <GrilleSaisie id={t.id} criteres={criteres} niveaux={niveaux} changer={setNiveaux} />
+              {proposee !== undefined && (
+                <p className="note-proposee">
+                  {typo("Note proposée d’après la grille : ")}<b>{nombre(proposee)}/20</b>{" "}
+                  <button type="button" className="btn secondaire petit-btn" onClick={() => setNote(String(proposee))}>Reprendre cette note</button>
+                </p>
+              )}
+            </section>
+          )}
           <label className="champ">Commentaire du professeur<textarea rows={3} value={com} onChange={(e) => setCom(e.target.value)} /></label>
           <label className="champ court">Note /20 (facultatif)<input type="number" min={0} max={20} step={0.5} value={note} onChange={(e) => setNote(e.target.value)} /></label>
           <button className="btn">Enregistrer</button>

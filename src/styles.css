@@ -193,7 +193,42 @@ textarea { width: 100%; resize: vertical; line-height: 1.6; }
 .production { white-space: pre-wrap; }
 .commentaire-prof { border-left: 4px solid var(--PO); }
 .commentaire-form { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: flex-end; }
-.commentaire-form .champ:first-child { flex: 1 1 100%; }
+.commentaire-form > .grille-eval, .commentaire-form > .champ:not(.court) { flex: 1 1 100%; }
+
+/* Grille d’évaluation du professeur */
+.grille-eval { border: 1px solid var(--bord); border-radius: 10px; padding: 0.6rem 0.9rem 0.4rem; margin-bottom: 0.9rem; }
+.grille-eval h3 { margin: 0; font-size: 1rem; }
+.grille-eval > p { margin: 0.3rem 0 0.5rem; }
+.grille-saisie { display: grid; gap: 0.35rem; }
+.critere-eval { border: 0; border-top: 1px solid var(--bord); margin: 0; padding: 0.45rem 0 0.2rem; display: grid; grid-template-columns: minmax(12rem, 1fr) auto; gap: 0.3rem 1rem; align-items: center; }
+.critere-eval legend { float: left; padding: 0; font-weight: 500; }
+.echelle-maitrise { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.niveau-maitrise { position: relative; }
+.niveau-maitrise input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.niveau-maitrise span { display: inline-block; padding: 0.25rem 0.6rem; border: 1px solid var(--bord); border-radius: 999px; font-size: 0.85rem; background: var(--surface); }
+.niveau-maitrise input:hover + span { background: var(--surface-2); }
+.niveau-maitrise input:focus-visible + span { outline: 2px solid var(--primaire); outline-offset: 2px; }
+.niveau-maitrise input:checked + span { font-weight: 600; border-color: transparent; }
+.niveau-maitrise.m0 input:checked + span { background: var(--erreur-fond); color: var(--erreur); }
+.niveau-maitrise.m1 input:checked + span { background: var(--attention-fond); color: var(--attention); }
+.niveau-maitrise.m2 input:checked + span { background: var(--primaire-clair); color: var(--primaire); }
+.niveau-maitrise.m3 input:checked + span { background: var(--ok-fond); color: var(--ok); }
+.note-proposee { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; margin: 0.6rem 0 0.3rem; }
+.grille-vue > p { margin: 0.4rem 0 0.2rem; font-weight: 600; }
+.grille-vue dl { margin: 0; }
+.grille-vue dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 0.2rem 1rem; padding: 0.35rem 0; border-top: 1px solid var(--bord); }
+.grille-vue dd { margin: 0; white-space: nowrap; color: var(--texte-2); }
+.segments-maitrise { display: inline-flex; gap: 2px; vertical-align: middle; margin-right: 0.35rem; }
+.segments-maitrise i { width: 0.9rem; height: 0.45rem; border-radius: 2px; background: var(--surface-2); border: 1px solid var(--bord); }
+.segments-maitrise.m1 i.plein { background: var(--attention); border-color: var(--attention); }
+.segments-maitrise.m2 i.plein { background: var(--primaire); border-color: var(--primaire); }
+.segments-maitrise.m3 i.plein { background: var(--ok); border-color: var(--ok); }
+@media (max-width: 860px) {
+  .critere-eval { grid-template-columns: 1fr; }
+  .echelle-maitrise { display: grid; grid-template-columns: 1fr 1fr; }
+  .niveau-maitrise span { display: block; text-align: center; }
+  .grille-vue dl > div { flex-direction: column; align-items: stretch; }
+}
 
 /* Tableaux */
 .tableau-defile { overflow-x: auto; }

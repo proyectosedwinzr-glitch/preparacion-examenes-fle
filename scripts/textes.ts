@@ -6,6 +6,8 @@ import { EXAMENS_BLANCS } from "../src/data/examensBlancs.ts";
 import { THEMES } from "../src/data/themes.ts";
 import { TEST_NIVEAU } from "../src/data/testNiveau.ts";
 import { PISTES_PROF } from "../src/data/fiches2.ts";
+import { GRILLE_PAR_DEFAUT } from "../src/lib/activitePerso.ts";
+import { ECHELLE_MAITRISE, GRILLE_ORALE } from "../src/lib/grille.ts";
 
 // Champs techniques (identifiants, codes) : pas du texte à vérifier.
 const IGNORES = new Set(["id", "ids", "activites", "fiches", "fichierAudio", "href", "ref", "examen", "examens", "competence", "niveau", "type", "nature"]);
@@ -24,6 +26,7 @@ export function textesDuContenu(): { chemin: string; texte: string }[] {
   parcourir(THEMES, "révisions");
   parcourir(TEST_NIVEAU, "test de niveau");
   parcourir(PISTES_PROF, "pistes du professeur");
+  parcourir({ GRILLE_PAR_DEFAUT, GRILLE_ORALE, ECHELLE_MAITRISE }, "grilles d’évaluation");
   return textes;
 }
 

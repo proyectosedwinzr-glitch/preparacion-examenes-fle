@@ -4,6 +4,7 @@ import type { CorrectionIA, LangueIA, Niveau, PlanStructure, Profil, Tentative }
 import { catalogue, niveauCible, planEnTexte, planLocal, validerPlan } from "./plan";
 import { reponseLocale } from "./recherche";
 import { compterMots, TEST_NIVEAU_ID } from "./util";
+import { texteGrille } from "./grille";
 
 /**
  * Accès à l’IA. En production, tous les appels passent par la fonction serveur « ia »
@@ -81,6 +82,7 @@ export async function planAmelioration(ts: Tentative[], profil: Profil, examenNo
     resultat: `${t.score}/${t.max}`,
     erreurs: t.correction?.erreurs.slice(0, 3).map((e) => e.explication),
     commentaireProf: t.commentaireProf,
+    grilleProf: texteGrille(t.grilleProf) || undefined,
   }));
   try {
     const r = await appeler<Omit<PlanStructure, "source">>({

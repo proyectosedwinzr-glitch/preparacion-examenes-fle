@@ -1,7 +1,8 @@
 import { abonnementValide, JOURS_ESSAI, MSG_ACCES_EXPIRE, MSG_GROUPE_DOUBLON, nomGroupe, type Backend } from "./backend";
 import type { Activite } from "../data/activities";
 import { estPerso, MAX_ACTIVITES_PERSO, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
-import type { CodeActivation, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import type { CodeActivation, CritereEvalue, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import { normaliserGrille } from "./grille";
 
 const CLE = "tremplin-demo-v1";
 
@@ -279,14 +280,17 @@ export class LocalBackend implements Backend {
     return db.tentatives.filter((t) => t.eleveId === eleveId).sort((a, b) => b.faiteLe.localeCompare(a.faiteLe));
   }
 
-  async commenterTentative(id: string, commentaire: string, note?: number) {
+  async commenterTentative(id: string, commentaire: string, note?: number, grille?: CritereEvalue[]) {
     const db = lire();
     const moi = this.moi(db);
     const t = db.tentatives.find((x) => x.id === id);
     if (!t || moi.role !== "professeur" || !this.lienOperationnel(db, moi.id, t.eleveId)) throw new Error("Action non autorisée.");
     if (note !== undefined && (Number.isNaN(note) || note < 0 || note > 20)) throw new Error("La note doit être comprise entre 0 et 20.");
+    // Mêmes règles que la base : sans grille, la grille reste ; une liste vide l’efface.
+    if (grille?.length && normaliserGrille(grille)?.length !== grille.length) throw new Error("Grille d’évaluation invalide.");
     t.commentaireProf = commentaire.trim() || undefined;
     t.noteProf = note;
+    if (grille) t.grilleProf = grille.length ? normaliserGrille(grille) : undefined;
     this.ecrire(db);
   }
 

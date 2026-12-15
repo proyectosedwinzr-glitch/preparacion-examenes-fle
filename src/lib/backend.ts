@@ -1,5 +1,5 @@
 import type { Activite } from "../data/activities";
-import type { CodeActivation, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import type { CodeActivation, CritereEvalue, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
 
 /**
  * Contrat unique d’accès aux données. Deux implémentations :
@@ -35,7 +35,8 @@ export interface Backend {
   // Activités réalisées
   enregistrerTentative(t: Omit<Tentative, "id" | "eleveId" | "faiteLe">): Promise<Tentative>;
   tentatives(eleveId: string): Promise<Tentative[]>;
-  commenterTentative(id: string, commentaire: string, note?: number): Promise<void>;
+  /** Commentaire, note sur 20 et grille du professeur (une grille vide efface la grille). */
+  commenterTentative(id: string, commentaire: string, note?: number, grille?: CritereEvalue[]): Promise<void>;
 
   // Devoirs
   assigner(d: Omit<Devoir, "id" | "professeurId" | "statut" | "creeLe">): Promise<Devoir>;

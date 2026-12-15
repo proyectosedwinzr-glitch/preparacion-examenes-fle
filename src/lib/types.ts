@@ -93,6 +93,13 @@ export interface CorrectionIA {
   conseils: string[];
 }
 
+/** Niveau de maîtrise d’un critère : 0 insuffisante, 1 fragile, 2 satisfaisante, 3 très bonne. */
+export type NiveauMaitrise = 0 | 1 | 2 | 3;
+export interface CritereEvalue {
+  critere: string;
+  niveau: NiveauMaitrise;
+}
+
 export interface Tentative {
   id: string;
   eleveId: string;
@@ -110,6 +117,8 @@ export interface Tentative {
   correction?: CorrectionIA;
   commentaireProf?: string;
   noteProf?: number;
+  /** Grille remplie par le professeur : un niveau de maîtrise par critère. */
+  grilleProf?: CritereEvalue[];
   devoirId?: string;
   faiteLe: string;
 }

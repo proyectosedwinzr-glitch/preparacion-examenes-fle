@@ -2,7 +2,8 @@ import { createClient, type RealtimeChannel, type SupabaseClient } from "@supaba
 import { abonnementValide, MSG_ACCES_EXPIRE, MSG_GROUPE_DOUBLON, nomGroupe, type Backend } from "./backend";
 import type { Activite } from "../data/activities";
 import { estPerso, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
-import type { CodeActivation, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import type { CodeActivation, CritereEvalue, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import { normaliserGrille } from "./grille";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Ligne = Record<string, any>;
@@ -35,6 +36,7 @@ const tentative = (r: Ligne): Tentative => ({
   correction: r.correction ?? undefined,
   commentaireProf: r.commentaire_prof ?? undefined,
   noteProf: r.note_prof == null ? undefined : Number(r.note_prof),
+  grilleProf: normaliserGrille(r.grille_prof),
   devoirId: r.devoir_id ?? undefined,
   faiteLe: r.faite_le,
 });
@@ -256,8 +258,8 @@ export class SupabaseBackend implements Backend {
     return rows.map(tentative);
   }
 
-  async commenterTentative(id: string, commentaire: string, note?: number) {
-    ok(await this.client.rpc("commenter_tentative", { tentative_id: id, commentaire, note: note ?? null }));
+  async commenterTentative(id: string, commentaire: string, note?: number, grille?: CritereEvalue[]) {
+    ok(await this.client.rpc("commenter_tentative", { tentative_id: id, commentaire, note: note ?? null, grille: grille ?? null }));
   }
 
   async assigner(d: Omit<Devoir, "id" | "professeurId" | "statut" | "creeLe">) {

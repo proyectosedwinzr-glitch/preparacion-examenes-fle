@@ -11,10 +11,11 @@ import { planLocal, prochaineEtape, resoudreRef, suggestions } from "../src/lib/
 import { rechercher } from "../src/lib/recherche.ts";
 import { decouper } from "../src/lib/voix.ts";
 import { normaliserActivite, problemesActivite } from "../src/lib/activitePerso.ts";
-import { deNom } from "../src/lib/util.ts";
-import { analyseClasse, carnetErreurs, detailTentative } from "../src/lib/analyse.ts";
+import { csv, deNom, nombre } from "../src/lib/util.ts";
+import { analyseClasse, carnetErreurs, detailTentative, syntheseGrilles } from "../src/lib/analyse.ts";
+import { criteresPour, MAX_CRITERES, noteDeLaGrille, normaliserGrille, seCorrigeALaGrille, texteGrille } from "../src/lib/grille.ts";
 import { REGLES_TYPO, textesDuContenu } from "./textes.ts";
-import type { Tentative } from "../src/lib/types.ts";
+import type { CritereEvalue, NiveauMaitrise, Tentative } from "../src/lib/types.ts";
 
 const erreurs: string[] = [];
 const ids = new Set<string>();
@@ -185,6 +186,40 @@ for (const { chemin, texte } of textesDuContenu())
   const tr = ACTIVITES.find((x): x is Extract<Activite, { type: "trous" }> => x.type === "trous" && x.phrases.length >= 2)!;
   const d = detailTentative(tr, tent("e4", "2026-01-04T10:00:00Z", { "1": ` ${tr.phrases[0].reponses[0].toUpperCase()} `, "2": "(vide)" }, tr, tr.phrases.length));
   if (!d || !d[0].juste || d[1].juste || d[1].reponse !== undefined) erreurs.push("detailTentative : texte à trous mal corrigé (casse, espaces, trou vide)");
+}
+
+// Grille d’évaluation du professeur : mêmes limites que la base (migration 006), note proposée, synthèse de la classe.
+{
+  for (const a of ACTIVITES) {
+    if (!seCorrigeALaGrille(a, a.competence)) continue;
+    const g = criteresPour(a, a.competence);
+    if (a.type === "production" && (a.grille.length < 1 || a.grille.length > MAX_CRITERES)) erreurs.push(`${a.id} : la grille doit compter de 1 à ${MAX_CRITERES} critères`);
+    if (!g.length || g.some((c) => !c.trim() || c.length > 300)) erreurs.push(`${a.id} : critère de grille vide ou trop long (300 caractères au plus)`);
+    if (new Set(g).size !== g.length) erreurs.push(`${a.id} : critère de grille en double`);
+  }
+  const grille = (...niveaux: number[]): CritereEvalue[] => niveaux.map((n, i) => ({ critere: `Critère ${i + 1}`, niveau: n as NiveauMaitrise }));
+  const notes = [noteDeLaGrille(grille(3, 2, 1, 2, 2)), noteDeLaGrille(grille(3, 3)), noteDeLaGrille(grille(0, 0)), noteDeLaGrille(grille(1)), noteDeLaGrille([])];
+  if (notes.join() !== "13.5,20,0,6.5,") erreurs.push(`noteDeLaGrille : notes proposées incorrectes (${notes.join(" ; ")})`);
+  const n = normaliserGrille([{ critere: "A", niveau: 4 }, { critere: " ", niveau: 1 }, { critere: "B", niveau: 1.5 }, { critere: "C", niveau: "2" }, { critere: " D ", niveau: 2 }, { critere: "x".repeat(301), niveau: 1 }, 3, null]);
+  if (JSON.stringify(n) !== JSON.stringify([{ critere: "D", niveau: 2 }])) erreurs.push(`normaliserGrille : entrées invalides mal écartées (${JSON.stringify(n)})`);
+  if (normaliserGrille({ critere: "A", niveau: 1 }) !== undefined || normaliserGrille([]) !== undefined || normaliserGrille(grille(...Array(13).fill(2)))?.length !== MAX_CRITERES)
+    erreurs.push("normaliserGrille : grille qui n’est pas une liste, vide ou trop longue mal traitée");
+  if (texteGrille([{ critere: "Lexique", niveau: 1 }]) !== "Lexique : maîtrise fragile") erreurs.push("texteGrille : résumé incorrect");
+  const prod = ACTIVITES.find((x): x is Extract<Activite, { type: "production" }> => x.type === "production")!;
+  const t = (eleveId: string, faiteLe: string, g?: CritereEvalue[]): Tentative =>
+    ({ id: eleveId + faiteLe, eleveId, activiteId: prod.id, titre: prod.titre, niveau: prod.niveau, competence: prod.competence, examens: prod.examens, score: 10, max: 20, faiteLe, grilleProf: g });
+  const [c1, c2] = prod.grille;
+  const s = syntheseGrilles([
+    t("e1", "2026-01-01T10:00:00Z", [{ critere: c2, niveau: 0 }]),
+    t("e1", "2026-01-02T10:00:00Z", [{ critere: c2, niveau: 3 }, { critere: c1, niveau: 2 }]),
+    t("e2", "2026-01-03T10:00:00Z", [{ critere: c2, niveau: 1 }]),
+    t("e3", "2026-01-03T10:00:00Z"),
+  ], prod.grille);
+  if (s.eleves !== 2 || s.criteres[0]?.critere !== c1 || s.criteres[1]?.evalues !== 2 || s.criteres[1]?.acquis !== 1 || s.criteres[1]?.parNiveau.join() !== "0,1,0,1")
+    erreurs.push("syntheseGrilles : la dernière grille de chaque élève, dans l’ordre de la grille de l’activité");
+  const ligne = csv([["=HYPERLINK(\"x\")", 13.5, -2, "a;b", "@SOMME"]]);
+  if (ligne !== '\ufeff"\'=HYPERLINK(""x"")";13,5;-2;"a;b";\'@SOMME') erreurs.push(`csv : formule non neutralisée ou décimale sans virgule (${ligne})`);
+  if (nombre(13.5) !== "13,5" || nombre(14) !== "14") erreurs.push("nombre : virgule décimale attendue");
 }
 
 console.log(`${ACTIVITES.length} activités`, parNiveau, `· ${NIVEAUX_CECRL.reduce((s, n) => s + n.fiches.length, 0)} fiches · ${THEMES.length} révisions · ${EXAMENS_BLANCS.length} examens blancs · ${TEST_NIVEAU.length} questions de test · ${EXAMENS.length} examens`);

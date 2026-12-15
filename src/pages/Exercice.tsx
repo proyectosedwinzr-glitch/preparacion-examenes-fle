@@ -5,7 +5,7 @@ import { backend } from "../lib/instance";
 import { useProfil, useRoute } from "../lib/hooks";
 import { corriger, corrigerOral } from "../lib/ai";
 import type { CorrectionIA } from "../lib/types";
-import { compterMots, deNom, melanger, typo, verifier, type Verdict } from "../lib/util";
+import { compterMots, deNom, melanger, nombre, typo, verifier, type Verdict } from "../lib/util";
 import { Badge, BadgeComp, Paragraphes, T } from "../components/ui";
 import CorrectionVue from "../components/CorrectionVue";
 import Lecteur from "../components/Lecteur";
@@ -504,10 +504,10 @@ function Oral({ a, enregistrer }: { a: Extract<Activite, { type: "oral" }>; enre
         ))}
         {!fini ? (
           <button className="btn" onClick={terminer}>
-            {correction ? `Enregistrer (note de l’IA : ${correction.note}/20)` : "Enregistrer mon auto-évaluation"}
+            {correction ? typo(`Enregistrer (note de l’IA : ${nombre(correction.note)}/20)`) : "Enregistrer mon auto-évaluation"}
           </button>
         ) : (
-          <p>{correction ? `Note enregistrée : ${correction.note}/20.` : `Auto-évaluation : ${coches.filter(Boolean).length} / ${a.points.length}`}</p>
+          <p>{typo(correction ? `Note enregistrée : ${nombre(correction.note)}/20.` : `Auto-évaluation : ${coches.filter(Boolean).length}/${a.points.length}`)}</p>
         )}
       </section>
     </>

@@ -158,8 +158,8 @@ function AccueilEleve() {
   );
 }
 
-const aCorrigerProf = (t: { competence: string; commentaireProf?: string; noteProf?: number; faiteLe: string }) =>
-  (t.competence === "PE" || t.competence === "PO") && t.commentaireProf == null && t.noteProf == null && Date.now() - new Date(t.faiteLe).getTime() < 30 * JOUR;
+const aCorrigerProf = (t: { competence: string; commentaireProf?: string; noteProf?: number; grilleProf?: unknown; faiteLe: string }) =>
+  (t.competence === "PE" || t.competence === "PO") && t.commentaireProf == null && t.noteProf == null && t.grilleProf == null && Date.now() - new Date(t.faiteLe).getTime() < 30 * JOUR;
 
 function AccueilProf() {
   const { profil } = useProfil();

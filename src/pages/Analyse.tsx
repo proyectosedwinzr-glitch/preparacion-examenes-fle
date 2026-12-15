@@ -2,9 +2,10 @@ import { useState } from "react";
 import { activite } from "../data/activities";
 import { backend } from "../lib/instance";
 import { useDonnee } from "../lib/hooks";
-import { analyseClasse, premieresTentatives } from "../lib/analyse";
+import { analyseClasse, premieresTentatives, syntheseGrilles } from "../lib/analyse";
+import { criteresPour, ECHELLE_MAITRISE } from "../lib/grille";
 import { TYPES_ACTIVITE } from "../lib/activitePerso";
-import { dateFr, jourLocal, pct, pluriel, taux, typo } from "../lib/util";
+import { dateFr, jourLocal, nombre, pct, pluriel, taux, typo } from "../lib/util";
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 
 /** Résultats de la classe pour une activité : qui l’a faite, et ce qui est réussi ou raté, question par question. */
@@ -35,6 +36,7 @@ export default function Analyse({ id }: { id: string }) {
   const enRetard = eleves.filter((x) => x.ds.some((d) => d.statut === "a_faire" && d.echeance && d.echeance < auj)).length;
   const items = analyseClasse(a, toutes);
   const production = a.type === "production" || a.type === "oral";
+  const synthese = production ? syntheseGrilles(toutes, criteresPour(a, a.competence)) : undefined;
 
   return (
     <div className="pile">
@@ -90,9 +92,9 @@ export default function Analyse({ id }: { id: string }) {
                           {devoir?.echeance && devoir.statut === "a_faire" && <span className="petit"> pour le {dateFr(devoir.echeance)}</span>}</td>
                         <td>{ts.length || "—"}</td>
                         <td>{!premiere ? "—" : production
-                          ? (derniere.noteProf != null || derniere.commentaireProf != null ? <Badge ton="ok">corrigée{derniere.noteProf != null ? ` · ${derniere.noteProf}/20` : ""}</Badge> : <a href={`#/eleve/${l.eleveId}`}><Badge ton="info">à corriger</Badge></a>)
-                          : <span className="cellule-jauge"><Jauge valeur={taux(premiere)} /> {premiere.score}/{premiere.max}</span>}</td>
-                        {!production && <td>{ts.length > 1 ? `${derniere.score}/${derniere.max}` : "—"}</td>}
+                          ? (derniere.noteProf != null || derniere.commentaireProf != null || derniere.grilleProf != null ? <Badge ton="ok">corrigée{derniere.noteProf != null ? ` · ${nombre(derniere.noteProf)}/20` : ""}</Badge> : <a href={`#/eleve/${l.eleveId}`}><Badge ton="info">à corriger</Badge></a>)
+                          : <span className="cellule-jauge"><Jauge valeur={taux(premiere)} /> {nombre(premiere.score)}/{premiere.max}</span>}</td>
+                        {!production && <td>{ts.length > 1 ? `${nombre(derniere.score)}/${derniere.max}` : "—"}</td>}
                         <td>{derniere ? dateFr(derniere.faiteLe) : "—"}</td>
                       </tr>
                     );
@@ -101,6 +103,34 @@ export default function Analyse({ id }: { id: string }) {
               </table>
             </div>
           </section>
+
+          {synthese && premieres.length > 0 && (
+            <section className="carte">
+              <h2>Critère par critère</h2>
+              {synthese.eleves === 0 ? (
+                <p className="petit">La synthèse de la classe apparaîtra ici dès que vous aurez rempli la grille d’évaluation d’une production (depuis les progrès de l’élève).</p>
+              ) : (
+                <>
+                  <p className="petit">D’après la dernière grille remplie pour chaque élève ({pluriel(synthese.eleves, "élève")}). Les critères que moins de la moitié des élèves maîtrisent (maîtrise satisfaisante ou très bonne) sont à reprendre en classe.</p>
+                  <ol className="analyse-items">
+                    {synthese.criteres.map((c) => {
+                      const r = c.acquis / c.evalues;
+                      return (
+                        <li key={c.critere}>
+                          <div className="titre-ligne">
+                            <p className="q">{typo(c.critere)}</p>
+                            {r < 0.5 && <Badge ton="attention">À reprendre en classe</Badge>}
+                          </div>
+                          <p className="cellule-jauge"><Jauge valeur={r} label={c.critere} /> {typo(`${c.acquis}/${c.evalues} : maîtrise satisfaisante ou très bonne`)}</p>
+                          <p className="petit">{typo(ECHELLE_MAITRISE.flatMap((e, n) => (c.parNiveau[n] ? [`${e.court} : ${c.parNiveau[n]}`] : [])).join(" · "))}</p>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </>
+              )}
+            </section>
+          )}
 
           {items && (
             <section className="carte">

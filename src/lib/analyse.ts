@@ -130,3 +130,39 @@ export function analyseClasse(a: Activite, ts: Tentative[]): AnalyseItem[] | und
     };
   });
 }
+
+export interface SyntheseCritere {
+  critere: string;
+  /** Nombre d’élèves évalués sur ce critère. */
+  evalues: number;
+  /** Répartition des élèves par niveau de maîtrise (0 à 3). */
+  parNiveau: [number, number, number, number];
+  /** Élèves dont la maîtrise est satisfaisante ou très bonne. */
+  acquis: number;
+}
+
+/**
+ * Grilles du professeur pour une production : pour chaque critère, la répartition des niveaux
+ * de la classe, d’après la dernière grille remplie pour chaque élève. Les critères suivent
+ * l’ordre de la grille de l’activité (`ordre`), puis ceux qui n’y figurent plus.
+ */
+export function syntheseGrilles(ts: Tentative[], ordre: string[] = []): { eleves: number; criteres: SyntheseCritere[] } {
+  const derniere = new Map<string, Tentative>();
+  for (const t of ts) {
+    if (!t.grilleProf?.length) continue;
+    const d = derniere.get(t.eleveId);
+    if (!d || t.faiteLe > d.faiteLe) derniere.set(t.eleveId, t);
+  }
+  const parCritere = new Map<string, SyntheseCritere>();
+  for (const t of derniere.values()) {
+    for (const c of t.grilleProf ?? []) {
+      const s = parCritere.get(c.critere) ?? { critere: c.critere, evalues: 0, parNiveau: [0, 0, 0, 0], acquis: 0 };
+      s.evalues++;
+      s.parNiveau[c.niveau]++;
+      if (c.niveau >= 2) s.acquis++;
+      parCritere.set(c.critere, s);
+    }
+  }
+  const rang = (c: string) => (ordre.includes(c) ? ordre.indexOf(c) : ordre.length);
+  return { eleves: derniere.size, criteres: [...parCritere.values()].sort((x, y) => rang(x.critere) - rang(y.critere)) };
+}
