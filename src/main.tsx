@@ -1,9 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { typographieFrancaise } from "./lib/typographie";
 import "./styles.css";
 
-createRoot(document.getElementById("root")!).render(
+const racine = document.getElementById("root")!;
+typographieFrancaise(racine);
+createRoot(racine).render(
   <StrictMode>
     <App />
   </StrictMode>,

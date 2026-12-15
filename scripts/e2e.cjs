@@ -56,6 +56,7 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.goto(URL); await shot("01-connexion");
   await page.getByRole("link", { name: "conditions d’utilisation" }).click();
   await voir("Mentions et non-affiliation", "conditions et confidentialité lisibles sans compte");
+  ok((await page.locator("#confidentialite li").first().textContent()).startsWith("Compte\u00a0: adresse"), "typographie : espace insécable avant les deux-points, y compris dans les textes fixes");
 
   // 1. Élève : inscription, test de niveau, objectif
   await connexion("eleve", "Lucía Gómez", "lucia@exemple.com");
@@ -84,7 +85,7 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   // 3. Activités : QCM, texte à trous, production écrite, oral avec transcription
   await page.goto(URL + "#/activite/b1-ce-teletravail");
   await repondreQcm();
-  await voir(/Résultat : \d \/ 5/, "QCM corrigé avec explications");
+  await voir(/Résultat\s:\s\d \/ 5/, "QCM corrigé avec explications");
   await voir("Activité suivante", "résultat enregistré, activité suivante proposée");
   await page.goto(URL + "#/activite/b1-ls-imparfait-pc");
   const champs = ["etais", "pleuvait", "a sonné", "déjeunions", "a compris"];
@@ -121,7 +122,7 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await shot("03-cartes");
   await page.getByRole("link", { name: "Faire le quiz" }).click();
   await repondreQcm();
-  await voir(/Résultat : \d \/ 8/, "quiz de lexique généré et noté");
+  await voir(/Résultat\s:\s\d \/ 8/, "quiz de lexique généré et noté");
 
   // 5. Progrès et plan d’amélioration structuré
   await page.goto(URL + "#/progres");
@@ -328,7 +329,7 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
     ok(texte.includes("Raconter au passé") && texte.includes("1 erreur à corriger"), "révision espacée : l’activité ratée revient deux jours plus tard");
     ok(texte.includes("Cartes : Le travail") && texte.includes("1 mot à revoir"), "révision espacée : le mot su revient à son tour");
     await p2.screenshot({ path: `${OUT}/19-a-revoir.png`, fullPage: true });
-    await bloc.getByRole("link", { name: /Cartes : Le travail/ }).click();
+    await bloc.getByRole("link", { name: /Cartes\s:\sLe travail/ }).click();
     await p2.getByText("À revoir · quel est le mot ?").waitFor();
     ok((await p2.locator(".cartes").textContent()).startsWith("8 cartes pour aujourd’hui (1 à revoir, 7 nouvelles)"), "le lien ouvre les cartes du thème, le mot à revoir en premier");
     await p2.goto(URL + "#/revisions");

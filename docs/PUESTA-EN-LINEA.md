@@ -6,7 +6,7 @@ Guía paso a paso. Las etapas A a D se hacen una sola vez. Lo que requiere tu cu
 
 | Pieza | Estado |
 | --- | --- |
-| Aplicación (alumno, profesor, vínculo, progreso, deberes, mensajes, test de nivel, revisiones, exámenes simulados) | Lista y probada en navegador (modo demostración, 100 comprobaciones) |
+| Aplicación (alumno, profesor, vínculo, progreso, deberes, mensajes, test de nivel, revisiones, exámenes simulados) | Lista y probada en navegador (modo demostración, 101 comprobaciones) |
 | Base de datos y reglas de seguridad | Lista y probada: 157 escenarios en PostgreSQL 16 (`supabase/tests/run.sh`) |
 | Acceso de pago con códigos de activación | Listo y probado en la base de datos |
 | Función de IA (corrección escrita y oral, tutor, plan) | Escrita, **no probada** con una clave real |
