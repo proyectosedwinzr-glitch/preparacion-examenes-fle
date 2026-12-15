@@ -15,6 +15,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run check:content
+      - name: Orthographe (dictionnaire français Hunspell)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q hunspell hunspell-fr
+          npm run check:orthographe
       - run: npm run build
 
   base-de-donnees:

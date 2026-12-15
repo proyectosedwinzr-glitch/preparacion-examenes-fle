@@ -1,0 +1,24 @@
+# Mots que le dictionnaire ne connaît pas, acceptés volontairement. Un mot par ligne, puis la raison.
+
+# Noms propres
+Lucía        # prénom (personnages des activités)
+Camila
+Garcia
+Lefèvre
+Ferrand
+Hartmut
+Woonoz       # société qui édite le Certificat Voltaire
+Prim         # « DELF Prim », nom officiel
+
+# Termes techniques corrects absents du dictionnaire
+Modaliser    # linguistique : modaliser son discours
+ʒ            # symbole phonétique
+
+# Fautes proposées comme pièges dans les exercices (mauvaises réponses ou exemples à corriger)
+Étante       # participe présent invariable : « étant »
+succédés     # « se sont succédé » : participe invariable
+succédées
+résolvation  # nom inventé, cité comme erreur à éviter
+convainquant # participe présent, confondu avec l’adjectif « convaincant »
+convainquants
+convainquantes

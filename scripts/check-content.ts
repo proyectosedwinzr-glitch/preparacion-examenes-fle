@@ -13,6 +13,7 @@ import { decouper } from "../src/lib/voix.ts";
 import { normaliserActivite, problemesActivite } from "../src/lib/activitePerso.ts";
 import { deNom } from "../src/lib/util.ts";
 import { analyseClasse, carnetErreurs, detailTentative } from "../src/lib/analyse.ts";
+import { REGLES_TYPO, textesDuContenu } from "./textes.ts";
 import type { Tentative } from "../src/lib/types.ts";
 
 const erreurs: string[] = [];
@@ -156,6 +157,13 @@ const parNiveau = Object.fromEntries(NIVEAUX_CECRL.map((n) => [n.niveau, ACTIVIT
   }
   if (deNom("Edwin") !== "d’Edwin" || deNom("Marc") !== "de Marc" || deNom("Hélène") !== "d’Hélène") erreurs.push("deNom : élision incorrecte");
 }
+
+// Typographie française de tout le contenu (les espaces insécables sont ajoutées à l’affichage).
+for (const { chemin, texte } of textesDuContenu())
+  for (const [regle, re] of REGLES_TYPO) {
+    const i = texte.search(re);
+    if (i >= 0) erreurs.push(`Typographie (${regle}) — ${chemin} : « …${texte.slice(Math.max(0, i - 25), i + 25)}… »`);
+  }
 
 // Analyse pédagogique : carnet d’erreurs et réussite de la classe, question par question.
 {

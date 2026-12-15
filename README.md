@@ -19,7 +19,8 @@ Sans configuration, l’application tourne en **mode démonstration** : les donn
 
 ```bash
 npm run typecheck      # TypeScript
-npm run check:content  # cohérence du contenu, notation, test de niveau, plan, recherche
+npm run check:content  # cohérence du contenu, typographie, notation, test de niveau, plan, recherche
+npm run check:orthographe  # orthographe de tout le contenu (Hunspell : sudo apt-get install hunspell hunspell-fr)
 npm run build && npx vite preview --port 4173 & node scripts/e2e.cjs   # parcours complet dans Chromium
 PGHOST=… PGPORT=… PGUSER=postgres supabase/tests/run.sh               # migrations et règles de sécurité (PostgreSQL 16)
 ```
@@ -69,7 +70,8 @@ Voir le guide pas à pas (en espagnol) : [docs/PUESTA-EN-LINEA.md](docs/PUESTA-E
 ## État des tests
 
 - **Navigateur** (`scripts/e2e.cjs`, mode démonstration) : 72 vérifications, dont les groupes d’élèves (création, filtre, export, assignation), l’espace éditeur (création de codes, utilisation unique, suivi), l’activité créée par le professeur puis faite par l’élève, le carnet d’erreurs (une erreur réussie en refaisant l’activité sort de la liste), les résultats de la classe question par question, l’adaptation d’une activité de la banque et les exports CSV — pages légales sans compte, test de niveau, objectif et compte à rebours, invitation à partager, QCM, texte à trous, production écrite, prise de parole transcrite et commentée, cartes de mémorisation et quiz, plan relié aux contenus, menu mobile, accès expiré puis code d’activation, alertes du professeur, filtre « à corriger », commentaire et note, devoir assigné puis retiré, examen blanc assigné, pastille de message non lu, tuteur sans IA, export et suppression du compte, absence de défilement horizontal sur téléphone, aucune erreur JavaScript.
+- **Orthographe** (`scripts/orthographe.ts`) : les 4 400 textes du contenu passent par le dictionnaire français Hunspell ; les mots volontairement absents (noms propres, fautes proposées comme pièges) sont listés avec leur raison dans `scripts/orthographe-exceptions.txt`.
 - **Base de données** (`supabase/tests/`, PostgreSQL 16) : 109 scénarios de sécurité, dont l’espace éditeur, les activités des professeurs (lecture réservée aux élèves liés, modification par l’auteur seul) et les groupes (invisibles des élèves).
-- **Contenu et logique** (`scripts/check-content.ts`) : identifiants, bonnes réponses, typographie, notation façon DELF, estimation du niveau, références du plan, recherche, découpage des dialogues.
+- **Contenu et logique** (`scripts/check-content.ts`) : identifiants, bonnes réponses, typographie française de tous les textes (apostrophes, espaces avant la ponctuation haute, guillemets, points de suspension), notation façon DELF, estimation du niveau, références du plan, recherche, découpage des dialogues.
 
 **Non testé** : la connexion par lien magique et le temps réel sur un vrai projet Supabase, et les appels réels à l’IA (aucune clé API dans l’environnement de développement).

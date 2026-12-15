@@ -727,7 +727,7 @@ const ACTIVITES_BASE: Activite[] = [
       "Registre soutenu et modalisation maîtrisés",
       "Réactivité et nuance pendant le débat",
     ],
-    aide: ["La question mérite d’être posée en des termes plus précis : …", "À supposer même que…, il n’en demeure pas moins que…", "On objectera sans doute que… ; or…", "Loin de… , cette mesure…"],
+    aide: ["La question mérite d’être posée en des termes plus précis : …", "À supposer même que…, il n’en demeure pas moins que…", "On objectera sans doute que… ; or…", "Loin de…, cette mesure…"],
   },
 ];
 
