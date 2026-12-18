@@ -1,6 +1,8 @@
 // Révision espacée : ce qui revient, et quand. Revoir une notion juste avant de l’oublier la fixe
 // durablement : une réussite éloigne la révision suivante (1, 3, 7, 14 puis 30 jours, comme les
-// boîtes de Leitner), une erreur la ramène dès le lendemain.
+// boîtes de Leitner), une erreur la ramène dès le lendemain. Une carte ratée revient le jour même,
+// et une carte ratée puis réussie le même jour revient encore le lendemain : la réussite immédiate,
+// juste après avoir vu la réponse, ne prouve pas que le mot est retenu.
 import type { Activite } from "../data/activities.ts";
 import { EXAMENS_BLANCS } from "../data/examensBlancs.ts";
 import type { FicheThematique } from "../data/themes.ts";
@@ -45,22 +47,32 @@ export function lireEtatCartes(brut: unknown, auj: string): EtatCartes {
   for (const [mot, e] of Object.entries(brut as Record<string, Partial<EtatCarte> | null>)) {
     const boite = e?.boite;
     if (typeof boite === "number" && Number.isInteger(boite) && boite >= 1 && boite <= BOITE_MAX && typeof e?.revoir === "string" && JOUR.test(e.revoir)) {
-      const echecs = e.echecs;
-      etat[mot] = { boite, revoir: e.revoir, ...(typeof echecs === "number" && Number.isInteger(echecs) && echecs > 0 && echecs <= ECHECS_MAX ? { echecs } : {}) };
+      const { echecs, rateLe } = e;
+      etat[mot] = {
+        boite,
+        revoir: e.revoir,
+        ...(typeof echecs === "number" && Number.isInteger(echecs) && echecs > 0 && echecs <= ECHECS_MAX ? { echecs } : {}),
+        ...(typeof rateLe === "string" && JOUR.test(rateLe) ? { rateLe } : {}),
+      };
     }
   }
   return etat;
 }
 
 /**
- * « Je savais » : le mot monte d’une boîte et revient plus tard. « À revoir » : boîte 1, il revient
- * aujourd’hui même, et l’échec est compté (le professeur voit les mots qui résistent).
+ * « Je savais » : le mot monte d’une boîte et revient plus tard ; s’il a été raté le jour même, il
+ * reste en boîte 1 et revient le lendemain. « À revoir » : boîte 1, il revient aujourd’hui même, et
+ * l’échec est compté (le professeur voit les mots qui résistent).
  */
 export function noterCarte(etat: EtatCartes, mot: string, su: boolean, auj: string): EtatCartes {
   const avant = etat[mot];
-  const boite = su ? Math.min((avant?.boite ?? 0) + 1, BOITE_MAX) : 1;
+  const rateAujourdhui = avant?.rateLe === auj;
+  const boite = !su || rateAujourdhui ? 1 : Math.min((avant?.boite ?? 0) + 1, BOITE_MAX);
   const echecs = Math.min((avant?.echecs ?? 0) + (su ? 0 : 1), ECHECS_MAX);
-  return { ...etat, [mot]: { boite, revoir: su ? ajouterJours(auj, INTERVALLES[boite - 1]) : auj, ...(echecs ? { echecs } : {}) } };
+  return {
+    ...etat,
+    [mot]: { boite, revoir: su ? ajouterJours(auj, INTERVALLES[boite - 1]) : auj, ...(echecs ? { echecs } : {}), ...(su ? {} : { rateLe: auj }) },
+  };
 }
 
 /** Bilan d’un thème commencé, tel que l’élève et son professeur le voient. */

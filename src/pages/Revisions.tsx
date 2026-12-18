@@ -111,7 +111,7 @@ function Detail({ t }: { t: FicheThematique }) {
 /**
  * Cartes de mémorisation en révision espacée : définition au recto, mot et exemple au verso.
  * Un mot réussi revient de plus en plus tard (1, 3, 7, 14 puis 30 jours) ; un mot à revoir revient
- * aujourd’hui même. La progression est enregistrée sur le compte de l’élève, que son professeur voit.
+ * aujourd’hui même, puis encore le lendemain une fois réussi. La progression est enregistrée sur le compte de l’élève, que son professeur voit.
  */
 function Cartes({ t }: { t: FicheThematique }) {
   const { profil } = useProfil();
@@ -203,7 +203,7 @@ function Cartes({ t }: { t: FicheThematique }) {
       ) : (
         <p className="petit">Cherchez le mot, puis touchez la carte pour vérifier.</p>
       )}
-      <p className="petit">{typo("Un mot réussi revient dans 1 jour, puis 3, 7, 14 et 30 jours ; un mot à revoir revient aujourd’hui même.")}</p>
+      <p className="petit">{typo("Un mot réussi revient dans 1 jour, puis 3, 7, 14 et 30 jours ; un mot à revoir revient aujourd’hui même, puis encore demain.")}</p>
       {messages}
     </section>
   );

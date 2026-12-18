@@ -377,11 +377,23 @@ for (const { chemin, texte } of textesDuContenu())
   e = noterCarte(e, "a", false, auj);
   if (e.a.boite !== 1 || e.a.revoir !== auj) erreurs.push("noterCarte : un mot à revoir revient en boîte 1, le jour même");
   // Échecs comptés pour le professeur (« mots qui résistent ») ; une réussite ne les efface pas.
-  e = noterCarte(noterCarte(noterCarte({}, "x", false, auj), "x", false, auj), "x", true, auj);
-  if (e.x.echecs !== 2 || e.x.boite !== 2 || e.x.revoir !== "2026-12-18") erreurs.push("noterCarte : deux échecs comptés, gardés après une réussite (boîte 2, dans 3 jours)");
+  e = noterCarte(noterCarte({}, "x", false, auj), "x", false, auj);
+  if (e.x.rateLe !== auj) erreurs.push("noterCarte : le jour de l’échec est retenu");
+  e = noterCarte(e, "x", true, auj);
+  if (e.x.echecs !== 2 || e.x.boite !== 1 || e.x.revoir !== "2026-12-16" || "rateLe" in e.x)
+    erreurs.push("noterCarte : raté puis réussi le même jour, le mot revient le lendemain (boîte 1, deux échecs gardés)");
+  e = noterCarte(e, "x", true, "2026-12-16");
+  if (e.x.boite !== 2 || e.x.revoir !== "2026-12-19") erreurs.push("noterCarte : réussi le lendemain, le mot monte en boîte 2 (dans 3 jours)");
+  e = noterCarte(noterCarte({}, "z", false, "2026-12-14"), "z", true, auj);
+  if (e.z.boite !== 2 || e.z.revoir !== "2026-12-18") erreurs.push("noterCarte : raté la veille puis réussi, le mot monte en boîte 2 (dans 3 jours)");
+  e = noterCarte({ w: { boite: 3, revoir: auj } }, "w", false, auj);
+  e = noterCarte(e, "w", true, auj);
+  if (e.w.boite !== 1 || e.w.revoir !== "2026-12-16") erreurs.push("noterCarte : un mot ancien raté puis réussi le même jour revient le lendemain");
   if ("echecs" in noterCarte({}, "y", true, auj).y) erreurs.push("noterCarte : pas de compteur d’échecs sans échec");
   const lus = lireEtatCartes({ a: { boite: 1, revoir: auj, echecs: 3 }, b: { boite: 1, revoir: auj, echecs: -1 }, c: { boite: 1, revoir: auj, echecs: 1.5 } }, auj);
   if (lus.a.echecs !== 3 || "echecs" in lus.b || "echecs" in lus.c) erreurs.push("lireEtatCartes : nombre d’échecs mal repris");
+  const lusRate = lireEtatCartes({ a: { boite: 1, revoir: auj, rateLe: auj }, b: { boite: 1, revoir: auj, rateLe: "hier" } }, auj);
+  if (lusRate.a.rateLe !== auj || "rateLe" in lusRate.b) erreurs.push("lireEtatCartes : jour de l’échec mal repris");
   const travail = THEMES.find((x) => x.id === "b1-travail")!;
   const [m1, m2, m3, m4] = travail.lexique.map((x) => x.mot);
   const bilan = bilanCartes([

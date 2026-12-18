@@ -98,6 +98,8 @@ export interface EtatCarte {
   boite: number;
   revoir: string;
   echecs?: number;
+  /** Dernier jour où le mot a été « à revoir » (effacé à la réussite suivante). */
+  rateLe?: string;
 }
 export type EtatCartes = Record<string, EtatCarte>;
 /** Progression des cartes d’un élève pour un thème, enregistrée sur son compte. */

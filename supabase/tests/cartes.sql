@@ -14,11 +14,12 @@ insert into liens (professeur_id, eleve_id, email_invite, initiateur_id, statut)
 -- ─── L’élève enregistre sa progression ───
 set role authenticated; select set_config('request.jwt.claim.sub','80000000-0000-0000-0000-0000000000e1',false);
 select enregistrer_cartes('b1-travail', jsonb_build_object(
-  'le stage', jsonb_build_object('boite', 1, 'revoir', current_date::text, 'echecs', 1),
+  'le stage', jsonb_build_object('boite', 1, 'revoir', current_date::text, 'echecs', 1, 'rateLe', current_date::text),
   'le salaire', jsonb_build_object('boite', 2, 'revoir', (current_date + 3)::text)));
 select t_ok((select count(*) from cartes_memorisation) = 1
-  and (select etat -> 'le stage' ->> 'echecs' from cartes_memorisation where theme = 'b1-travail') = '1',
-  'l’élève enregistre la progression d’un thème (boîte, retour, nombre d’échecs)');
+  and (select etat -> 'le stage' ->> 'echecs' from cartes_memorisation where theme = 'b1-travail') = '1'
+  and (select etat -> 'le stage' ->> 'rateLe' from cartes_memorisation where theme = 'b1-travail') = current_date::text,
+  'l’élève enregistre la progression d’un thème (boîte, retour, nombre d’échecs, jour du dernier échec)');
 select maj_le as avant from cartes_memorisation where theme = 'b1-travail' \gset
 select enregistrer_cartes('b1-travail', jsonb_build_object('le stage', jsonb_build_object('boite', 2, 'revoir', (current_date + 3)::text, 'echecs', 1)));
 select t_ok((select count(*) from cartes_memorisation) = 1
@@ -40,6 +41,9 @@ select t_refus($$select enregistrer_cartes('b1-travail', jsonb_build_object('le 
 select t_refus($$select enregistrer_cartes('b1-travail', jsonb_build_object('le stage', jsonb_build_object('boite', 1.5, 'revoir', current_date::text)))$$, 'boîte non entière');
 select t_refus($$select enregistrer_cartes('b1-travail', '{"le stage": {"boite": 1, "revoir": "2026-02-30"}}')$$, 'date de retour qui n’existe pas (30 février)');
 select t_refus($$select enregistrer_cartes('b1-travail', '{"le stage": {"boite": 1, "revoir": "demain"}}')$$, 'date de retour illisible');
+select t_refus($$select enregistrer_cartes('b1-travail', '{"le stage": {"boite": 1, "revoir": "2026-12-18", "rateLe": "hier"}}')$$, 'jour d’échec illisible');
+select t_refus($$select enregistrer_cartes('b1-travail', '{"le stage": {"boite": 1, "revoir": "2026-12-18", "rateLe": "2026-02-30"}}')$$, 'jour d’échec qui n’existe pas (30 février)');
+select t_refus($$select enregistrer_cartes('b1-travail', '{"le stage": {"boite": 1, "revoir": "2026-12-18", "rateLe": 20261218}}')$$, 'jour d’échec écrit comme un nombre');
 select t_refus($$select enregistrer_cartes('b1-travail', jsonb_build_object('le stage', jsonb_build_object('boite', 5, 'revoir', (current_date + 60)::text)))$$, 'retour dans 60 jours (30 au plus)');
 select t_refus($$select enregistrer_cartes('b1-travail', '{"le stage": {"boite": 1}}')$$, 'mot sans date de retour');
 select t_refus($$select enregistrer_cartes('b1-travail', jsonb_build_object('le stage', jsonb_build_object('boite', 1, 'revoir', current_date::text, 'note', 20)))$$, 'champ inconnu dans l’état d’un mot');
