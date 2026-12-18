@@ -14,7 +14,7 @@ import { normaliserActivite, problemesActivite } from "../src/lib/activitePerso.
 import { csv, deNom, nombre } from "../src/lib/util.ts";
 import { analyseClasse, carnetErreurs, detailTentative, syntheseGrilles } from "../src/lib/analyse.ts";
 import { criteresPour, MAX_CRITERES, noteDeLaGrille, normaliserGrille, seCorrigeALaGrille, texteGrille } from "../src/lib/grille.ts";
-import { ajouterJours, BOITE_MAX, lireEtatCartes, noterCarte, pileDuJour, quand, revisionsActivites } from "../src/lib/revision.ts";
+import { ajouterJours, bilanCartes, BOITE_MAX, INTERVALLES, lireEtatCartes, noterCarte, pileDuJour, quand, revisionsActivites } from "../src/lib/revision.ts";
 import { cheminEnregistrement, duree, eleveDuChemin, extensionAudio, FORMATS_ENREGISTREMENT, MAX_OCTETS_ENREGISTREMENT, problemeEnregistrement, typeDeBase } from "../src/lib/audio.ts";
 import { readFileSync } from "node:fs";
 import { REGLES_TYPO, textesDuContenu } from "./textes.ts";
@@ -244,6 +244,30 @@ for (const { chemin, texte } of textesDuContenu())
   if (e.a.boite !== BOITE_MAX || e.a.revoir !== "2027-01-14") erreurs.push("noterCarte : la dernière boîte revient tous les 30 jours");
   e = noterCarte(e, "a", false, auj);
   if (e.a.boite !== 1 || e.a.revoir !== auj) erreurs.push("noterCarte : un mot à revoir revient en boîte 1, le jour même");
+  // Échecs comptés pour le professeur (« mots qui résistent ») ; une réussite ne les efface pas.
+  e = noterCarte(noterCarte(noterCarte({}, "x", false, auj), "x", false, auj), "x", true, auj);
+  if (e.x.echecs !== 2 || e.x.boite !== 2 || e.x.revoir !== "2026-12-18") erreurs.push("noterCarte : deux échecs comptés, gardés après une réussite (boîte 2, dans 3 jours)");
+  if ("echecs" in noterCarte({}, "y", true, auj).y) erreurs.push("noterCarte : pas de compteur d’échecs sans échec");
+  const lus = lireEtatCartes({ a: { boite: 1, revoir: auj, echecs: 3 }, b: { boite: 1, revoir: auj, echecs: -1 }, c: { boite: 1, revoir: auj, echecs: 1.5 } }, auj);
+  if (lus.a.echecs !== 3 || "echecs" in lus.b || "echecs" in lus.c) erreurs.push("lireEtatCartes : nombre d’échecs mal repris");
+  const travail = THEMES.find((x) => x.id === "b1-travail")!;
+  const [m1, m2, m3, m4] = travail.lexique.map((x) => x.mot);
+  const bilan = bilanCartes([
+    { theme: "b1-travail", majLe: "2026-12-15T10:00:00Z", etat: { [m1]: { boite: 1, revoir: "2026-12-16" }, [m2]: { boite: 1, revoir: auj, echecs: 2 }, [m3]: { boite: 3, revoir: "2026-12-20", echecs: 1 }, [m4]: { boite: BOITE_MAX, revoir: "2027-01-10" }, "mot disparu": { boite: 2, revoir: auj } } },
+    { theme: "a1-famille", majLe: "2026-12-16T10:00:00Z", etat: { [THEMES[0].lexique[0].mot]: { boite: 2, revoir: "2026-12-17", echecs: 1 } } },
+    { theme: "a1-courses", majLe: "2026-12-17T10:00:00Z", etat: {} },
+    { theme: "theme-inconnu", majLe: "2026-12-17T10:00:00Z", etat: { a: { boite: 1, revoir: auj } } },
+  ], THEMES, auj);
+  const bt = bilan.find((b) => b.theme.id === "b1-travail");
+  if (bilan.map((b) => b.theme.id).join() !== "a1-famille,b1-travail") erreurs.push("bilanCartes : thèmes commencés seulement, le plus récent d’abord");
+  if (!bt || bt.total !== travail.lexique.length || bt.vus !== 4 || bt.aRevoir !== 1 || bt.acquis !== 3 || bt.memorises !== 1)
+    erreurs.push("bilanCartes : mots vus, acquis, à revoir ou en mémoire longue mal comptés");
+  if (bt?.difficiles.map((d) => `${d.mot}:${d.echecs}`).join() !== `${m2}:2`) erreurs.push("bilanCartes : mots qui résistent (ratés, pas encore réussis deux fois depuis)");
+  if (bilan.find((b) => b.theme.id === "a1-famille")?.difficiles.length !== 1) erreurs.push("bilanCartes : un mot raté puis réussi une fois résiste encore");
+  // Mêmes limites que la base (migration 008) : boîtes 1 à 5, retour dans 35 jours au plus, 9999 échecs.
+  const migration8 = readFileSync(new URL("../supabase/migrations/008_cartes_memorisation.sql", import.meta.url), "utf8");
+  if (!migration8.includes(`'^[1-${BOITE_MAX}]$'`) || Math.max(...INTERVALLES) > 35 || !migration8.includes("current_date + 35") || !migration8.includes("'^\\d{1,4}$'"))
+    erreurs.push("cartes : limites différentes entre l’application et la migration 008");
   const p = pileDuJour(["a", "b", "c", "d"], { a: { boite: 2, revoir: "2026-12-15" }, b: { boite: 1, revoir: "2026-12-10" }, c: { boite: BOITE_MAX, revoir: "2027-01-02" } }, auj);
   if (p.dus.join() !== "b,a" || p.nouveaux.join() !== "d" || p.memorises !== 1 || p.prochaine !== "2027-01-02") erreurs.push("pileDuJour : cartes du jour mal établies");
 

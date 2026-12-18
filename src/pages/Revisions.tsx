@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { THEMES, themeFiche, idQuizLexique, type FicheThematique } from "../data/themes";
 import { NIVEAUX } from "../lib/types";
-import { useProfil, useRoute } from "../lib/hooks";
-import { chargerCartes, sauverCartes } from "../lib/cartes";
+import { useDonnee, useProfil, useRoute } from "../lib/hooks";
+import { backend } from "../lib/instance";
+import { chargerCartes, etatDuTheme } from "../lib/cartes";
 import { noterCarte, pileDuJour, quand, type EtatCartes } from "../lib/revision";
 import { jourLocal, pluriel, typo } from "../lib/util";
 import { Badge, T } from "../components/ui";
@@ -10,13 +11,19 @@ import { BoutonEcoute } from "../components/Lecteur";
 import Assigner from "../components/Assigner";
 
 export default function Revisions({ id }: { id?: string }) {
-  const { profil } = useProfil();
-  const [niveau, setNiveau] = useState<string>(profil.niveauVise ?? "");
   const t = id ? themeFiche(id) : undefined;
   if (id && !t) return <p>Révision introuvable. <a href="#/revisions">Retour</a></p>;
   if (t) return <Detail t={t} />;
-  const liste = THEMES.filter((x) => !niveau || x.niveau === niveau);
+  return <ListeThemes />;
+}
+
+function ListeThemes() {
+  const { profil } = useProfil();
+  const [niveau, setNiveau] = useState<string>(profil.niveauVise ?? "");
   const auj = jourLocal();
+  const eleve = profil.role === "eleve";
+  const { data: progression } = useDonnee(() => (eleve ? chargerCartes(profil.id, auj, true) : Promise.resolve([])), [profil.id]);
+  const liste = THEMES.filter((x) => !niveau || x.niveau === niveau);
   return (
     <div className="pile">
       <h1>Révisions thématiques</h1>
@@ -29,7 +36,7 @@ export default function Revisions({ id }: { id?: string }) {
       <div className="grille-cartes">
         {liste.map((x) => (
           <a key={x.id} className="mini-carte" href={`#/revisions/${x.id}`}>
-            <div className="badges"><Badge>{x.niveau}</Badge><CartesDues t={x} auj={auj} /></div>
+            <div className="badges"><Badge>{x.niveau}</Badge><CartesDues t={x} etat={etatDuTheme(progression ?? [], x.id)} auj={auj} /></div>
             <b>{x.theme}</b>
             <span className="petit">{x.resume}</span>
             <span className="petit">{x.lexique.length} mots · {x.expressions.length} expressions</span>
@@ -41,9 +48,8 @@ export default function Revisions({ id }: { id?: string }) {
 }
 
 /** Pastille « 3 mots à revoir » d’un thème déjà commencé. */
-function CartesDues({ t, auj }: { t: FicheThematique; auj: string }) {
-  const { profil } = useProfil();
-  const n = pileDuJour(t.lexique.map((e) => e.mot), chargerCartes(profil.id, t.id, auj), auj).dus.length;
+function CartesDues({ t, etat, auj }: { t: FicheThematique; etat: EtatCartes; auj: string }) {
+  const n = pileDuJour(t.lexique.map((e) => e.mot), etat, auj).dus.length;
   return n > 0 ? <Badge ton="attention">{pluriel(n, "mot")} à revoir</Badge> : null;
 }
 
@@ -105,14 +111,40 @@ function Detail({ t }: { t: FicheThematique }) {
 /**
  * Cartes de mémorisation en révision espacée : définition au recto, mot et exemple au verso.
  * Un mot réussi revient de plus en plus tard (1, 3, 7, 14 puis 30 jours) ; un mot à revoir revient
- * aujourd’hui même. L’état des mots est gardé sur l’appareil.
+ * aujourd’hui même. La progression est enregistrée sur le compte de l’élève, que son professeur voit.
  */
 function Cartes({ t }: { t: FicheThematique }) {
   const { profil } = useProfil();
+  const eleve = profil.role === "eleve";
   const auj = jourLocal();
-  const [etat, setEtat] = useState<EtatCartes>(() => chargerCartes(profil.id, t.id, auj));
+  const [etat, setEtat] = useState<EtatCartes>();
+  // Sans progression chargée, rien n’est enregistré : on n’écrase pas celle du compte.
+  const [sauver, setSauver] = useState(eleve);
+  const [alerte, setAlerte] = useState("");
   const [i, setI] = useState(0);
   const [retournee, setRetournee] = useState(false);
+  // Les enregistrements partent l’un après l’autre : le dernier état arrive toujours en dernier.
+  const file = useRef<Promise<void>>(Promise.resolve());
+  useEffect(() => {
+    let vivant = true;
+    if (!eleve) {
+      setEtat({});
+      return;
+    }
+    chargerCartes(profil.id, auj, true)
+      .then((p) => vivant && setEtat(etatDuTheme(p, t.id)))
+      .catch((x: Error) => {
+        if (!vivant) return;
+        setEtat({});
+        setSauver(false);
+        setAlerte(`Progression indisponible (${x.message}) : cette séance ne sera pas enregistrée.`);
+      });
+    return () => {
+      vivant = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profil.id, t.id]);
+  if (!etat) return <section className="carte cartes"><p className="petit">Chargement de vos cartes…</p></section>;
   const mots = t.lexique.map((e) => e.mot);
   const { dus, nouveaux, memorises, prochaine } = pileDuJour(mots, etat, auj);
   const pile = [...dus, ...nouveaux];
@@ -120,8 +152,17 @@ function Cartes({ t }: { t: FicheThematique }) {
   const acquis = mots.length - pile.length;
   const enregistrer = (n: EtatCartes) => {
     setEtat(n);
-    sauverCartes(profil.id, t.id, n);
+    if (!sauver) return;
+    file.current = file.current
+      .then(() => backend.enregistrerCartes(t.id, n))
+      .then(() => setAlerte(""), (x: Error) => setAlerte(`Progression non enregistrée : ${x.message}`));
   };
+  const messages = (
+    <>
+      {!eleve && <p className="petit">Aperçu professeur : la progression des cartes n’est pas enregistrée.</p>}
+      {alerte && <p className="petit texte-alerte" role="alert">{alerte}</p>}
+    </>
+  );
   const noter = (su: boolean) => {
     if (!e) return;
     setRetournee(false);
@@ -139,6 +180,7 @@ function Cartes({ t }: { t: FicheThematique }) {
           <a className="btn" href={`#/activite/${idQuizLexique(t.id)}`}>Vérifier avec le quiz</a>
           <button className="btn secondaire" onClick={() => enregistrer({})}>Recommencer les cartes</button>
         </div>
+        {messages}
       </section>
     );
   return (
@@ -162,6 +204,7 @@ function Cartes({ t }: { t: FicheThematique }) {
         <p className="petit">Cherchez le mot, puis touchez la carte pour vérifier.</p>
       )}
       <p className="petit">{typo("Un mot réussi revient dans 1 jour, puis 3, 7, 14 et 30 jours ; un mot à revoir revient aujourd’hui même.")}</p>
+      {messages}
     </section>
   );
 }

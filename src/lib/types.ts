@@ -93,6 +93,20 @@ export interface CorrectionIA {
   conseils: string[];
 }
 
+/** Un mot des cartes de mémorisation déjà vu : sa boîte (1 à 5), le jour où il revient, et combien de fois il a été « à revoir ». */
+export interface EtatCarte {
+  boite: number;
+  revoir: string;
+  echecs?: number;
+}
+export type EtatCartes = Record<string, EtatCarte>;
+/** Progression des cartes d’un élève pour un thème, enregistrée sur son compte. */
+export interface ProgressionCartes {
+  theme: string;
+  etat: EtatCartes;
+  majLe: string;
+}
+
 /** Niveau de maîtrise d’un critère : 0 insuffisante, 1 fragile, 2 satisfaisante, 3 très bonne. */
 export type NiveauMaitrise = 0 | 1 | 2 | 3;
 export interface CritereEvalue {

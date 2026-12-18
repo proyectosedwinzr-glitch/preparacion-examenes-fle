@@ -8,7 +8,7 @@ import { NIVEAUX, type Competence, type ExamId, type Groupe, type Niveau, type P
 import { premieresTentatives } from "../lib/analyse";
 import { csv, dateFr, jourLocal, joursAvant, pct, pluriel, serieJours, slug, statistiques, taux, telechargerTexte, typo } from "../lib/util";
 import { quand, revisionsActivites } from "../lib/revision";
-import { cartesDuJour } from "../lib/cartes";
+import { cartesDuJour, chargerCartes } from "../lib/cartes";
 import { prochaineEtape, suggestions } from "../lib/plan";
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 
@@ -62,9 +62,10 @@ function Objectif() {
 function ARevoir({ ts }: { ts: Tentative[] }) {
   const { profil } = useProfil();
   const auj = jourLocal();
+  const { data: progression } = useDonnee(() => chargerCartes(profil.id, auj, true), [profil.id]);
   const revisions = revisionsActivites(ts, activite);
   const dues = revisions.filter((r) => r.jour <= auj);
-  const cartes = cartesDuJour(profil.id, auj);
+  const cartes = cartesDuJour(progression ?? [], auj);
   const suivante = revisions.find((r) => r.jour > auj);
   if (!dues.length && !cartes.length && !suivante) return null;
   return (

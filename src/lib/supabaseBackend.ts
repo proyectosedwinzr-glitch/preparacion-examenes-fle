@@ -2,7 +2,7 @@ import { createClient, type RealtimeChannel, type SupabaseClient } from "@supaba
 import { abonnementValide, MSG_ACCES_EXPIRE, MSG_GROUPE_DOUBLON, nomGroupe, type Backend } from "./backend";
 import type { Activite } from "../data/activities";
 import { estPerso, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
-import type { CodeActivation, CritereEvalue, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import type { CodeActivation, CritereEvalue, Devoir, EtatCartes, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, ProgressionCartes, Role, StatsEditeur, Tentative } from "./types";
 import { normaliserGrille } from "./grille";
 import { cheminEnregistrement, ESPACE_ORAL, problemeEnregistrement, typeDeBase } from "./audio";
 
@@ -290,6 +290,15 @@ export class SupabaseBackend implements Backend {
     const { data, error } = await this.client.storage.from(ESPACE_ORAL).createSignedUrl(chemin, 3600);
     if (error || !data?.signedUrl) throw new Error("Enregistrement inaccessible.");
     return data.signedUrl;
+  }
+
+  async cartes(eleveId: string): Promise<ProgressionCartes[]> {
+    const rows = ok(await this.client.from("cartes_memorisation").select("theme, etat, maj_le").eq("eleve_id", eleveId)) as Ligne[];
+    return rows.map((r) => ({ theme: r.theme, etat: r.etat ?? {}, majLe: r.maj_le }));
+  }
+
+  async enregistrerCartes(theme: string, etat: EtatCartes) {
+    ok(await this.client.rpc("enregistrer_cartes", { theme_id: theme, cartes: etat }));
   }
 
   async commenterTentative(id: string, commentaire: string, note?: number, grille?: CritereEvalue[]) {

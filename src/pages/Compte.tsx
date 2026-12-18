@@ -42,7 +42,9 @@ export default function Compte() {
       const [liens, devoirs] = await Promise.all([backend.liens(), backend.devoirs()]);
       const contacts = liens.filter((l) => l.statut === "actif").map((l) => (eleve ? l.professeurId : l.eleveId)).filter((x): x is string => !!x);
       const messages = Object.fromEntries(await Promise.all(contacts.map(async (id) => [id, await backend.conversation(id)] as const)));
-      const propres = eleve ? { resultats: await backend.tentatives(profil.id), plan: await backend.plan(profil.id) } : { activitesCreees: await backend.activitesPerso() };
+      const propres = eleve
+        ? { resultats: await backend.tentatives(profil.id), plan: await backend.plan(profil.id), cartesDeMemorisation: await backend.cartes(profil.id) }
+        : { activitesCreees: await backend.activitesPerso() };
       telechargerJson(`tremplin-mes-donnees-${jourLocal()}.json`, { exporteLe: new Date().toISOString(), profil, liens, devoirs, messages, ...propres });
     } catch (x) {
       setErreur((x as Error).message);

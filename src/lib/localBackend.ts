@@ -1,10 +1,12 @@
 import { abonnementValide, JOURS_ESSAI, MSG_ACCES_EXPIRE, MSG_GROUPE_DOUBLON, nomGroupe, type Backend } from "./backend";
 import type { Activite } from "../data/activities";
 import { estPerso, MAX_ACTIVITES_PERSO, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
-import type { CodeActivation, CritereEvalue, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import type { CodeActivation, CritereEvalue, Devoir, EtatCartes, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, ProgressionCartes, Role, StatsEditeur, Tentative } from "./types";
 import { normaliserGrille } from "./grille";
 import { cheminEnregistrement, eleveDuChemin, problemeEnregistrement } from "./audio";
 import { effacerAudios, garderAudio, lireAudio } from "./audioLocal";
+import { lireEtatCartes } from "./revision";
+import { jourLocal } from "./util";
 
 const CLE = "tremplin-demo-v1";
 
@@ -19,9 +21,10 @@ interface Db {
   codes: (CodeActivation & { utilisePar?: string })[];
   activitesPerso: { id: string; professeurId: string; contenu: unknown; creeLe: string; modifieLe: string }[];
   groupes: (Groupe & { professeurId: string })[];
+  cartes: (ProgressionCartes & { eleveId: string })[];
 }
 
-const vide = (): Db => ({ session: null, profils: [], liens: [], tentatives: [], devoirs: [], messages: [], plans: [], codes: [], activitesPerso: [], groupes: [] });
+const vide = (): Db => ({ session: null, profils: [], liens: [], tentatives: [], devoirs: [], messages: [], plans: [], codes: [], activitesPerso: [], groupes: [], cartes: [] });
 
 function lire(): Db {
   try {
@@ -177,6 +180,7 @@ export class LocalBackend implements Backend {
     db.activitesPerso = db.activitesPerso.filter((r) => r.professeurId !== moi.id);
     db.groupes = db.groupes.filter((g) => g.professeurId !== moi.id);
     for (const g of db.groupes) g.eleves = g.eleves.filter((e) => e !== moi.id);
+    db.cartes = db.cartes.filter((c) => c.eleveId !== moi.id);
     db.session = null;
     this.ecrire(db);
     await effacerAudios(moi.id).catch(() => undefined);
@@ -296,6 +300,23 @@ export class LocalBackend implements Backend {
     const audio = await lireAudio(chemin);
     if (!audio) throw new Error("Enregistrement introuvable dans ce navigateur.");
     return URL.createObjectURL(audio);
+  }
+
+  async cartes(eleveId: string) {
+    const db = lire();
+    if (!this.peutLire(db, eleveId)) return [];
+    return db.cartes.filter((c) => c.eleveId === eleveId).map(({ theme, etat, majLe }) => ({ theme, etat, majLe }));
+  }
+
+  async enregistrerCartes(theme: string, etat: EtatCartes) {
+    const db = lire();
+    const moi = this.moi(db);
+    if (moi.role !== "eleve") throw new Error("Seuls les élèves enregistrent la progression de leurs cartes.");
+    if (!abonnementValide(moi)) throw new Error("Votre accès a expiré : la progression n’est pas enregistrée. Renouvelez-le dans « Mon compte ».");
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(theme) || theme.length > 60) throw new Error("Progression des cartes invalide.");
+    const ligne = { eleveId: moi.id, theme, etat: lireEtatCartes(etat, jourLocal()), majLe: maintenant() };
+    db.cartes = [...db.cartes.filter((c) => !(c.eleveId === moi.id && c.theme === theme)), ligne];
+    this.ecrire(db);
   }
 
   async tentatives(eleveId: string) {

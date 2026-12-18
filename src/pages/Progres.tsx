@@ -10,6 +10,8 @@ import CorrectionVue from "../components/CorrectionVue";
 import PlanVue from "../components/PlanVue";
 import CarnetErreurs from "../components/CarnetErreurs";
 import EcouteEnregistrement from "../components/EcouteEnregistrement";
+import VocabulaireCartes from "../components/VocabulaireCartes";
+import { chargerCartes } from "../lib/cartes";
 import { GrilleSaisie, GrilleVue } from "../components/GrilleEvaluation";
 import { activite } from "../data/activities";
 import { EXAMENS } from "../data/exams";
@@ -29,6 +31,7 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
   const prof = profil.role === "professeur";
   const { data: ts } = useDonnee(() => backend.tentatives(eleveId), [eleveId]);
   const { data: plan } = useDonnee(() => backend.plan(eleveId), [eleveId]);
+  const { data: cartes } = useDonnee(() => chargerCartes(eleveId, jourLocal(), estEleve && profil.role === "eleve"), [eleveId]);
   const [genere, setGenere] = useState(false);
   const [msg, setMsg] = useState("");
   const [ouverte, setOuverte] = useState<string>();
@@ -130,6 +133,7 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
       </section>
 
       <CarnetErreurs ts={liste} estEleve={estEleve} />
+      {cartes && <VocabulaireCartes progression={cartes} estEleve={estEleve} />}
 
       <section className="carte">
         <div className="titre-ligne">

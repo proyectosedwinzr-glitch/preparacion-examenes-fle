@@ -423,6 +423,8 @@ audio { display: block; margin-top: 0.75rem; width: 100%; }
 .bloc-item .btn-lien { margin-top: -0.3rem; }
 .bloc-erreurs { border-top: 1px solid var(--bord); padding-top: 0.6rem; margin-top: 0.8rem; }
 .bloc-erreurs h3 { font-size: 1.02rem; margin: 0; }
+.bilan-cartes .jauge { margin: 0.35rem 0 0.2rem; }
+.bilan-cartes p { margin: 0.15rem 0; }
 .liste-erreurs { list-style: none; padding: 0; margin: 0.4rem 0 0; }
 .liste-erreurs li { padding: 0.45rem 0; }
 .liste-erreurs li + li { border-top: 1px dashed var(--bord); }

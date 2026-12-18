@@ -113,13 +113,21 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   ok((await nbAudios()) === 1, "mode démo : l’enregistrement est gardé dans le navigateur (IndexedDB)");
 
   // 4. Révisions thématiques : cartes et quiz
+  // Progression gardée sur l’appareil par une version précédente (sans compte) : reprise sur le compte.
+  await page.evaluate(() => localStorage.setItem("tremplin-cartes-b1-environnement", JSON.stringify(["le recyclage"])));
   await page.goto(URL + "#/revisions/b1-travail");
   await page.getByRole("button", { name: "Cartes de mémorisation" }).click();
   await page.locator(".carte-memoire").click();
   await page.getByRole("button", { name: "Je savais" }).click();
   await voir("1 / 8 mots acquis", "cartes de mémorisation : progression enregistrée");
   ok((await page.locator(".cartes").textContent()).startsWith("7 cartes pour aujourd’hui"), "révision espacée : le mot su sort des cartes du jour");
+  await page.locator(".carte-memoire").click();
+  await page.getByRole("button", { name: "À revoir" }).click();
+  await page.getByText("(1 à revoir, 6 nouvelles)").waitFor();
+  ok((await page.locator(".cartes").textContent()).startsWith("7 cartes pour aujourd’hui (1 à revoir, 6 nouvelles) · 1 / 8 mots acquis"), "un mot à revoir reste dans les cartes du jour");
   await shot("03-cartes");
+  ok(await page.evaluate(() => localStorage.getItem("tremplin-cartes-b1-environnement") === null && JSON.parse(localStorage.getItem("tremplin-demo-v1")).cartes.length === 2),
+    "progression des cartes enregistrée sur le compte, y compris celle gardée jusqu’ici sur l’appareil");
   await page.getByRole("link", { name: "Faire le quiz" }).click();
   await repondreQcm();
   await voir(/Résultat\s:\s\d \/ 8/, "quiz de lexique généré et noté");
@@ -127,6 +135,9 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   // 5. Progrès et plan d’amélioration structuré
   await page.goto(URL + "#/progres");
   await voir("Test de niveau :", "résultat du test visible dans les progrès");
+  const vocEleve = (await page.locator(".bilan-cartes").textContent()).replace(/[\u00a0\u202f]/g, " ");
+  ok(vocEleve.includes("Le travail") && vocEleve.includes("1 / 8 mots acquis · 1 mot à revoir aujourd’hui") && vocEleve.includes("Mots qui résistent : le stage") && vocEleve.includes("L’environnement"),
+    "progrès : vocabulaire des cartes, thème par thème (mots acquis, à revoir, qui résistent)");
   await page.getByRole("button", { name: "Créer mon plan" }).click();
   await voir("Semaine 1 : comprendre et pratiquer", "plan d’amélioration créé");
   ok((await page.locator(".lien-tache").count()) >= 3, "chaque tâche du plan renvoie à une fiche, une révision, une activité ou un examen blanc");
@@ -173,6 +184,9 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   ok(suivi[0].startsWith("﻿Élève;Adresse;") && suivi[1].startsWith("Lucía Gómez;lucia@exemple.com;") && suivi[1].includes(";2;"), "export CSV du suivi de la classe (une ligne par élève)");
   await page.getByRole("link", { name: "Lucía Gómez" }).first().click();
   await page.getByRole("heading", { name: "Progrès de Lucía Gómez" }).waitFor();
+  const vocProf = (await page.locator(".bilan-cartes").textContent()).replace(/[\u00a0\u202f]/g, " ");
+  ok(vocProf === vocEleve, "le professeur voit le vocabulaire des cartes de l’élève, comme l’élève");
+  await page.locator(".bilan-cartes").screenshot({ path: `${OUT}/21-vocabulaire-prof.png` });
   await page.getByRole("button", { name: "À corriger (2)" }).click();
   ok((await page.locator(".historique > li").count()) === 2, "filtre « à corriger » : seulement les productions en attente");
   const ligneOrale = page.locator(".ligne-hist").filter({ hasText: "Monologue suivi" });
@@ -327,13 +341,13 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
     await bloc.waitFor();
     const texte = (await bloc.textContent()).replace(/[\u00a0\u202f]/g, " ");
     ok(texte.includes("Raconter au passé") && texte.includes("1 erreur à corriger"), "révision espacée : l’activité ratée revient deux jours plus tard");
-    ok(texte.includes("Cartes : Le travail") && texte.includes("1 mot à revoir"), "révision espacée : le mot su revient à son tour");
+    ok(texte.includes("Cartes : Le travail") && texte.includes("2 mots à revoir"), "révision espacée : le mot su et le mot à revoir reviennent à leur tour");
     await p2.screenshot({ path: `${OUT}/19-a-revoir.png`, fullPage: true });
     await bloc.getByRole("link", { name: /Cartes\s:\sLe travail/ }).click();
     await p2.getByText("À revoir · quel est le mot ?").waitFor();
-    ok((await p2.locator(".cartes").textContent()).startsWith("8 cartes pour aujourd’hui (1 à revoir, 7 nouvelles)"), "le lien ouvre les cartes du thème, le mot à revoir en premier");
+    ok((await p2.locator(".cartes").textContent()).startsWith("8 cartes pour aujourd’hui (2 à revoir, 6 nouvelles)"), "le lien ouvre les cartes du thème, les mots à revoir en premier");
     await p2.goto(URL + "#/revisions");
-    ok((await p2.locator(".mini-carte").filter({ hasText: "Le travail" }).textContent()).includes("1 mot à revoir"), "révisions : le thème signale les mots à revoir");
+    ok((await p2.locator(".mini-carte").filter({ hasText: "Le travail" }).textContent()).includes("2 mots à revoir"), "révisions : le thème signale les mots à revoir");
     await ctx2.close();
   }
   await deconnexion();
@@ -389,6 +403,7 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.waitForSelector(".connexion");
   ok(true, "suppression du compte : retour à la page de connexion");
   ok((await nbAudios()) === 0, "suppression du compte : ses enregistrements audio sont effacés");
+  ok(await page.evaluate(() => JSON.parse(localStorage.getItem("tremplin-demo-v1")).cartes.length === 0), "suppression du compte : sa progression des cartes est effacée");
 
   // 10 bis. Espace éditeur : créer des codes, les vendre, suivre leur usage
   await connexion("professeur", "Edwin (éditeur)", "editeur@exemple.com");

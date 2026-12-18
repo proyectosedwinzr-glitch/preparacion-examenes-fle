@@ -79,7 +79,7 @@ select fixer_acces('10000000-0000-0000-0000-00000000000e', now() + interval '90 
 select t_ok((select abonnement_fin > now() + interval '89 days' from profils where email = 'ana@test.fr'), 'le prestataire de paiement prolonge l’accès');
 
 -- ─── Temps réel ───
-select t_ok((select count(*) from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public') = 7, 'les 7 tables sont publiées pour le temps réel (dont les activités des professeurs)');
+select t_ok((select count(*) from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public') = 8, 'les 8 tables sont publiées pour le temps réel (dont les activités des professeurs et les cartes)');
 
 -- ─── Suppression du compte ───
 set role authenticated; select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-00000000000e',false);

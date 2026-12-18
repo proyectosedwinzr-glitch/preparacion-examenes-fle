@@ -1,5 +1,5 @@
 import type { Activite } from "../data/activities";
-import type { CodeActivation, CritereEvalue, Devoir, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, Role, StatsEditeur, Tentative } from "./types";
+import type { CodeActivation, CritereEvalue, Devoir, EtatCartes, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, ProgressionCartes, Role, StatsEditeur, Tentative } from "./types";
 
 /**
  * Contrat unique d’accès aux données. Deux implémentations :
@@ -41,6 +41,12 @@ export interface Backend {
   urlEnregistrement(chemin: string): Promise<string>;
   /** Commentaire, note sur 20 et grille du professeur (une grille vide efface la grille). */
   commenterTentative(id: string, commentaire: string, note?: number, grille?: CritereEvalue[]): Promise<void>;
+
+  // Cartes de mémorisation
+  /** Progression thème par thème : celle de l’élève connecté, ou d’un élève lié au professeur. */
+  cartes(eleveId: string): Promise<ProgressionCartes[]>;
+  /** Remplace la progression d’un thème de l’élève connecté (« {} » la remet à zéro). */
+  enregistrerCartes(theme: string, etat: EtatCartes): Promise<void>;
 
   // Devoirs
   assigner(d: Omit<Devoir, "id" | "professeurId" | "statut" | "creeLe">): Promise<Devoir>;

@@ -36,14 +36,14 @@ export default function Legal({ page }: { page?: string }) {
         <h3>Données collectées</h3>
         <ul>
           <li>Compte : adresse électronique, nom, rôle, objectif (examen, niveau, date), langue des explications.</li>
-          <li>Activité : réponses, productions écrites, transcriptions et enregistrements audio de prises de parole, résultats, plan d’amélioration, devoirs, messages.</li>
+          <li>Activité : réponses, productions écrites, transcriptions et enregistrements audio de prises de parole, résultats, progression des cartes de mémorisation, plan d’amélioration, devoirs, messages.</li>
           <li>Accès : dates d’essai et d’abonnement, codes d’activation utilisés.</li>
         </ul>
         <p>Un enregistrement audio de prise de parole n’est envoyé que si l’élève choisit de le joindre à son résultat. Il est alors conservé dans un espace privé : seuls l’élève et le professeur avec qui il est lié peuvent l’écouter, au moyen de liens temporaires. Il n’est transmis à aucun service d’intelligence artificielle.</p>
         <h3>Finalités et destinataires</h3>
         <p>Les données servent uniquement à faire fonctionner le service. Un professeur ne voit les données d’un élève que si l’élève a accepté le lien, et seulement tant que le lien est actif. Les textes soumis à la correction sont transmis au fournisseur d’intelligence artificielle (Anthropic) pour être analysés. Les données sont hébergées par [hébergeur de la base de données, par exemple Supabase, et région d’hébergement].</p>
         <h3>Durée de conservation et droits</h3>
-        <p>Les données sont conservées tant que le compte existe. Depuis « Mon compte », chacun peut télécharger ses données et supprimer son compte, ce qui efface définitivement ses résultats, enregistrements audio, devoirs, messages et liens. Pour toute autre demande (accès, rectification, opposition), écrivez à [adresse électronique de contact]. Ces droits s’exercent selon la législation applicable, par exemple la loi colombienne 1581 de 2012 sur la protection des données personnelles ou le RGPD pour les personnes situées dans l’Union européenne.</p>
+        <p>Les données sont conservées tant que le compte existe. Depuis « Mon compte », chacun peut télécharger ses données et supprimer son compte, ce qui efface définitivement ses résultats, enregistrements audio, cartes de mémorisation, devoirs, messages et liens. Pour toute autre demande (accès, rectification, opposition), écrivez à [adresse électronique de contact]. Ces droits s’exercent selon la législation applicable, par exemple la loi colombienne 1581 de 2012 sur la protection des données personnelles ou le RGPD pour les personnes situées dans l’Union européenne.</p>
         <h3>Stockage sur l’appareil</h3>
         <p>L’application garde sur votre appareil quelques préférences (thème, vitesse audio), vos brouillons et l’historique du tuteur. Aucun traceur publicitaire n’est utilisé.</p>
       </section>

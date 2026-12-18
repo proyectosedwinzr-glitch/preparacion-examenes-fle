@@ -3,7 +3,8 @@
 // boîtes de Leitner), une erreur la ramène dès le lendemain.
 import type { Activite } from "../data/activities.ts";
 import { EXAMENS_BLANCS } from "../data/examensBlancs.ts";
-import type { Tentative } from "./types.ts";
+import type { FicheThematique } from "../data/themes.ts";
+import type { EtatCarte, EtatCartes, ProgressionCartes, Tentative } from "./types.ts";
 import { jourLocal } from "./util.ts";
 
 /** Jours d’attente avant la révision suivante, boîte par boîte (boîtes 1 à 5). */
@@ -26,12 +27,9 @@ export function quand(jour: string, auj: string): string {
 
 // ─────────────────────────── Cartes de mémorisation ───────────────────────────
 
-/** Un mot déjà vu : sa boîte (1 à 5) et le jour où il revient. */
-export interface EtatCarte {
-  boite: number;
-  revoir: string;
-}
-export type EtatCartes = Record<string, EtatCarte>;
+export type { EtatCarte, EtatCartes } from "./types.ts";
+/** Nombre maximal d’échecs retenus pour un mot (même limite que la base). */
+const ECHECS_MAX = 9999;
 
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -46,16 +44,67 @@ export function lireEtatCartes(brut: unknown, auj: string): EtatCartes {
   const etat: EtatCartes = {};
   for (const [mot, e] of Object.entries(brut as Record<string, Partial<EtatCarte> | null>)) {
     const boite = e?.boite;
-    if (typeof boite === "number" && Number.isInteger(boite) && boite >= 1 && boite <= BOITE_MAX && typeof e?.revoir === "string" && JOUR.test(e.revoir))
-      etat[mot] = { boite, revoir: e.revoir };
+    if (typeof boite === "number" && Number.isInteger(boite) && boite >= 1 && boite <= BOITE_MAX && typeof e?.revoir === "string" && JOUR.test(e.revoir)) {
+      const echecs = e.echecs;
+      etat[mot] = { boite, revoir: e.revoir, ...(typeof echecs === "number" && Number.isInteger(echecs) && echecs > 0 && echecs <= ECHECS_MAX ? { echecs } : {}) };
+    }
   }
   return etat;
 }
 
-/** « Je savais » : le mot monte d’une boîte et revient plus tard. « À revoir » : boîte 1, et il revient aujourd’hui même. */
+/**
+ * « Je savais » : le mot monte d’une boîte et revient plus tard. « À revoir » : boîte 1, il revient
+ * aujourd’hui même, et l’échec est compté (le professeur voit les mots qui résistent).
+ */
 export function noterCarte(etat: EtatCartes, mot: string, su: boolean, auj: string): EtatCartes {
-  const boite = su ? Math.min((etat[mot]?.boite ?? 0) + 1, BOITE_MAX) : 1;
-  return { ...etat, [mot]: { boite, revoir: su ? ajouterJours(auj, INTERVALLES[boite - 1]) : auj } };
+  const avant = etat[mot];
+  const boite = su ? Math.min((avant?.boite ?? 0) + 1, BOITE_MAX) : 1;
+  const echecs = Math.min((avant?.echecs ?? 0) + (su ? 0 : 1), ECHECS_MAX);
+  return { ...etat, [mot]: { boite, revoir: su ? ajouterJours(auj, INTERVALLES[boite - 1]) : auj, ...(echecs ? { echecs } : {}) } };
+}
+
+/** Bilan d’un thème commencé, tel que l’élève et son professeur le voient. */
+export interface BilanCartes {
+  theme: FicheThematique;
+  total: number;
+  /** Mots déjà vus. */
+  vus: number;
+  /** Mots vus qui ne reviennent pas aujourd’hui (même compte que sur les cartes de l’élève). */
+  acquis: number;
+  aRevoir: number;
+  /** Mots en dernière boîte : réussis à chaque révision, jusqu’à 30 jours d’écart. */
+  memorises: number;
+  /** Mots ratés au moins une fois et pas encore réussis deux fois de suite depuis. */
+  difficiles: { mot: string; echecs: number }[];
+  majLe: string;
+}
+
+/** Bilan des cartes, thème par thème, le plus récemment révisé d’abord. Les mots qui ne sont plus au lexique sont ignorés. */
+export function bilanCartes(progression: ProgressionCartes[], themes: FicheThematique[], auj: string): BilanCartes[] {
+  return progression
+    .flatMap((p) => {
+      const theme = themes.find((t) => t.id === p.theme);
+      if (!theme) return [];
+      const mots = theme.lexique.map((e) => e.mot);
+      const etat = lireEtatCartes(p.etat, auj);
+      const vus = mots.filter((m) => etat[m]);
+      if (!vus.length) return [];
+      const aRevoir = vus.filter((m) => etat[m].revoir <= auj).length;
+      return [{
+        theme,
+        total: mots.length,
+        vus: vus.length,
+        acquis: vus.length - aRevoir,
+        aRevoir,
+        memorises: vus.filter((m) => etat[m].boite === BOITE_MAX).length,
+        difficiles: vus
+          .filter((m) => (etat[m].echecs ?? 0) > 0 && etat[m].boite < 3)
+          .map((m) => ({ mot: m, echecs: etat[m].echecs ?? 0 }))
+          .sort((a, b) => b.echecs - a.echecs),
+        majLe: p.majLe,
+      }];
+    })
+    .sort((a, b) => b.majLe.localeCompare(a.majLe));
 }
 
 /** Cartes du jour : les mots qui reviennent (les plus en retard d’abord), puis les nouveaux. */
