@@ -69,7 +69,7 @@ export default function EleveDetail({ id }: { id: string }) {
           </ul>
         )}
       </section>
-      <Progres eleveId={id} nomEleve={nom} />
+      <Progres eleveId={id} nomEleve={nom} examenVise={o?.examen} />
       <section>
         <h2>Messages avec {nom}</h2>
         <Fil autreId={id} suspendu={lien?.suspendu} />

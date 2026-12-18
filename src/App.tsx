@@ -140,7 +140,7 @@ function Coquille({ theme: [theme, setTheme], segments }: { theme: Theme; segmen
       case "activite": return <Exercice key={s1} id={s1} />;
       case "examens-blancs": return <ExamensBlancs key={s1} id={s1} />;
       case "test-niveau": return <TestNiveau />;
-      case "progres": return <Progres eleveId={profil.id} />;
+      case "progres": return <Progres eleveId={profil.id} examenVise={profil.examenVise} />;
       case "tuteur": return <Tuteur />;
       case "liens": return <Liens />;
       case "messages": return <Messages key={s1} avec={s1} />;

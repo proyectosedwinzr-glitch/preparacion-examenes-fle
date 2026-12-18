@@ -1,8 +1,8 @@
 import { abonnementValide, JOURS_ESSAI, MSG_ACCES_EXPIRE, MSG_GROUPE_DOUBLON, nomGroupe, type Backend } from "./backend";
 import type { Activite } from "../data/activities";
 import { estPerso, MAX_ACTIVITES_PERSO, normaliserActivite, PREFIXE_PERSO } from "./activitePerso";
-import type { CodeActivation, CritereEvalue, Devoir, EtatCartes, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, ProgressionCartes, Role, StatsEditeur, Tentative } from "./types";
-import { normaliserGrille } from "./grille";
+import type { CodeActivation, Devoir, EvaluationGrille, EtatCartes, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, ProgressionCartes, Role, StatsEditeur, Tentative } from "./types";
+import { evaluationValide, normaliserEvaluation } from "./grille";
 import { cheminEnregistrement, eleveDuChemin, problemeEnregistrement } from "./audio";
 import { effacerAudios, garderAudio, lireAudio } from "./audioLocal";
 import { lireEtatCartes } from "./revision";
@@ -322,20 +322,22 @@ export class LocalBackend implements Backend {
   async tentatives(eleveId: string) {
     const db = lire();
     if (!this.peutLire(db, eleveId)) return [];
-    return db.tentatives.filter((t) => t.eleveId === eleveId).sort((a, b) => b.faiteLe.localeCompare(a.faiteLe));
+    // Les grilles enregistrées avant les grilles officielles (liste de critères notés de 0 à 3) sont remises en forme.
+    return db.tentatives.filter((t) => t.eleveId === eleveId).sort((a, b) => b.faiteLe.localeCompare(a.faiteLe))
+      .map((t) => (t.grilleProf ? { ...t, grilleProf: normaliserEvaluation(t.grilleProf) } : t));
   }
 
-  async commenterTentative(id: string, commentaire: string, note?: number, grille?: CritereEvalue[]) {
+  async commenterTentative(id: string, commentaire: string, note?: number, grille?: EvaluationGrille | null) {
     const db = lire();
     const moi = this.moi(db);
     const t = db.tentatives.find((x) => x.id === id);
     if (!t || moi.role !== "professeur" || !this.lienOperationnel(db, moi.id, t.eleveId)) throw new Error("Action non autorisée.");
     if (note !== undefined && (Number.isNaN(note) || note < 0 || note > 20)) throw new Error("La note doit être comprise entre 0 et 20.");
-    // Mêmes règles que la base : sans grille, la grille reste ; une liste vide l’efface.
-    if (grille?.length && normaliserGrille(grille)?.length !== grille.length) throw new Error("Grille d’évaluation invalide.");
+    // Mêmes règles que la base : sans grille, la grille reste ; `null` l’efface.
+    if (grille && !evaluationValide(grille)) throw new Error("Grille d’évaluation invalide.");
     t.commentaireProf = commentaire.trim() || undefined;
     t.noteProf = note;
-    if (grille) t.grilleProf = grille.length ? normaliserGrille(grille) : undefined;
+    if (grille !== undefined) t.grilleProf = grille ?? undefined;
     this.ecrire(db);
   }
 

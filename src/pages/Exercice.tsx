@@ -13,6 +13,8 @@ import Assigner from "../components/Assigner";
 import { estPerso } from "../lib/activitePerso";
 import { DUREE_MAX_ENREGISTREMENT, duree, FORMATS_ENREGISTREMENT } from "../lib/audio";
 import { LecteurAudio } from "../components/EcouteEnregistrement";
+import { ApercuGrille } from "../components/GrilleEvaluation";
+import { grilleParDefaut, grillesPossibles } from "../lib/grille";
 
 /** Enregistre le résultat ; l’audio éventuel est d’abord déposé, puis joint au résultat. Renvoie false en cas d’échec. */
 type Enregistrer = (score: number, max: number, extra?: { reponses?: Record<string, string>; production?: string; correction?: CorrectionIA; audio?: Blob }) => Promise<boolean>;
@@ -92,6 +94,22 @@ export default function Exercice({ id }: { id: string }) {
       )}
       {assigner && <Assigner activiteId={a.id} fermer={() => setAssigner(false)} />}
     </article>
+  );
+}
+
+/** Grille officielle de l’examen visé : l’élève sait sur quoi son professeur l’évaluera. */
+function GrilleOfficielleEleve({ a }: { a: Activite }) {
+  const { profil } = useProfil();
+  const possibles = grillesPossibles(a, a.competence).filter((g) => g.officielle);
+  const g = grilleParDefaut(possibles, profil.examenVise);
+  if (!g) return null;
+  const autres = possibles.filter((x) => x !== g);
+  return (
+    <details className="carte">
+      <summary>Grille officielle d’évaluation</summary>
+      <ApercuGrille g={g} />
+      {autres.length > 0 && <p className="petit">{typo(`Cette activité prépare aussi : ${autres.map((x) => x.titre).join(" ; ")}. La grille affichée est celle de votre examen visé, que vous choisissez sur la page d’accueil.`)}</p>}
+    </details>
   );
 }
 
@@ -301,8 +319,9 @@ function Production({ a, enregistrer }: { a: Extract<Activite, { type: "producti
   return (
     <>
       <Documents docs={a.documents} />
+      <GrilleOfficielleEleve a={a} />
       <details className="carte">
-        <summary>Critères d’évaluation</summary>
+        <summary>Points à vérifier dans votre texte</summary>
         <ul>{a.grille.map((g) => <li key={g}><T>{g}</T></li>)}</ul>
       </details>
       <section className="carte">
@@ -543,13 +562,14 @@ function Oral({ a, enregistrer }: { a: Extract<Activite, { type: "oral" }>; enre
         )}
       </section>
       {correction && <CorrectionVue c={correction} />}
+      <GrilleOfficielleEleve a={a} />
       <details className="carte">
         <summary>Aide : expressions utiles</summary>
         <ul>{a.aide.map((x) => <li key={x}><T>{x}</T></li>)}</ul>
       </details>
       <section className="carte">
         <h2>Auto-évaluation</h2>
-        <p className="petit">Réécoutez-vous, puis cochez honnêtement ce que vous avez réussi. Votre professeur pourra compléter avec sa propre note.</p>
+        <p className="petit">Réécoutez-vous, puis cochez honnêtement ce que vous avez réussi. Votre professeur pourra évaluer votre prise de parole avec la grille officielle de votre examen.</p>
         {a.points.map((p, i) => (
           <label key={p} className="case">
             <input type="checkbox" checked={coches[i]} disabled={fini} onChange={() => setCoches(coches.map((c, j) => (j === i ? !c : c)))} />

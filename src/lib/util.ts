@@ -61,8 +61,21 @@ export function melanger<T>(tab: T[], graine: string): T[] {
   return r;
 }
 
-/** Taux de réussite d’une tentative ; la note du professeur (sur 20) prime. */
-export const taux = (t: Tentative) => (t.noteProf != null ? t.noteProf / 20 : t.max ? t.score / t.max : 0);
+/**
+ * Note donnée par le professeur : celle de la grille officielle remplie (sur 25, sur 15…),
+ * sinon sa note sur 20.
+ */
+export function noteDuProf(t: Pick<Tentative, "noteProf" | "grilleProf">): { valeur: number; sur: number } | undefined {
+  if (t.grilleProf?.sur) return { valeur: t.grilleProf.total ?? 0, sur: t.grilleProf.sur };
+  if (t.noteProf != null) return { valeur: t.noteProf, sur: 20 };
+  return undefined;
+}
+
+/** Taux de réussite d’une tentative ; la note du professeur prime. */
+export const taux = (t: Tentative) => {
+  const n = noteDuProf(t);
+  return n ? n.valeur / n.sur : t.max ? t.score / t.max : 0;
+};
 
 export interface StatCompetence {
   competence: Competence;

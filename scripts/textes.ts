@@ -7,7 +7,8 @@ import { THEMES } from "../src/data/themes.ts";
 import { TEST_NIVEAU } from "../src/data/testNiveau.ts";
 import { PISTES_PROF } from "../src/data/fiches2.ts";
 import { GRILLE_PAR_DEFAUT } from "../src/lib/activitePerso.ts";
-import { ECHELLE_MAITRISE, GRILLE_ORALE } from "../src/lib/grille.ts";
+import { ECHELLE_MAITRISE, GRILLE_ORALE, grillesPossibles } from "../src/lib/grille.ts";
+import { GRILLES_OFFICIELLES } from "../src/data/grillesOfficielles.ts";
 
 // Champs techniques (identifiants, codes) : pas du texte à vérifier.
 const IGNORES = new Set(["id", "ids", "activites", "fiches", "fichierAudio", "href", "ref", "examen", "examens", "competence", "niveau", "type", "nature"]);
@@ -27,6 +28,21 @@ export function textesDuContenu(): { chemin: string; texte: string }[] {
   parcourir(TEST_NIVEAU, "test de niveau");
   parcourir(PISTES_PROF, "pistes du professeur");
   parcourir({ GRILLE_PAR_DEFAUT, GRILLE_ORALE, ECHELLE_MAITRISE }, "grilles d’évaluation");
+  // Grilles officielles, telles quelles et telles qu’appliquées aux activités (parties d’oral, titres composés).
+  const textesGrille = (g: { titre: string; criteres: readonly { intitule: string; groupe: string; colonnes?: readonly string[]; courts?: readonly string[] }[]; anomalies?: readonly { intitule: string; regle: string }[]; remarques?: readonly string[] }) => ({
+    titre: g.titre,
+    criteres: g.criteres.map((c) => ({ intitule: c.intitule, groupe: c.groupe, colonnes: c.colonnes, courts: c.courts })),
+    anomalies: g.anomalies?.map((x) => ({ intitule: x.intitule, regle: x.regle })),
+    remarques: g.remarques,
+  });
+  for (const g of GRILLES_OFFICIELLES)
+    parcourir({ ...textesGrille(g), colonnes: g.colonnes, courts: g.courts, equivalences: g.equivalences, libelleEquivalence: g.libelleEquivalence, source: g.source }, `grille ${g.id}`);
+  const vues = new Set<string>();
+  for (const a of ACTIVITES) for (const g of grillesPossibles(a, a.competence)) {
+    if (vues.has(g.titre)) continue;
+    vues.add(g.titre);
+    parcourir(textesGrille(g), `grille appliquée « ${g.titre} »`);
+  }
   return textes;
 }
 

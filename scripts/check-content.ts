@@ -1,9 +1,10 @@
 // Vérifie la cohérence du contenu pédagogique : npm run check:content
-import { ACTIVITES, type Activite } from "../src/data/activities.ts";
+import { ACTIVITES, activite, type Activite } from "../src/data/activities.ts";
+import { EXERCICES_DALF_C1, GRILLES_OFFICIELLES, grilleOfficielle, PARTIES_ORALES } from "../src/data/grillesOfficielles.ts";
 import { NIVEAUX_CECRL } from "../src/data/levels.ts";
 import { EXAMENS } from "../src/data/exams.ts";
 import { EXAMENS_BLANCS } from "../src/data/examensBlancs.ts";
-import { noterExamen } from "../src/lib/notation.ts";
+import { noterExamen, poidsEpreuve } from "../src/lib/notation.ts";
 import { THEMES, idQuizLexique } from "../src/data/themes.ts";
 import { PISTES_PROF } from "../src/data/fiches2.ts";
 import { TEST_NIVEAU, estimerNiveau } from "../src/data/testNiveau.ts";
@@ -13,12 +14,12 @@ import { decouper } from "../src/lib/voix.ts";
 import { normaliserActivite, problemesActivite } from "../src/lib/activitePerso.ts";
 import { csv, deNom, nombre } from "../src/lib/util.ts";
 import { analyseClasse, carnetErreurs, detailTentative, syntheseGrilles } from "../src/lib/analyse.ts";
-import { criteresPour, MAX_CRITERES, noteDeLaGrille, normaliserGrille, seCorrigeALaGrille, texteGrille } from "../src/lib/grille.ts";
+import { appliquer, auNiveauVise, evaluationDe, evaluationValide, GRILLE_ACTIVITE, grilleOfficiellePour, grilleParDefaut, grillesPossibles, MAX_CRITERES, noteDeLaGrille, normaliserEvaluation, saisieAutomatique, seCorrigeALaGrille, texteGrille } from "../src/lib/grille.ts";
 import { ajouterJours, bilanCartes, BOITE_MAX, INTERVALLES, lireEtatCartes, noterCarte, pileDuJour, quand, revisionsActivites } from "../src/lib/revision.ts";
 import { cheminEnregistrement, duree, eleveDuChemin, extensionAudio, FORMATS_ENREGISTREMENT, MAX_OCTETS_ENREGISTREMENT, problemeEnregistrement, typeDeBase } from "../src/lib/audio.ts";
 import { readFileSync } from "node:fs";
 import { REGLES_TYPO, textesDuContenu } from "./textes.ts";
-import type { CritereEvalue, NiveauMaitrise, Tentative } from "../src/lib/types.ts";
+import type { CritereEvalue, EvaluationGrille, ExamId, Tentative } from "../src/lib/types.ts";
 
 const erreurs: string[] = [];
 const ids = new Set<string>();
@@ -191,35 +192,166 @@ for (const { chemin, texte } of textesDuContenu())
   if (!d || !d[0].juste || d[1].juste || d[1].reponse !== undefined) erreurs.push("detailTentative : texte à trous mal corrigé (casse, espaces, trou vide)");
 }
 
-// Grille d’évaluation du professeur : mêmes limites que la base (migration 006), note proposée, synthèse de la classe.
+// Grilles officielles d’évaluation : couverture de la banque, cohérence, notes, anomalies,
+// mêmes règles que la base (migration 009), examens blancs et synthèse de la classe.
 {
+  const AVEC_GRILLE: ExamId[] = ["delf", "dalf", "tcf", "tcfq", "tef", "ccip"];
   for (const a of ACTIVITES) {
     if (!seCorrigeALaGrille(a, a.competence)) continue;
-    const g = criteresPour(a, a.competence);
-    if (a.type === "production" && (a.grille.length < 1 || a.grille.length > MAX_CRITERES)) erreurs.push(`${a.id} : la grille doit compter de 1 à ${MAX_CRITERES} critères`);
-    if (!g.length || g.some((c) => !c.trim() || c.length > 300)) erreurs.push(`${a.id} : critère de grille vide ou trop long (300 caractères au plus)`);
-    if (new Set(g).size !== g.length) erreurs.push(`${a.id} : critère de grille en double`);
+    if (a.type === "production" && (a.grille.length < 1 || a.grille.length > MAX_CRITERES)) erreurs.push(`${a.id} : les points à vérifier doivent compter de 1 à ${MAX_CRITERES} lignes`);
+    for (const ex of a.examens.filter((e) => AVEC_GRILLE.includes(e))) {
+      const g = grilleOfficiellePour(a, ex);
+      if (!g) erreurs.push(`${a.id} : pas de grille officielle pour ${ex}`);
+      else if (!g.officielle!.examens.includes(ex) || (g.officielle!.niveau && g.officielle!.niveau !== a.niveau) || g.officielle!.competence !== a.competence)
+        erreurs.push(`${a.id} : grille ${g.id} qui ne correspond pas à l’examen, au niveau ou à la compétence`);
+    }
+    if (grillesPossibles(a, a.competence).some((g) => g.id === GRILLE_ACTIVITE)) erreurs.push(`${a.id} : activité de la banque corrigée sans grille officielle`);
   }
-  const grille = (...niveaux: number[]): CritereEvalue[] => niveaux.map((n, i) => ({ critere: `Critère ${i + 1}`, niveau: n as NiveauMaitrise }));
-  const notes = [noteDeLaGrille(grille(3, 2, 1, 2, 2)), noteDeLaGrille(grille(3, 3)), noteDeLaGrille(grille(0, 0)), noteDeLaGrille(grille(1)), noteDeLaGrille([])];
-  if (notes.join() !== "13.5,20,0,6.5,") erreurs.push(`noteDeLaGrille : notes proposées incorrectes (${notes.join(" ; ")})`);
-  const n = normaliserGrille([{ critere: "A", niveau: 4 }, { critere: " ", niveau: 1 }, { critere: "B", niveau: 1.5 }, { critere: "C", niveau: "2" }, { critere: " D ", niveau: 2 }, { critere: "x".repeat(301), niveau: 1 }, 3, null]);
-  if (JSON.stringify(n) !== JSON.stringify([{ critere: "D", niveau: 2 }])) erreurs.push(`normaliserGrille : entrées invalides mal écartées (${JSON.stringify(n)})`);
-  if (normaliserGrille({ critere: "A", niveau: 1 }) !== undefined || normaliserGrille([]) !== undefined || normaliserGrille(grille(...Array(13).fill(2)))?.length !== MAX_CRITERES)
-    erreurs.push("normaliserGrille : grille qui n’est pas une liste, vide ou trop longue mal traitée");
-  if (texteGrille([{ critere: "Lexique", niveau: 1 }]) !== "Lexique : maîtrise fragile") erreurs.push("texteGrille : résumé incorrect");
-  const prod = ACTIVITES.find((x): x is Extract<Activite, { type: "production" }> => x.type === "production")!;
-  const t = (eleveId: string, faiteLe: string, g?: CritereEvalue[]): Tentative =>
+  const ids = new Set<string>();
+  for (const g of GRILLES_OFFICIELLES) {
+    if (ids.has(g.id)) erreurs.push(`Grille en double : ${g.id}`);
+    ids.add(g.id);
+    if (!g.source.trim() || g.courts.length !== g.colonnes.length) erreurs.push(`${g.id} : source absente ou libellés courts incomplets`);
+    const idsCriteres = g.criteres.map((c) => c.id);
+    if (new Set(idsCriteres).size !== idsCriteres.length || g.criteres.length > MAX_CRITERES) erreurs.push(`${g.id} : critère en double ou trop de critères`);
+    for (const c of g.criteres) {
+      const cols = c.colonnes ?? g.colonnes;
+      if ((c.courts ?? g.courts).length !== cols.length || cols.length > 7 || !c.intitule.trim() || c.intitule.length > 300) erreurs.push(`${g.id} / ${c.id} : niveaux ou intitulé incorrects`);
+      if (g.mode === "points") {
+        const p = c.points ?? [];
+        if (p.length !== cols.length || p[0] !== 0 || p.some((x, n) => n > 0 && x <= p[n - 1]) || p.some((x) => !Number.isInteger(x * 2)))
+          erreurs.push(`${g.id} / ${c.id} : points absents, non croissants ou hors demi-points`);
+      } else if (c.points) erreurs.push(`${g.id} / ${c.id} : des points dans une grille sans points`);
+    }
+    if (g.mode === "points" && g.criteres.reduce((s, c) => s + c.points![c.points!.length - 1], 0) !== g.sur) erreurs.push(`${g.id} : note maximale incohérente`);
+    if (g.mode === "cecr" && g.equivalences?.length !== g.colonnes.length) erreurs.push(`${g.id} : une équivalence par niveau`);
+    for (const x of g.anomalies ?? []) {
+      for (const id of [...(x.zero ?? []), ...Object.keys(x.plafond ?? {})]) if (id !== "*" && !idsCriteres.includes(id)) erreurs.push(`${g.id} / ${x.id} : critère inconnu ${id}`);
+      if (x.intitule.length > 200) erreurs.push(`${g.id} / ${x.id} : intitulé d’anomalie trop long pour la base`);
+    }
+  }
+  // Notes et seuils des grilles de France Éducation international (vérifiés sur les documents officiels).
+  const notes: Record<string, number> = { "delf-a1-pe": 15, "delf-a2-pe": 12.5, "delf-b1-pe": 25, "delf-b2-pe": 25, "dalf-c1-synthese": 12.5, "dalf-c1-essai": 12.5, "dalf-c2-pe": 25, "delf-a1-po": 25, "delf-a2-po": 25, "delf-b1-po": 25, "delf-b2-po": 25, "dalf-c1-po": 25, "dalf-c2-po": 25 };
+  for (const [id, sur] of Object.entries(notes)) if (grilleOfficielle(id)?.sur !== sur) erreurs.push(`${id} : la grille officielle est notée sur ${sur}`);
+  const seuils: Record<string, number> = { "delf-a1-pe": 19, "delf-a2-pe": 29, "delf-b1-pe": 79, "delf-b2-pe": 124, "dalf-c1-synthese": 99, "dalf-c1-essai": 124, "dalf-c2-pe": 349 };
+  for (const [id, mots] of Object.entries(seuils)) if (grilleOfficielle(id)?.anomalies?.find((x) => x.id === "manque-matiere")?.motsAuPlus !== mots) erreurs.push(`${id} : manque de matière à ${mots} mots ou moins`);
+  for (const [id, p] of Object.entries(PARTIES_ORALES)) {
+    const a = activite(id);
+    if (!a || a.type !== "oral" || !a.examens.includes("delf") || !["A1", "A2", "B1"].includes(a.niveau) || !grilleOfficielle(`delf-${a.niveau.toLowerCase()}-po`)?.criteres.some((c) => c.partie === p.partie))
+      erreurs.push(`Parties orales : ${id} n’est pas un oral du DELF A1 à B1, ou sa partie n’existe pas`);
+  }
+  for (const [id, g] of Object.entries(EXERCICES_DALF_C1)) {
+    const a = activite(id);
+    if (!a || a.type !== "production" || a.niveau !== "C1" || !a.examens.includes("dalf") || !grilleOfficielle(g)) erreurs.push(`Exercices du DALF C1 : ${id} incorrect`);
+  }
+
+  // Parties d’une épreuve orale : la partie seule, ou la partie et les critères linguistiques.
+  const ids2 = (id: string, ex: ExamId) => grilleOfficiellePour(activite(id)!, ex)?.criteres.map((c) => c.id).join(",");
+  if (ids2("eb-b1-1-po1", "delf") !== "tache-entretien" || grilleOfficiellePour(activite("eb-b1-1-po1")!, "delf")?.sur !== 4) erreurs.push("Examen blanc B1, partie 1 : seule la réalisation de la tâche (4 points)");
+  if (ids2("eb-b1-1-po3", "delf") !== "tache-point-de-vue,lexique,morphosyntaxe,phonologie" || grilleOfficiellePour(activite("eb-b1-1-po3")!, "delf")?.sur !== 17) erreurs.push("Examen blanc B1, partie 3 : réalisation et critères linguistiques (17 points)");
+  if (!grilleOfficiellePour(activite("b1-po-point-de-vue")!, "delf")?.criteres.find((c) => c.id === "lexique")?.groupe.includes("sur cette partie")) erreurs.push("Entraînement à une partie : les critères linguistiques portent sur cette partie");
+  if (ids2("b2-po-expose", "delf") !== "tache-monologue,tache-interaction,lexique,morphosyntaxe,phonologie") erreurs.push("DELF B2 : l’oral couvre les deux parties");
+  if (grillesPossibles(activite("b1-pe-reclamation"), "PE").map((g) => g.id).join(",") !== "delf-b1-pe,tcf-ee,dfp-pe") erreurs.push("Grilles possibles : une par examen de l’activité, dans l’ordre");
+
+  // Grille par défaut : celle déjà remplie, sinon l’examen visé, sinon la première.
+  const possibles = grillesPossibles(activite("b1-pe-reclamation"), "PE");
+  const gB1 = possibles[0];
+  const choix = { realisation: 2, coherence: 3, adequation: 2, lexique: 2, morphosyntaxe: 1 };
+  const evB1 = evaluationDe(gB1, appliquer(gB1, choix, new Set()), new Set())!;
+  const evDfp = evaluationDe(possibles[2], appliquer(possibles[2], { format: 1, pertinence: 2, syntaxe: 1, lexique: 1 }, new Set()), new Set())!;
+  if (grilleParDefaut(possibles, "tcfq")?.id !== "tcf-ee" || grilleParDefaut(possibles)?.id !== "delf-b1-pe" || grilleParDefaut(possibles, "tcf", evDfp)?.id !== "dfp-pe")
+    erreurs.push("grilleParDefaut : la grille remplie, puis celle de l’examen visé, puis la première");
+  const perso = { ...activite("b1-pe-reclamation")!, id: "perso-test", auteur: "Edwin" } as Activite;
+  if (!grillesPossibles(perso, "PE").some((g) => g.id === GRILLE_ACTIVITE)) erreurs.push("Activité d’un professeur : sa propre grille reste proposée");
+
+  // Calcul de la note et anomalies (DELF B1 : 3 + 5 + 3 + 3 + 1 = 15/25).
+  const r = (c: Record<string, number>, an: string[] = []) => appliquer(gB1, c, new Set(an));
+  if (r(choix).total !== 15 || r(choix).sur !== 25 || !r(choix).complet) erreurs.push("appliquer : note de la grille DELF B1 incorrecte");
+  if (r(choix, ["hors-sujet-complet"]).total !== 2) erreurs.push("Hors-sujet complet : 0 en réalisation, cohérence et adéquation ; lexique et morphosyntaxe au plus « en dessous »");
+  if (r({ ...choix, lexique: 3, realisation: 3 }, ["hors-sujet-thematique"]).total !== 15) erreurs.push("Hors-sujet thématique : pas de B1+ en réalisation et en lexique");
+  if (r({ ...choix, coherence: 3 }, ["hors-sujet-discursif"]).total !== 1 + 1 + 3 + 3 + 1) erreurs.push("Hors-sujet discursif : réalisation et cohérence au plus « en dessous »");
+  if (r({}, ["copie-blanche"]).total !== 0 || !r({}, ["copie-blanche"]).complet) erreurs.push("Copie blanche : 0 à tous les critères");
+  if (r({ realisation: 3 }).complet || r({ realisation: 3 }).total !== undefined) erreurs.push("Grille incomplète : pas de note");
+  if (!saisieAutomatique(gB1, 79).anomalies.has("manque-matiere") || saisieAutomatique(gB1, 80).anomalies.size) erreurs.push("Manque de matière : coché d’office à 79 mots ou moins (DELF B1)");
+  const gSynth = grilleOfficiellePour(activite("c1-pe-synthese")!, "dalf")!;
+  const longueurs = [199, 200, 240, 241].map((m) => saisieAutomatique(gSynth, m).choix.longueur).join(",");
+  if (longueurs !== "0,1,1,0") erreurs.push(`Synthèse du DALF C1 : longueur respectée de 200 à 240 mots (${longueurs})`);
+  if (!saisieAutomatique(gSynth, 300).anomalies.has("longueur-excessive") || saisieAutomatique(gSynth, 299).anomalies.has("longueur-excessive")) erreurs.push("Synthèse du DALF C1 : longueur excessive à 300 mots ou plus");
+  if (appliquer(gSynth, { longueur: 1, objectivite: 3, realisation: 3, coherence: 3, lexique: 3, morphosyntaxe: 3 }, new Set()).total !== 12.5) erreurs.push("Synthèse du DALF C1 : 12,5 points au plus");
+
+  // Grille remplie : mêmes règles que la base, aller-retour sans perte.
+  if (!evaluationValide(evB1) || JSON.stringify(normaliserEvaluation(JSON.parse(JSON.stringify(evB1)))) !== JSON.stringify(evB1) || evB1.total !== 15 || evB1.sur !== 25)
+    erreurs.push("evaluationDe : grille remplie invalide ou modifiée par l’aller-retour");
+  const modifiee = (f: (e: Record<string, unknown> & { criteres: Record<string, unknown>[] }) => void) => { const e = JSON.parse(JSON.stringify(evB1)); f(e); return evaluationValide(e); };
+  const refus: [string, boolean][] = [
+    ["total faux", modifiee((e) => { e.total = 16; })],
+    ["sur faux", modifiee((e) => { e.sur = 20; })],
+    ["points au-delà du maximum", modifiee((e) => { e.criteres[0].points = 6; e.total = 18; })],
+    ["demi-points", modifiee((e) => { e.criteres[0].points = 3.25; e.total = 15.25; })],
+    ["points sans maximum", modifiee((e) => { delete e.criteres[0].max; })],
+    ["critères avec et sans points", modifiee((e) => { delete e.criteres[0].points; delete e.criteres[0].max; e.total = 12; e.sur = 20; })],
+    ["niveau 7", modifiee((e) => { e.criteres[0].niveau = 7; })],
+    ["donnée en trop", modifiee((e) => { e.note = 20; })],
+    ["identifiant mal formé", modifiee((e) => { e.grille = "DELF B1"; })],
+    ["9 anomalies", modifiee((e) => { e.anomalies = Array.from({ length: 9 }, (_, i) => `A${i}`); })],
+  ];
+  for (const [quoi, ok] of refus) if (ok) erreurs.push(`evaluationValide : ${quoi} accepté, la base le refuse`);
+  const ancienne = normaliserEvaluation([{ critere: "A", niveau: 4 }, { critere: " D ", niveau: 1 }, 3]);
+  if (ancienne?.grille !== "maitrise" || ancienne.criteres.length !== 1 || ancienne.criteres[0].colonne !== "Maîtrise fragile" || normaliserEvaluation([]) !== undefined)
+    erreurs.push("normaliserEvaluation : ancienne grille mal remise en forme");
+  if (texteGrille(ancienne) !== "D : maîtrise fragile") erreurs.push(`texteGrille : résumé d’une ancienne grille incorrect (${texteGrille(ancienne)})`);
+  if (!texteGrille(evB1).startsWith("DELF B1 — production écrite ; Réalisation de la tâche : B1 (3/5)") || !texteGrille(evB1).endsWith("note : 15/25"))
+    erreurs.push(`texteGrille : résumé d’une grille officielle incorrect (${texteGrille(evB1)})`);
+  const grille = (...niveaux: number[]): CritereEvalue[] => niveaux.map((n, i) => ({ critere: `Critère ${i + 1}`, niveau: n }));
+  const propos = [noteDeLaGrille(grille(3, 2, 1, 2, 2)), noteDeLaGrille(grille(3, 3)), noteDeLaGrille(grille(0, 0)), noteDeLaGrille(grille(1)), noteDeLaGrille([])];
+  if (propos.join() !== "13.5,20,0,6.5,") erreurs.push(`noteDeLaGrille : notes proposées incorrectes (${propos.join(" ; ")})`);
+
+  // Niveau visé : niveau ciblé (DELF), réalisation suffisante (DFP), niveau de l’activité (TCF).
+  const tcf = possibles[1];
+  const evTcf = (n: number) => evaluationDe(tcf, appliquer(tcf, { tache: n }, new Set()), new Set())!;
+  if (!auNiveauVise(evB1, evB1.criteres[0], "B1") || auNiveauVise(evB1, evB1.criteres[4], "B1") || !auNiveauVise(evTcf(4), evTcf(4).criteres[0], "B1")
+    || auNiveauVise(evTcf(2), evTcf(2).criteres[0], "B1") || !auNiveauVise(evDfp, evDfp.criteres[0], "B1"))
+    erreurs.push("auNiveauVise : seuils des grilles officielles incorrects");
+  if (evTcf(4).criteres[0].colonne !== "B2" || evTcf(4).total !== undefined || !evaluationValide(evTcf(4))) erreurs.push("TCF : un niveau du CECR, sans note calculée");
+
+  // Examens blancs : chaque production pèse ses points de la grille officielle (somme 25).
+  for (const eb of EXAMENS_BLANCS) for (const ep of eb.epreuves) {
+    const poids = poidsEpreuve(eb, ep);
+    if (Math.abs(poids.reduce((x, y) => x + y, 0) - 25) > 1e-9) erreurs.push(`${eb.id} / ${ep.nom} : pondération qui ne fait pas 25`);
+    if ((ep.competence === "PE" || ep.competence === "PO") && ep.activites.some((id, i) => grilleOfficiellePour(activite(id)!, eb.examen)?.sur !== poids[i]))
+      erreurs.push(`${eb.id} / ${ep.nom} : production sans la pondération de la grille officielle`);
+  }
+  const a2 = EXAMENS_BLANCS.find((e) => e.id === "delf-a2-1")!;
+  if (poidsEpreuve(a2, a2.epreuves[3]).join() !== "4,4,17" || poidsEpreuve(a2, a2.epreuves[2]).join() !== "12.5,12.5") erreurs.push("DELF A2 blanc : 12,5 + 12,5 à l’écrit, 4 + 4 + 17 à l’oral");
+  const ev = (id: string, c: Record<string, number>) => { const g = grilleOfficiellePour(activite(id)!, "delf")!; return evaluationDe(g, appliquer(g, c, new Set()), new Set())!; };
+  const tA2 = (activiteId: string, score: number, max: number, grilleProf?: EvaluationGrille): Tentative =>
+    ({ id: activiteId, eleveId: "e", activiteId, titre: "", niveau: "A2", competence: "PO", examens: ["delf"], score, max, faiteLe: "2026-01-01", grilleProf });
+  const notesA2 = noterExamen(a2, [
+    ...a2.epreuves[0].activites.map((id) => tA2(id, 5, 5)), ...a2.epreuves[1].activites.map((id) => tA2(id, 5, 5)),
+    tA2("eb-a2-1-pe1", 0, 20, ev("eb-a2-1-pe1", { realisation: 2, coherence: 2, adequation: 2, lexique: 1, morphosyntaxe: 1 })), // 1,5 × 3 + 0,5 × 2 = 5,5
+    tA2("eb-a2-1-pe2", 0, 20, ev("eb-a2-1-pe2", { realisation: 3, coherence: 2, adequation: 2, lexique: 2, morphosyntaxe: 2 })), // 2,5 + 1,5 × 4 = 8,5
+    tA2("eb-a2-1-po1", 0, 20, ev("eb-a2-1-po1", { "tache-entretien": 2 })), // 2,5
+    tA2("eb-a2-1-po2", 0, 20, ev("eb-a2-1-po2", { "tache-monologue": 3 })), // 4
+    tA2("eb-a2-1-po3", 0, 20, ev("eb-a2-1-po3", { "tache-interaction": 2, lexique: 2, morphosyntaxe: 2, phonologie: 1 })), // 2,5 + 3 + 2,5 + 1 = 9
+  ]).epreuves.map((e) => e.note).join(",");
+  if (notesA2 !== "25,25,14,15.5") erreurs.push(`noterExamen : les grilles officielles donnent la note exacte de chaque épreuve (${notesA2})`);
+
+  // Synthèse de la classe : une partie par grille utilisée, dernière grille de chaque élève.
+  const prod = activite("b1-pe-reclamation")!;
+  const t = (eleveId: string, faiteLe: string, g?: EvaluationGrille): Tentative =>
     ({ id: eleveId + faiteLe, eleveId, activiteId: prod.id, titre: prod.titre, niveau: prod.niveau, competence: prod.competence, examens: prod.examens, score: 10, max: 20, faiteLe, grilleProf: g });
-  const [c1, c2] = prod.grille;
   const s = syntheseGrilles([
-    t("e1", "2026-01-01T10:00:00Z", [{ critere: c2, niveau: 0 }]),
-    t("e1", "2026-01-02T10:00:00Z", [{ critere: c2, niveau: 3 }, { critere: c1, niveau: 2 }]),
-    t("e2", "2026-01-03T10:00:00Z", [{ critere: c2, niveau: 1 }]),
-    t("e3", "2026-01-03T10:00:00Z"),
-  ], prod.grille);
-  if (s.eleves !== 2 || s.criteres[0]?.critere !== c1 || s.criteres[1]?.evalues !== 2 || s.criteres[1]?.acquis !== 1 || s.criteres[1]?.parNiveau.join() !== "0,1,0,1")
-    erreurs.push("syntheseGrilles : la dernière grille de chaque élève, dans l’ordre de la grille de l’activité");
+    t("e1", "2026-01-01T10:00:00Z", evTcf(1)),
+    t("e1", "2026-01-02T10:00:00Z", evB1),
+    t("e2", "2026-01-03T10:00:00Z", evaluationDe(gB1, appliquer(gB1, { ...choix, morphosyntaxe: 3 }, new Set()), new Set())),
+    t("e3", "2026-01-03T10:00:00Z", evTcf(4)),
+    t("e4", "2026-01-03T10:00:00Z"),
+  ], "B1");
+  const b1 = s.grilles[0];
+  const morpho = b1?.criteres.find((c) => c.critere === "Morphosyntaxe");
+  if (s.eleves !== 3 || s.grilles.length !== 2 || b1.grille !== "delf-b1-pe" || b1.eleves !== 2 || b1.criteres[0].critere !== "Réalisation de la tâche"
+    || morpho?.acquis !== 1 || morpho.parNiveau.map((p) => `${p.niveau}:${p.eleves}`).join() !== "En dessous du niveau ciblé:1,B1+:1" || s.grilles[1].criteres[0].acquis !== 1)
+    erreurs.push("syntheseGrilles : une partie par grille, dernière grille de chaque élève, niveaux dans l’ordre de la grille");
   const ligne = csv([["=HYPERLINK(\"x\")", 13.5, -2, "a;b", "@SOMME"]]);
   if (ligne !== '\ufeff"\'=HYPERLINK(""x"")";13,5;-2;"a;b";\'@SOMME') erreurs.push(`csv : formule non neutralisée ou décimale sans virgule (${ligne})`);
   if (nombre(13.5) !== "13,5" || nombre(14) !== "14") erreurs.push("nombre : virgule décimale attendue");

@@ -109,9 +109,29 @@ export interface ProgressionCartes {
 
 /** Niveau de maîtrise d’un critère : 0 insuffisante, 1 fragile, 2 satisfaisante, 3 très bonne. */
 export type NiveauMaitrise = 0 | 1 | 2 | 3;
+/** Critère évalué par le professeur, enregistré avec ses intitulés pour rester lisible si la grille change. */
 export interface CritereEvalue {
   critere: string;
-  niveau: NiveauMaitrise;
+  /** Rang du niveau coché dans la grille (0 : le niveau le plus bas). */
+  niveau: number;
+  /** Intitulé du niveau coché. */
+  colonne?: string;
+  /** Grille à points : points obtenus et points possibles pour ce critère. */
+  points?: number;
+  max?: number;
+}
+
+/** Grille remplie par le professeur : grille officielle d’un examen ou grille propre à l’activité. */
+export interface EvaluationGrille {
+  /** Identifiant de la grille (« delf-b1-pe »…), « activite » pour la grille propre à l’activité. */
+  grille: string;
+  titre: string;
+  criteres: CritereEvalue[];
+  /** Anomalies cochées (hors-sujet, manque de matière…), par leur intitulé. */
+  anomalies?: string[];
+  /** Grille à points : note obtenue et note maximale. */
+  total?: number;
+  sur?: number;
 }
 
 export interface Tentative {
@@ -133,8 +153,8 @@ export interface Tentative {
   correction?: CorrectionIA;
   commentaireProf?: string;
   noteProf?: number;
-  /** Grille remplie par le professeur : un niveau de maîtrise par critère. */
-  grilleProf?: CritereEvalue[];
+  /** Grille remplie par le professeur. */
+  grilleProf?: EvaluationGrille;
   devoirId?: string;
   faiteLe: string;
 }

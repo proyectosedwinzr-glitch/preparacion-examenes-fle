@@ -3,7 +3,8 @@
 // - Pour le professeur : ce que la classe réussit ou rate dans une activité.
 // Fonctions pures : la correction est refaite à partir de l’activité et des réponses enregistrées.
 import type { Activite } from "../data/activities.ts";
-import type { Tentative } from "./types.ts";
+import { auNiveauVise, niveauCoche } from "./grille.ts";
+import type { Niveau, Tentative } from "./types.ts";
 import { normaliser, verifier } from "./util.ts";
 
 export interface ResultatItem {
@@ -135,34 +136,49 @@ export interface SyntheseCritere {
   critere: string;
   /** Nombre d’élèves évalués sur ce critère. */
   evalues: number;
-  /** Répartition des élèves par niveau de maîtrise (0 à 3). */
-  parNiveau: [number, number, number, number];
-  /** Élèves dont la maîtrise est satisfaisante ou très bonne. */
+  /** Répartition des élèves par niveau coché, du plus bas au plus haut. */
+  parNiveau: { niveau: string; rang: number; eleves: number }[];
+  /** Élèves au niveau visé : niveau ciblé du DELF, réalisation suffisante du DFP, maîtrise satisfaisante… */
   acquis: number;
 }
 
+export interface SyntheseGrille {
+  grille: string;
+  titre: string;
+  eleves: number;
+  criteres: SyntheseCritere[];
+}
+
 /**
- * Grilles du professeur pour une production : pour chaque critère, la répartition des niveaux
- * de la classe, d’après la dernière grille remplie pour chaque élève. Les critères suivent
- * l’ordre de la grille de l’activité (`ordre`), puis ceux qui n’y figurent plus.
+ * Grilles du professeur pour une production : pour chaque grille utilisée (DELF, TCF…), la
+ * répartition des niveaux de la classe, critère par critère, d’après la dernière grille remplie
+ * pour chaque élève. Les critères suivent l’ordre de la grille.
  */
-export function syntheseGrilles(ts: Tentative[], ordre: string[] = []): { eleves: number; criteres: SyntheseCritere[] } {
+export function syntheseGrilles(ts: Tentative[], niveauActivite?: Niveau): { eleves: number; grilles: SyntheseGrille[] } {
   const derniere = new Map<string, Tentative>();
   for (const t of ts) {
-    if (!t.grilleProf?.length) continue;
+    if (!t.grilleProf?.criteres.length) continue;
     const d = derniere.get(t.eleveId);
     if (!d || t.faiteLe > d.faiteLe) derniere.set(t.eleveId, t);
   }
-  const parCritere = new Map<string, SyntheseCritere>();
+  const grilles = new Map<string, SyntheseGrille>();
   for (const t of derniere.values()) {
-    for (const c of t.grilleProf ?? []) {
-      const s = parCritere.get(c.critere) ?? { critere: c.critere, evalues: 0, parNiveau: [0, 0, 0, 0], acquis: 0 };
+    const e = t.grilleProf!;
+    const cle = `${e.grille}|${e.titre}`;
+    const g = grilles.get(cle) ?? { grille: e.grille, titre: e.titre, eleves: 0, criteres: [] };
+    g.eleves++;
+    for (const c of e.criteres) {
+      let s = g.criteres.find((x) => x.critere === c.critere);
+      if (!s) g.criteres.push(s = { critere: c.critere, evalues: 0, parNiveau: [], acquis: 0 });
       s.evalues++;
-      s.parNiveau[c.niveau]++;
-      if (c.niveau >= 2) s.acquis++;
-      parCritere.set(c.critere, s);
+      const niveau = niveauCoche(e, c);
+      let p = s.parNiveau.find((x) => x.niveau === niveau);
+      if (!p) s.parNiveau.push(p = { niveau, rang: c.niveau, eleves: 0 });
+      p.eleves++;
+      if (auNiveauVise(e, c, niveauActivite)) s.acquis++;
     }
+    grilles.set(cle, g);
   }
-  const rang = (c: string) => (ordre.includes(c) ? ordre.indexOf(c) : ordre.length);
-  return { eleves: derniere.size, criteres: [...parCritere.values()].sort((x, y) => rang(x.critere) - rang(y.critere)) };
+  for (const g of grilles.values()) for (const c of g.criteres) c.parNiveau.sort((x, y) => x.rang - y.rang);
+  return { eleves: derniere.size, grilles: [...grilles.values()].sort((x, y) => y.eleves - x.eleves) };
 }

@@ -1,5 +1,5 @@
 import type { Activite } from "../data/activities";
-import type { CodeActivation, CritereEvalue, Devoir, EtatCartes, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, ProgressionCartes, Role, StatsEditeur, Tentative } from "./types";
+import type { CodeActivation, Devoir, EvaluationGrille, EtatCartes, Groupe, Lien, Message, PlanIA, PlanStructure, Profil, ProgressionCartes, Role, StatsEditeur, Tentative } from "./types";
 
 /**
  * Contrat unique d’accès aux données. Deux implémentations :
@@ -39,8 +39,8 @@ export interface Backend {
   deposerEnregistrement(audio: Blob): Promise<string>;
   /** Adresse pour écouter un enregistrement : celui de l’élève connecté, ou d’un élève lié au professeur. */
   urlEnregistrement(chemin: string): Promise<string>;
-  /** Commentaire, note sur 20 et grille du professeur (une grille vide efface la grille). */
-  commenterTentative(id: string, commentaire: string, note?: number, grille?: CritereEvalue[]): Promise<void>;
+  /** Commentaire, note sur 20 et grille du professeur (sans grille, elle reste ; `null` l’efface). */
+  commenterTentative(id: string, commentaire: string, note?: number, grille?: EvaluationGrille | null): Promise<void>;
 
   // Cartes de mémorisation
   /** Progression thème par thème : celle de l’élève connecté, ou d’un élève lié au professeur. */

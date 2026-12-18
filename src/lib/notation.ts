@@ -1,5 +1,8 @@
 import type { ExamenBlanc, EpreuveBlanche } from "../data/examensBlancs";
+import { activite } from "../data/activities.ts";
+import { grilleOfficiellePour } from "./grille.ts";
 import type { Tentative } from "./types";
+import { noteDuProf, taux } from "./util.ts";
 
 export interface NoteEpreuve {
   epreuve: EpreuveBlanche;
@@ -16,26 +19,40 @@ export interface NoteExamen {
   reussi: boolean | null;
 }
 
-/** Taux de réussite d’une tentative ; la note du professeur (sur 20) prime. */
-const taux = (t: Tentative) => (t.noteProf != null ? t.noteProf / 20 : t.max ? t.score / t.max : 0);
+/**
+ * Points de chaque activité dans la note de l’épreuve, sur 25 : ceux de sa partie dans la grille
+ * officielle de l’examen (DELF A2, production écrite : 12,5 + 12,5 ; production orale : 4 + 4 + 17),
+ * sinon parts égales (épreuves de compréhension).
+ */
+export function poidsEpreuve(eb: ExamenBlanc, ep: EpreuveBlanche): number[] {
+  const sur = ep.activites.map((id) => {
+    const a = activite(id);
+    return a ? grilleOfficiellePour(a, eb.examen)?.sur : undefined;
+  });
+  if (sur.every((s): s is number => s !== undefined) && sur.reduce((x, y) => x + y, 0) === 25) return sur;
+  return ep.activites.map(() => 25 / ep.activites.length);
+}
 
 /**
- * Notation façon DELF : chaque épreuve sur 25 (moyenne des dernières tentatives de ses activités),
- * total sur 100, réussite avec 50/100 et au moins 5/25 dans chaque épreuve.
+ * Notation façon DELF : chaque épreuve sur 25 (dernière tentative de chaque activité, pondérée par
+ * ses points dans la grille officielle), total sur 100, réussite avec 50/100 et au moins 5/25 par épreuve.
+ * Une production corrigée avec la grille officielle donne exactement la note de l’examen.
  */
 export function noterExamen(eb: ExamenBlanc, tentatives: Tentative[]): NoteExamen {
   const derniere = new Map<string, Tentative>();
   for (const t of [...tentatives].sort((a, b) => a.faiteLe.localeCompare(b.faiteLe))) derniere.set(t.activiteId, t);
 
   const epreuves = eb.epreuves.map((ep) => {
-    const ts = ep.activites.map((id) => derniere.get(id)).filter((t): t is Tentative => !!t);
-    const complete = ts.length === ep.activites.length;
-    const moyenne = ts.reduce((s, t) => s + taux(t), 0) / (ts.length || 1);
+    const poids = poidsEpreuve(eb, ep);
+    const ts = ep.activites.map((id) => derniere.get(id));
+    const faites = ts.filter((t): t is Tentative => !!t);
+    const complete = faites.length === ep.activites.length;
+    const note = ts.reduce((s, t, i) => s + (t ? taux(t) * poids[i] : 0), 0);
     return {
       epreuve: ep,
-      note: complete ? Math.round(moyenne * 25 * 2) / 2 : null,
-      faites: ts.length,
-      corrigeeParProf: ts.some((t) => t.noteProf != null),
+      note: complete ? Math.round(note * 2) / 2 : null,
+      faites: faites.length,
+      corrigeeParProf: faites.some((t) => noteDuProf(t) !== undefined),
     };
   });
   const toutes = epreuves.every((e) => e.note !== null);

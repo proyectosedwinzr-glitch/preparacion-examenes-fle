@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { backend } from "../lib/instance";
 import { useDonnee, useProfil } from "../lib/hooks";
 import { planAmelioration } from "../lib/ai";
-import { COMPETENCES, NIVEAUX, type CritereEvalue, type NiveauMaitrise, type Tentative } from "../lib/types";
-import { csv, dateFr, jourLocal, nombre, pct, slug, statistiques, taux, telechargerTexte, TEST_NIVEAU_ID, typo } from "../lib/util";
-import { criteresPour, noteDeLaGrille, seCorrigeALaGrille, texteGrille } from "../lib/grille";
+import { COMPETENCES, NIVEAUX, type ExamId, type Tentative } from "../lib/types";
+import { compterMots, csv, dateFr, jourLocal, nombre, noteDuProf, pct, pluriel, slug, statistiques, taux, telechargerTexte, TEST_NIVEAU_ID, typo } from "../lib/util";
+import { appliquer, evaluationDe, grilleParDefaut, grillesPossibles, memeGrille, noteDeLaGrille, saisieAutomatique, saisieDepuis, seCorrigeALaGrille, texteGrille, type GrilleAppliquee, type Saisie } from "../lib/grille";
 import { Badge, BadgeComp, Jauge, Vide } from "../components/ui";
 import CorrectionVue from "../components/CorrectionVue";
 import PlanVue from "../components/PlanVue";
@@ -12,7 +12,7 @@ import CarnetErreurs from "../components/CarnetErreurs";
 import EcouteEnregistrement from "../components/EcouteEnregistrement";
 import VocabulaireCartes from "../components/VocabulaireCartes";
 import { chargerCartes } from "../lib/cartes";
-import { GrilleSaisie, GrilleVue } from "../components/GrilleEvaluation";
+import { EnTeteGrille, GrilleSaisie, GrilleVue, texteNote } from "../components/GrilleEvaluation";
 import { activite } from "../data/activities";
 import { EXAMENS } from "../data/exams";
 import { EXAMENS_BLANCS } from "../data/examensBlancs";
@@ -25,7 +25,7 @@ const aCorriger = (t: Tentative) => (t.competence === "PE" || t.competence === "
  * Vue partagée : l’élève et son professeur voient exactement les mêmes données.
  * Le professeur peut en plus commenter et noter chaque tentative.
  */
-export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEleve?: string }) {
+export default function Progres({ eleveId, nomEleve, examenVise }: { eleveId: string; nomEleve?: string; examenVise?: ExamId }) {
   const { profil } = useProfil();
   const estEleve = profil.id === eleveId;
   const prof = profil.role === "professeur";
@@ -140,10 +140,11 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
           <h2>Historique</h2>
           {toutes.length > 0 && (
             <button className="btn secondaire petit-btn" onClick={() => telechargerTexte(`tremplin-resultats-${slug(nomEleve ?? profil.nom)}-${jourLocal()}.csv`, csv([
-              ["Date", "Activité", "Niveau", "Compétence", "Résultat", "Sur", "Réussite (%)", "Note du professeur (/20)", "Grille du professeur", "Commentaire du professeur"],
+              ["Date", "Activité", "Niveau", "Compétence", "Résultat", "Sur", "Réussite (%)", "Note du professeur", "Note sur", "Grille du professeur", "Commentaire du professeur"],
               ...toutes.map((t) => {
-                const note = t.max > 0 || t.noteProf != null; // une production pas encore corrigée n’a pas de note
-                return [dateFr(t.faiteLe, true), t.titre, t.niveau, COMPETENCES[t.competence], t.max > 0 ? t.score : "", t.max > 0 ? t.max : "", note ? Math.round(taux(t) * 100) : "", t.noteProf, texteGrille(t.grilleProf), t.commentaireProf];
+                const np = noteDuProf(t);
+                const note = t.max > 0 || np !== undefined; // une production pas encore corrigée n’a pas de note
+                return [dateFr(t.faiteLe, true), t.titre, t.niveau, COMPETENCES[t.competence], t.max > 0 ? t.score : "", t.max > 0 ? t.max : "", note ? Math.round(taux(t) * 100) : "", np?.valeur, np?.sur, texteGrille(t.grilleProf), t.commentaireProf];
               }),
             ]), "text/csv")}>Exporter (CSV)</button>
           )}
@@ -161,10 +162,10 @@ export default function Progres({ eleveId, nomEleve }: { eleveId: string; nomEle
               <button className="ligne-hist" onClick={() => setOuverte(ouverte === t.id ? undefined : t.id)} aria-expanded={ouverte === t.id}>
                 <span className="petit">{dateFr(t.faiteLe, true)}</span>
                 <span><BadgeComp c={t.competence} /> <Badge>{t.niveau}</Badge> {t.titre}{t.enregistrement && <span title="Enregistrement joint" aria-label="Enregistrement joint"> 🎧</span>}</span>
-                <span className="score">{nombre(t.score)}/{t.max}{t.noteProf != null && typo(` · prof : ${nombre(t.noteProf)}/20`)}</span>
+                <span className="score">{nombre(t.score)}/{t.max}{noteDuProf(t) && typo(` · prof : ${nombre(noteDuProf(t)!.valeur)}/${nombre(noteDuProf(t)!.sur)}`)}</span>
                 <span>{t.commentaireProf ? <span title="Commentaire du professeur">💬</span> : t.grilleProf ? <span title="Grille du professeur">📋</span> : prof && aCorriger(t) ? <Badge ton="info">à corriger</Badge> : null}</span>
               </button>
-              {ouverte === t.id && <DetailTentative t={t} peutCommenter={prof} />}
+              {ouverte === t.id && <DetailTentative t={t} peutCommenter={prof} examenVise={examenVise} />}
             </li>
           ))}
         </ul>
@@ -194,19 +195,30 @@ function Courbe({ ts }: { ts: Tentative[] }) {
   );
 }
 
-function DetailTentative({ t, peutCommenter }: { t: Tentative; peutCommenter: boolean }) {
+function DetailTentative({ t, peutCommenter, examenVise }: { t: Tentative; peutCommenter: boolean; examenVise?: ExamId }) {
   const a = activite(t.activiteId);
   const avecGrille = seCorrigeALaGrille(a, t.competence);
-  // Critères de la grille de l’activité, plus ceux d’une grille déjà remplie si l’activité a changé depuis.
-  const base = avecGrille ? criteresPour(a, t.competence) : [];
-  const criteres = [...base, ...(t.grilleProf ?? []).map((c) => c.critere).filter((c) => !base.includes(c))];
+  // Grilles officielles des examens de l’activité ; d’office, celle de l’examen visé par l’élève.
+  const possibles = useMemo(() => (avecGrille ? grillesPossibles(a, t.competence) : []), [a, avecGrille, t.competence]);
+  const mots = t.competence === "PE" && t.production ? compterMots(t.production) : undefined;
+  const saisieInitiale = (g: GrilleAppliquee | undefined): Saisie =>
+    !g ? { choix: {}, anomalies: new Set() } : t.grilleProf && memeGrille(g, t.grilleProf) ? saisieDepuis(g, t.grilleProf) : saisieAutomatique(g, mots);
+  const [grilleId, setGrilleId] = useState(() => grilleParDefaut(possibles, examenVise, t.grilleProf)?.id);
+  const g = possibles.find((x) => x.id === grilleId);
+  const [saisie, setSaisie] = useState<Saisie>(() => saisieInitiale(g));
+  const [effacer, setEffacer] = useState(false);
   const [com, setCom] = useState(t.commentaireProf ?? "");
   const [note, setNote] = useState(t.noteProf?.toString() ?? "");
-  const [niveaux, setNiveaux] = useState<Record<string, NiveauMaitrise | undefined>>(() => Object.fromEntries((t.grilleProf ?? []).map((c) => [c.critere, c.niveau])));
   const [msg, setMsg] = useState<{ ok: boolean; t: string }>();
-  const grille: CritereEvalue[] = criteres.flatMap((c) => { const n = niveaux[c]; return n === undefined ? [] : [{ critere: c, niveau: n }]; });
-  const proposee = noteDeLaGrille(grille);
+  const r = g ? appliquer(g, saisie.choix, saisie.anomalies) : undefined;
+  const ev = g && r ? evaluationDe(g, r, saisie.anomalies) : undefined;
+  const aPoints = g?.mode === "points";
+  const proposee = g?.mode === "maitrise" ? noteDeLaGrille(ev?.criteres) : undefined;
+  // Grille déjà enregistrée avec une autre grille (ancienne grille, ou autre examen) : elle reste tant qu’on n’en remplit pas une.
+  const autreGrille = t.grilleProf && (!g || !memeGrille(g, t.grilleProf)) ? t.grilleProf : undefined;
   const corrigee = t.commentaireProf != null || t.noteProf != null || t.grilleProf != null;
+  const np = noteDuProf(t);
+  const restants = r ? r.criteres.length - r.evalues : 0;
   return (
     <div className="detail-tentative">
       {t.reponses && (
@@ -232,27 +244,57 @@ function DetailTentative({ t, peutCommenter }: { t: Tentative; peutCommenter: bo
       {t.correction && <CorrectionVue c={t.correction} />}
       {corrigee && !peutCommenter && (
         <div className="carte commentaire-prof">
-          <b>{typo(`Correction du professeur${t.noteProf != null ? ` : ${nombre(t.noteProf)}/20` : ""}`)}</b>
-          {t.grilleProf && <GrilleVue g={t.grilleProf} />}
+          <b>{typo(`Correction du professeur${np ? ` : ${nombre(np.valeur)}/${nombre(np.sur)}` : ""}`)}</b>
+          {t.grilleProf && <GrilleVue e={t.grilleProf} />}
           {t.commentaireProf && <p>{t.commentaireProf}</p>}
         </div>
       )}
       {peutCommenter && (
         <form className="commentaire-form" onSubmit={async (e) => {
           e.preventDefault();
+          if (g && g.mode !== "maitrise" && r && r.evalues > 0 && !r.complet) {
+            setMsg({ ok: false, t: `Grille officielle incomplète : évaluez encore ${pluriel(restants, "critère")}, ou effacez la grille.` });
+            return;
+          }
+          // Grille à points remplie : sa note remplace la note sur 20. Grille vide : la note déjà donnée reste.
+          const noteEnvoyee = aPoints ? (ev ? undefined : t.noteProf) : note === "" ? undefined : Number(note);
+          const grilleEnvoyee = !avecGrille ? undefined : ev ?? (effacer || (t.grilleProf && !autreGrille) ? null : undefined);
           try {
-            await backend.commenterTentative(t.id, com, note === "" ? undefined : Number(note), avecGrille ? grille : undefined);
+            await backend.commenterTentative(t.id, com, noteEnvoyee, grilleEnvoyee);
+            setEffacer(false);
             setMsg({ ok: true, t: "Correction enregistrée : l’élève la voit dans ses progrès." });
           } catch (x) { setMsg({ ok: false, t: (x as Error).message }); }
         }}>
-          {avecGrille && (
+          {avecGrille && g && r && (
             <section className="grille-eval" aria-labelledby={`grille-${t.id}`}>
               <div className="titre-ligne">
                 <h3 id={`grille-${t.id}`}>Grille d’évaluation</h3>
-                {grille.length > 0 && <button type="button" className="btn secondaire petit-btn" onClick={() => setNiveaux({})}>Effacer la grille</button>}
+                {(r.evalues > 0 || saisie.anomalies.size > 0 || t.grilleProf) && (
+                  <button type="button" className="btn secondaire petit-btn" onClick={() => { setSaisie({ choix: {}, anomalies: new Set() }); setEffacer(true); }}>Effacer la grille</button>
+                )}
               </div>
-              <p className="petit">{typo("Niveau de maîtrise de chaque critère. Laissez vide un critère que vous n’évaluez pas : seuls les critères évalués comptent dans la note proposée.")}</p>
-              <GrilleSaisie id={t.id} criteres={criteres} niveaux={niveaux} changer={setNiveaux} />
+              {possibles.length > 1 ? (
+                <label className="champ court choix-grille">Grille
+                  <select value={g.id} onChange={(e) => { const n = possibles.find((x) => x.id === e.target.value); setGrilleId(n?.id); setSaisie(saisieInitiale(n)); }}>
+                    {possibles.map((x) => <option key={x.id} value={x.id}>{x.titre}</option>)}
+                  </select>
+                </label>
+              ) : <p className="titre-grille">{typo(g.titre)}</p>}
+              <EnTeteGrille g={g} />
+              {autreGrille && !effacer && (
+                <div className="grille-precedente">
+                  <p className="petit">{typo("Grille déjà enregistrée, que la nouvelle grille remplacera :")}</p>
+                  <GrilleVue e={autreGrille} />
+                </div>
+              )}
+              <GrilleSaisie id={t.id} g={g} r={r} choix={saisie.choix} changer={(choix) => setSaisie({ ...saisie, choix: choix as Record<string, number> })}
+                anomalies={saisie.anomalies} changerAnomalies={(anomalies) => setSaisie({ ...saisie, anomalies })} mots={mots} />
+              {aPoints && (
+                <p className="note-proposee" role="status">
+                  {r.complet && ev ? <>{typo("Note de la grille : ")}<b>{typo(texteNote(ev)!)}</b></> : typo(`Note de la grille : encore ${pluriel(restants, "critère")} à évaluer.`)}
+                </p>
+              )}
+              {aPoints && t.noteProf != null && !ev && <p className="petit">{typo(`Note sur 20 déjà donnée : ${nombre(t.noteProf)}/20. La note de la grille la remplacera.`)}</p>}
               {proposee !== undefined && (
                 <p className="note-proposee">
                   {typo("Note proposée d’après la grille : ")}<b>{nombre(proposee)}/20</b>{" "}
@@ -262,7 +304,7 @@ function DetailTentative({ t, peutCommenter }: { t: Tentative; peutCommenter: bo
             </section>
           )}
           <label className="champ">Commentaire du professeur<textarea rows={3} value={com} onChange={(e) => setCom(e.target.value)} /></label>
-          <label className="champ court">Note /20 (facultatif)<input type="number" min={0} max={20} step={0.5} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+          {!aPoints && <label className="champ court">Note /20 (facultatif)<input type="number" min={0} max={20} step={0.5} value={note} onChange={(e) => setNote(e.target.value)} /></label>}
           <button className="btn">Enregistrer</button>
           {msg && <span className={`petit ${msg.ok ? "" : "texte-alerte"}`} role="status"> {msg.t}</span>}
         </form>
