@@ -189,26 +189,41 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.locator(".bilan-cartes").screenshot({ path: `${OUT}/21-vocabulaire-prof.png` });
   await page.getByRole("button", { name: "À corriger (2)" }).click();
   ok((await page.locator(".historique > li").count()) === 2, "filtre « à corriger » : seulement les productions en attente");
-  const ligneOrale = page.locator(".ligne-hist").filter({ hasText: "Monologue suivi" });
+  const ligneOrale = page.locator(".ligne-hist").filter({ hasText: "Expression d’un point de vue" });
   ok((await ligneOrale.textContent()).includes("🎧"), "historique : la prise de parole signale son enregistrement");
   await ligneOrale.click();
   ok(await lecteurPret(page.getByLabel("Enregistrement de la prise de parole")), "le professeur écoute l’enregistrement de la prise de parole");
-  ok((await page.locator(".grille-eval").getByRole("group").count()) === 5 && (await page.locator(".grille-eval").getByRole("group", { name: "Prononciation et fluidité" }).count()) === 1, "prise de parole : grille orale à 5 critères, dont la prononciation");
+  const grilleOrale = page.locator(".grille-eval");
+  ok((await grilleOrale.locator(".choix-grille select").inputValue()) === "delf-b1-po" && (await grilleOrale.locator(".choix-grille select option:checked").textContent()) === "DELF B1 — production orale, expression d’un point de vue",
+    "prise de parole : grille officielle de l’examen visé par l’élève (DELF B1, partie 3)");
+  ok((await grilleOrale.locator(".critere-eval").count()) === 4 && (await grilleOrale.getByRole("group", { name: "Réalisation de la tâche : expression d’un point de vue (5 à 7 minutes)" }).count()) === 1
+    && (await grilleOrale.getByRole("group", { name: "Maîtrise du système phonologique" }).count()) === 1,
+    "prise de parole B1 : réalisation de la tâche de la partie 3 et trois critères linguistiques, dont la phonologie");
+  await grilleOrale.getByRole("group", { name: "Réalisation de la tâche : expression d’un point de vue (5 à 7 minutes)" }).getByLabel("B1+ (4 points)", { exact: true }).check();
+  await grilleOrale.getByRole("group", { name: "Lexique" }).getByLabel("B1 (3 points)", { exact: true }).check();
+  await grilleOrale.getByRole("group", { name: "Morphosyntaxe" }).getByLabel("B1 (2,5 points)", { exact: true }).check();
+  await grilleOrale.getByRole("group", { name: "Maîtrise du système phonologique" }).getByLabel("B1 (2,5 points)", { exact: true }).check();
+  ok((await grilleOrale.locator(".note-proposee").textContent()).replace(/[\u00a0\u202f]/g, " ") === "Note de la grille : 12/17", "grille orale remplie : note sur 17, les points de la partie 3");
+  await grilleOrale.getByRole("button", { name: "Effacer la grille" }).click();
   await shot("20-ecoute-prof");
   await page.locator(".ligne-hist").filter({ hasText: "Forum" }).click();
   const grilleEval = page.locator(".grille-eval");
   const niveauxGrille = {
-    "Respect de la consigne et du genre (message de forum)": "Très bonne",
-    "Opinion claire et justifiée": "Satisfaisante",
-    "Arguments illustrés d’exemples": "Fragile",
-    "Connecteurs et paragraphes": "Satisfaisante",
-    "Lexique et grammaire de niveau B1": "Satisfaisante",
+    "Réalisation de la tâche": "B1+ (5 points)",
+    "Cohérence et cohésion": "B1 (3 points)",
+    "Adéquation sociolinguistique": "B1 (3 points)",
+    "Lexique": "En dessous du niveau ciblé (1 point)",
+    "Morphosyntaxe": "B1 (3 points)",
   };
-  ok((await grilleEval.getByRole("group").count()) === 5, "grille d’évaluation : les 5 critères de la grille de l’activité");
-  for (const [critere, niveau] of Object.entries(niveauxGrille)) await grilleEval.getByRole("group", { name: critere }).getByLabel(niveau, { exact: true }).check();
-  await voir(/Note proposée d’après la grille\s*:\s*13,5\/20/, "grille remplie : note proposée (10 points sur 15, soit 13,5/20)");
-  await grilleEval.getByRole("button", { name: "Reprendre cette note" }).click();
-  ok((await page.getByLabel("Note /20 (facultatif)").inputValue()) === "13.5", "la note proposée passe dans le champ de la note");
+  ok((await grilleEval.locator(".titre-grille").textContent()) === "DELF B1 — production écrite", "production écrite : grille officielle du DELF B1, l’examen visé par l’élève");
+  ok((await grilleEval.locator(".critere-eval").count()) === 5 && (await grilleEval.locator(".case-anomalie").count()) === 5, "grille du DELF B1 : 5 critères et les anomalies (hors-sujet, copie blanche, manque de matière)");
+  ok((await grilleEval.locator(".anomalies-grille input:checked").count()) === 0, "production assez longue : aucune anomalie de longueur cochée d’office");
+  for (const [critere, niveau] of Object.entries(niveauxGrille)) await grilleEval.getByRole("group", { name: critere, exact: true }).getByLabel(niveau, { exact: true }).check();
+  ok((await grilleEval.locator(".note-proposee").textContent()).replace(/[\u00a0\u202f]/g, " ") === "Note de la grille : 15/25", "grille remplie : note sur 25 (5 + 3 + 3 + 1 + 3)");
+  ok((await page.getByLabel("Note /20 (facultatif)").count()) === 0, "grille à points : la note de la grille remplace la note sur 20");
+  await grilleEval.locator(".case-anomalie").filter({ hasText: "Hors-sujet thématique" }).locator("input").check();
+  ok(await grilleEval.getByRole("group", { name: "Lexique", exact: true }).getByLabel("B1+ (5 points)", { exact: true }).isDisabled(), "hors-sujet thématique coché : « B1+ » impossible en lexique");
+  await grilleEval.locator(".case-anomalie").filter({ hasText: "Hors-sujet thématique" }).locator("input").uncheck();
   await shot("17-grille-correction");
   await page.setViewportSize({ width: 390, height: 844 });
   await grilleEval.screenshot({ path: `${OUT}/17b-grille-mobile.png` });
@@ -217,11 +232,11 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.getByLabel("Commentaire du professeur").fill("Bon plan. Varie les connecteurs et relis les accords.");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await voir("Correction enregistrée", "grille, commentaire et note du professeur enregistrés");
-  ok((await page.locator(".ligne-hist").filter({ hasText: "Forum" }).textContent()).replace(/[\u00a0\u202f]/g, " ").includes("prof : 13,5/20"), "historique : note du professeur avec la virgule décimale");
+  ok((await page.locator(".ligne-hist").filter({ hasText: "Forum" }).textContent()).replace(/[\u00a0\u202f]/g, " ").includes("prof : 15/25"), "historique : note du professeur sur la grille officielle (15/25)");
   const [dlCsv] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exporter (CSV)" }).click()]);
   const contenuCsv = require("fs").readFileSync(await dlCsv.path(), "utf8");
   ok(contenuCsv.startsWith("\ufeffDate;Activité;") && contenuCsv.includes("Varie les connecteurs"), "export CSV des résultats de l’élève, lisible par Excel");
-  ok(contenuCsv.includes(";13,5;") && contenuCsv.includes("Arguments illustrés d’exemples : maîtrise fragile"), "export CSV : note décimale et grille du professeur");
+  ok(contenuCsv.includes(";15;25;") && contenuCsv.includes("DELF B1 — production écrite ; Réalisation de la tâche : B1+ (5/5)") && contenuCsv.includes("Lexique : En dessous du niveau ciblé (1/5)") && contenuCsv.includes("note : 15/25"), "export CSV : note et grille officielle du professeur");
   await page.getByRole("button", { name: "Assigner une activité" }).click();
   await page.locator(".modale select").selectOption("b2-ls-subjonctif");
   await page.locator(".modale").getByLabel(/Consigne personnelle/).fill("Révise la fiche sur le subjonctif avant.");
@@ -284,14 +299,14 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.goto(URL + "#/progres");
   await page.locator(".ligne-hist").filter({ hasText: "Forum" }).click();
   await voir("Varie les connecteurs", "l’élève lit le commentaire du professeur");
-  const ligneGrille = page.locator(".grille-vue dl > div").filter({ hasText: "Arguments illustrés d’exemples" });
-  ok((await page.locator(".grille-vue dl > div").count()) === 5 && (await ligneGrille.textContent()).includes("Maîtrise fragile"), "l’élève lit la grille remplie par son professeur");
-  ok((await page.locator(".commentaire-prof b").textContent()).replace(/[\u00a0\u202f]/g, " ") === "Correction du professeur : 13,5/20", "l’élève voit la note de son professeur");
+  const ligneGrille = page.locator(".grille-vue dl > div").filter({ hasText: "Lexique" });
+  ok((await page.locator(".grille-vue dl > div").count()) === 5 && (await ligneGrille.textContent()).replace(/[\u00a0\u202f]/g, " ").includes("En dessous du niveau ciblé · 1/5"), "l’élève lit la grille officielle remplie par son professeur");
+  ok((await page.locator(".commentaire-prof b").first().textContent()).replace(/[\u00a0\u202f]/g, " ") === "Correction du professeur : 15/25", "l’élève voit la note de son professeur");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator(".commentaire-prof").screenshot({ path: `${OUT}/18-grille-eleve-mobile.png` });
   ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390, "grille lue par l’élève sur téléphone : pas de défilement horizontal");
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.locator(".ligne-hist").filter({ hasText: "Monologue suivi" }).click();
+  await page.locator(".ligne-hist").filter({ hasText: "Expression d’un point de vue" }).click();
   ok(await lecteurPret(page.getByLabel("Enregistrement de la prise de parole")), "l’élève réécoute son enregistrement dans ses progrès");
   await page.goto(URL + "#/messages");
   await voir("Bravo pour ton travail cette semaine !", "l’élève lit le message");
@@ -365,10 +380,10 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await shot("15-analyse-classe");
   await page.goto(URL + "#/analyse/b1-pe-forum");
   await voir("Critère par critère", "résultats d’une production : synthèse des grilles de la classe");
-  const critereFaible = (await page.locator(".analyse-items li").filter({ hasText: "Arguments illustrés d’exemples" }).textContent()).replace(/[\u00a0\u202f]/g, " ");
-  ok(critereFaible.includes("0/1 : maîtrise satisfaisante ou très bonne") && critereFaible.includes("À reprendre en classe") && critereFaible.includes("Fragile : 1"),
+  const critereFaible = (await page.locator(".analyse-items li").filter({ hasText: /^Lexique/ }).textContent()).replace(/[\u00a0\u202f]/g, " ");
+  ok(critereFaible.includes("0/1 : niveau visé atteint") && critereFaible.includes("À reprendre en classe") && critereFaible.includes("En dessous du niveau ciblé : 1"),
     "synthèse : un critère peu maîtrisé est à reprendre en classe");
-  ok(!(await page.locator(".analyse-items li").filter({ hasText: "Opinion claire et justifiée" }).textContent()).includes("À reprendre"), "synthèse : un critère maîtrisé n’est pas signalé");
+  ok(!(await page.locator(".analyse-items li").filter({ hasText: "Cohérence et cohésion" }).textContent()).includes("À reprendre"), "synthèse : un critère au niveau visé n’est pas signalé");
   // Groupes d’élèves
   await page.goto(URL + "#/");
   await page.getByRole("link", { name: "Créer des groupes" }).click();
