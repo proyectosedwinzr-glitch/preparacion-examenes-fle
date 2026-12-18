@@ -375,7 +375,7 @@ const ACTIVITES_BASE: Activite[] = [
   {
     id: "b1-po-point-de-vue",
     type: "oral",
-    titre: "Monologue suivi : les réseaux sociaux",
+    titre: "Expression d’un point de vue : les réseaux sociaux",
     niveau: "B1",
     competence: "PO",
     examens: ["delf", "tcf", "tcfq"],

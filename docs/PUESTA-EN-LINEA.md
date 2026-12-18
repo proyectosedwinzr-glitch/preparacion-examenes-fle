@@ -34,6 +34,8 @@ Notas:
 - El tiempo real (los cambios del alumno aparecen solos en la pantalla del profesor y al revés) queda activado por la migración 002.
 - La migración 007 crea el espacio privado **productions-orales** (*Storage*) para las grabaciones de voz que el alumno adjunta a su resultado: 12 MB como máximo por archivo y 300 grabaciones por alumno. Solo el alumno y su profesor vinculado pueden escucharlas, y se borran al eliminar la cuenta. Se graba a 32 kbit/s: una intervención de 3 minutos ocupa unos 0,7 MB, así que el giga del plan gratuito de Supabase da para unas 1400 grabaciones. Comprueba en **Storage** que el espacio aparece tras la migración.
 - La migración 008 guarda en la cuenta del alumno el progreso de las tarjetas de memorización (antes se quedaba en su dispositivo): lo sigue de un dispositivo a otro y su profesor vinculado lo ve en el progreso del alumno. El progreso que un alumno ya tenía en su dispositivo se pasa a su cuenta la primera vez que abre la aplicación.
+- La migración 009 permite guardar las grillas oficiales de evaluación (DELF, DALF, TCF, TEF, DFP) que el profesor llena al corregir, y la base comprueba que cada grilla llenada respete sus puntos, niveles y anomalías. Las correcciones hechas antes con la grilla de la actividad siguen siendo válidas.
+- La migración 010 guarda el día del último error de cada palabra de las tarjetas: así, una palabra fallada y luego acertada el mismo día vuelve al día siguiente.
 
 ## C. Inteligencia artificial (Anthropic), 15 minutos
 
