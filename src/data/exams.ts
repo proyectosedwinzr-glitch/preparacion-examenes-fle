@@ -114,7 +114,7 @@ export const EXAMENS: FicheExamen[] = [
       { competence: "CE", nom: "Compréhension écrite", duree: "60 min", format: "39 questions à choix multiple, de difficulté croissante.", evalue: ["Comprendre des écrits courants jusqu’à des textes abstraits"] },
       { competence: "LS", nom: "Maîtrise des structures de la langue", duree: "Environ 15 min", format: "Questions à choix multiple de grammaire et de lexique (selon la déclinaison du test).", evalue: ["Grammaire et lexique en contexte"] },
       { competence: "PE", nom: "Expression écrite", duree: "60 min", format: "3 tâches : un message (60 à 120 mots), un article ou compte rendu (120 à 150 mots), une comparaison de deux points de vue avec prise de position (120 à 180 mots).", evalue: ["Adapter le texte à la situation", "Décrire, raconter, comparer, argumenter"] },
-      { competence: "PO", nom: "Expression orale", duree: "Environ 12 min", format: "3 tâches : entretien dirigé, exercice en interaction (avec préparation courte), expression d’un point de vue.", evalue: ["Parler de soi", "Obtenir des informations", "Défendre une opinion de façon structurée"] },
+      { competence: "PO", nom: "Expression orale", duree: "Environ 12 min", format: "3 tâches : entretien dirigé (2 min, sans préparation), exercice en interaction (5 min 30 dont 2 min de préparation), expression d’un point de vue (4 min 30).", evalue: ["Parler de soi", "Obtenir des informations", "Défendre une opinion de façon structurée"] },
     ],
     exemple: {
       epreuve: "Expression écrite, tâche 3",
@@ -206,7 +206,7 @@ export const EXAMENS: FicheExamen[] = [
       attendu: "« finissiez » : subjonctif présent après « il faut que ».",
     },
     conseils: ["Répondez avec soin dès les premières questions : elles orientent la suite du test adaptatif.", "Passez le test dans un endroit calme, avec un casque."],
-    pieges: ["Répondre au hasard trop vite : un test adaptatif sous-estime alors votre niveau."],
+    pieges: ["Répondre au hasard trop vite : un test adaptatif sous-estime alors votre niveau.", "Croire que l’expression est évaluée : le test officiel porte sur la compréhension orale, la compréhension écrite et la grammaire-lexique. Certains centres ajoutent une production orale, qui ne fait pas partie du test officiel."],
   },
   {
     id: "ccip",

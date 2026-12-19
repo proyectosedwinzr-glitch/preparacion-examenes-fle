@@ -34,7 +34,7 @@ GitHub Actions exécute les vérifications de types, de contenu, la compilation 
 | Fiches d’examen | 8 |
 | Fiches pédagogiques (avec piste pour le professeur) | 30, de A1 à C2, chacune avec au moins 10 activités d’entraînement et la progression de l’élève |
 | Révisions thématiques (lexique, expressions, texte modèle, quiz) | 18, trois par niveau, chacune avec au moins 10 activités d’entraînement (trois exercices de lexique générés, puis la banque) |
-| Activités corrigées (QCM, textes à trous, productions, tâches orales) | 637, dont 10 par compétence (CO, CE, PE, PO) et par niveau, 151 exercices de langue rattachés aux fiches, 10 activités pour les révisions, 8 pour le DELF , 37 sujets d’expression au format du TEF et 78 au format du DFP Affaires A2, B1, B2 et C1 (brouillons à relire), plus 33 nouveaux exercices de lexique générés à partir des révisions |
+| Activités corrigées (QCM, textes à trous, productions, tâches orales) | 695, dont 10 par compétence (CO, CE, PE, PO) et par niveau, 151 exercices de langue rattachés aux fiches, 10 activités pour les révisions, 8 pour le DELF , 37 sujets d’expression au format du TEF , 78 au format du DFP Affaires A2, B1, B2 et C1 et 58 au format du TCF (brouillons à relire), plus 33 nouveaux exercices de lexique générés à partir des révisions |
 | Examens blancs complets, notés sur 100 | 6 : DELF A1, A2, B1, B2, DALF C1 et C2 (A1 et C2 : brouillons à valider) |
 | Test de niveau | 24 questions graduées (A1 à C2) |
 

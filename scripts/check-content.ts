@@ -112,6 +112,26 @@ for (const c of ["PE", "PO"] as const) {
   }
 }
 
+// TCF : au moins 10 sujets par tâche d’expression ; une tâche d’expression étiquetée TCF en suit le format
+for (const c of ["PE", "PO"] as const)
+  for (const t of [1, 2, 3]) {
+    const nb = ACTIVITES.filter((a) => (a.examens.includes("tcf") || a.examens.includes("tcfq")) && a.competence === c && new RegExp(`^TCF( Québec)? — tâche ${t}`).test(a.titre)).length;
+    if (nb < 10) erreurs.push(`TCF ${c} tâche ${t} : ${nb} sujet(s), au moins 10 attendus`);
+  }
+for (const a of ACTIVITES)
+  if ((a.examens.includes("tcf") || a.examens.includes("tcfq")) && (a.competence === "PE" || a.competence === "PO") && !/^TCF( Québec)? — tâche [123]/.test(a.titre) && !a.id.startsWith("eb-"))
+    erreurs.push(`${a.id} : étiquetée TCF sans suivre le format d’une tâche du TCF`);
+
+// Ev@lang : compréhension orale, compréhension écrite et grammaire-lexique seulement (confirmé par Edwin),
+// au moins 10 activités par niveau de A1 à C1
+for (const n of ["A1", "A2", "B1", "B2", "C1"])
+  for (const c of ["CO", "CE", "LS"] as const) {
+    const nb = ACTIVITES.filter((a) => a.examens.includes("evalang") && a.niveau === n && a.competence === c).length;
+    if (nb < 10) erreurs.push(`Ev@lang ${n} ${c} : ${nb} activité(s), au moins 10 attendues`);
+  }
+for (const a of ACTIVITES)
+  if (a.examens.includes("evalang") && (a.competence === "PE" || a.competence === "PO")) erreurs.push(`${a.id} : Ev@lang n’évalue pas l’expression`);
+
 // Titres : deux activités d’un même niveau ne portent pas le même titre (l’élève les confondrait)
 const titres = new Set<string>();
 for (const a of ACTIVITES) {
