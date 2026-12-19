@@ -23,3 +23,9 @@ convainquant # participe présent, confondu avec l’adjectif « convaincant »
 convainquants
 convainquantes
 Diallo  # nom de famille (activité a2-co-agence-immobiliere)
+lezɔʁɑ̃ʒ     # transcription phonétique (liaison : les oranges)
+dezø         # transcription phonétique (liaison : des œufs)
+ç            # lettre citée seule (« on écrit ç »)
+é            # lettre citée seule (« é devient è »)
+è            # lettre citée seule
+partagons    # faute volontaire : distracteur d’un QCM de conjugaison

@@ -8,7 +8,9 @@ import { PISTES_PROF } from "../src/data/fiches2.ts";
 import { THEMES } from "../src/data/themes.ts";
 import { TEST_NIVEAU } from "../src/data/testNiveau.ts";
 import { GRILLES_OFFICIELLES, type GrilleOfficielle } from "../src/data/grillesOfficielles.ts";
-import { NOUVEAUTES_A_RELIRE } from "../src/data/activites3.ts";
+import { NOUVEAUTES_A_RELIRE as NOUV3 } from "../src/data/activites3.ts";
+import { NOUVEAUTES_LANGUE } from "../src/data/activites4.ts";
+const NOUVEAUTES_A_RELIRE = new Set([...NOUV3, ...NOUVEAUTES_LANGUE]);
 
 const sortie = process.argv[2] ?? "revision.html";
 const e = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
