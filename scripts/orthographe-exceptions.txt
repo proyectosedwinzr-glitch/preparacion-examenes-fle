@@ -40,3 +40,10 @@ prené
 comprendu
 comprené
 devu
+soyions      # fautes volontaires : distracteurs d’un QCM sur le subjonctif
+ayiez
+alles
+voule
+faise
+S'elle       # faute volontaire : distracteur sur l’élision de si
+Pontevedra   # nom de ville (Espagne)
