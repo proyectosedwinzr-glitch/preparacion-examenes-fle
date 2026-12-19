@@ -1,7 +1,7 @@
 import { ACTIVITES, activite, type Activite } from "../data/activities.ts";
 import { toutesFiches } from "../data/levels.ts";
 import { THEMES, idQuizLexique } from "../data/themes.ts";
-import { EXAMENS_BLANCS } from "../data/examensBlancs.ts";
+import { EXAMENS_BLANCS, seuilEpreuve, surEpreuve } from "../data/examensBlancs.ts";
 import { COMPETENCES, type Competence, type Devoir, type Niveau, type PlanIA, type PlanStructure, type Profil, type TachePlan, type Tentative } from "./types.ts";
 import { joursAvant, pct, statistiques, taux, TEST_NIVEAU_ID } from "./util.ts";
 
@@ -163,7 +163,7 @@ export function planLocal(ts: Tentative[], o: Objectif): { plan: PlanStructure; 
   const indicateurs = [
     `${COMPETENCES[prio[0]]} : au moins 70 % sur deux activités consécutives de niveau ${niveau}.`,
     "Une activité par jour pendant 14 jours (votre série s’affiche sur l’accueil).",
-    eb ? "Examen blanc : au moins 50/100, sans épreuve sous 5/25." : "Productions écrites : la longueur demandée, dans le temps imparti.",
+    eb ? `Examen blanc : au moins 50/100, sans épreuve sous ${seuilEpreuve(eb.epreuves[0])}/${surEpreuve(eb.epreuves[0])}.` : "Productions écrites : la longueur demandée, dans le temps imparti.",
   ];
   const plan: PlanStructure = { diagnostic, priorites, etapes, indicateurs, source: "local" };
   return { plan, texte: planEnTexte(plan) };

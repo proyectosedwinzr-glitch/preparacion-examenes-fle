@@ -3,7 +3,7 @@ import { ACTIVITES, activite, type Activite } from "../src/data/activities.ts";
 import { EXERCICES_DALF_C1, GRILLES_OFFICIELLES, grilleOfficielle, PARTIES_ORALES } from "../src/data/grillesOfficielles.ts";
 import { NIVEAUX_CECRL } from "../src/data/levels.ts";
 import { EXAMENS } from "../src/data/exams.ts";
-import { EXAMENS_BLANCS } from "../src/data/examensBlancs.ts";
+import { EXAMENS_BLANCS, surEpreuve } from "../src/data/examensBlancs.ts";
 import { noterExamen, poidsEpreuve } from "../src/lib/notation.ts";
 import { THEMES, idQuizLexique } from "../src/data/themes.ts";
 import { PISTES_PROF } from "../src/data/fiches2.ts";
@@ -317,9 +317,21 @@ for (const { chemin, texte } of textesDuContenu())
   // Examens blancs : chaque production pèse ses points de la grille officielle (somme 25).
   for (const eb of EXAMENS_BLANCS) for (const ep of eb.epreuves) {
     const poids = poidsEpreuve(eb, ep);
-    if (Math.abs(poids.reduce((x, y) => x + y, 0) - 25) > 1e-9) erreurs.push(`${eb.id} / ${ep.nom} : pondération qui ne fait pas 25`);
-    if ((ep.competence === "PE" || ep.competence === "PO") && ep.activites.some((id, i) => grilleOfficiellePour(activite(id)!, eb.examen)?.sur !== poids[i]))
+    if (Math.abs(poids.reduce((x, y) => x + y, 0) - surEpreuve(ep)) > 1e-9) erreurs.push(`${eb.id} / ${ep.nom} : pondération qui ne fait pas ${surEpreuve(ep)}`);
+    const pointsGrille = (id: string) => { const g = grilleOfficiellePour(activite(id)!, eb.examen); return g?.sur === undefined ? undefined : g.sur * (g.officielle?.coefficient ?? 1); };
+    if ((ep.competence === "PE" || ep.competence === "PO") && ep.activites.some((id, i) => pointsGrille(id) !== poids[i]))
       erreurs.push(`${eb.id} / ${ep.nom} : production sans la pondération de la grille officielle`);
+  }
+  if (EXAMENS_BLANCS.reduce((s, eb) => s + Number(eb.epreuves.reduce((t, ep) => t + surEpreuve(ep), 0) !== 100), 0)) erreurs.push("Examens blancs : chaque examen est noté sur 100");
+  {
+    // DALF C2 : deux épreuves sur 50 (grilles sur 25, coefficient 2), note éliminatoire sous 10/50.
+    const c2 = EXAMENS_BLANCS.find((e) => e.id === "dalf-c2-1")!;
+    if (c2.epreuves.map((ep) => poidsEpreuve(c2, ep).join()).join(" ") !== "50 50") erreurs.push("DALF C2 blanc : 50 à l’oral, 50 à l’écrit");
+    const tC2 = (activiteId: string, score: number): Tentative => ({ id: activiteId, eleveId: "e", activiteId, titre: "", niveau: "C2", competence: "PE", examens: ["dalf"], score, max: 20, faiteLe: "2026-01-01" });
+    const n1 = noterExamen(c2, [tC2("eb-c2-1-po", 18), tC2("eb-c2-1-pe", 3)]); // 45 + 7,5 = 52,5 mais 7,5 < 10
+    const n2 = noterExamen(c2, [tC2("eb-c2-1-po", 12), tC2("eb-c2-1-pe", 8)]); // 30 + 20 = 50
+    if (n1.total !== 52.5 || n1.reussi !== false || n1.epreuves[1].seuil !== 10 || n2.total !== 50 || n2.reussi !== true)
+      erreurs.push(`DALF C2 blanc : réussite à 50/100 avec au moins 10/50 par épreuve (${n1.total}, ${n1.reussi} ; ${n2.total}, ${n2.reussi})`);
   }
   const a1 = EXAMENS_BLANCS.find((e) => e.id === "delf-a1-1")!;
   if (poidsEpreuve(a1, a1.epreuves[2]).join() !== "10,15" || poidsEpreuve(a1, a1.epreuves[3]).join() !== "4,4,17") erreurs.push("DELF A1 blanc : 10 + 15 à l’écrit, 4 + 4 + 17 à l’oral");

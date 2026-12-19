@@ -34,8 +34,8 @@ GitHub Actions exécute les vérifications de types, de contenu, la compilation 
 | Fiches d’examen | 8 |
 | Fiches pédagogiques (avec piste pour le professeur) | 30, de A1 à C2 |
 | Révisions thématiques (lexique, expressions, texte modèle, quiz) | 18, trois par niveau |
-| Activités corrigées (QCM, textes à trous, productions, tâches orales) | 134 |
-| Examens blancs complets, notés sur 100 | 5 : DELF A1 (brouillon à valider), A2, B1, B2 et DALF C1 |
+| Activités corrigées (QCM, textes à trous, productions, tâches orales) | 136 |
+| Examens blancs complets, notés sur 100 | 6 : DELF A1, A2, B1, B2, DALF C1 et C2 (A1 et C2 : brouillons à valider) |
 | Test de niveau | 24 questions graduées (A1 à C2) |
 
 Tous les textes et sujets sont originaux ; aucun sujet officiel n’est repris. Les durées et barèmes sont indicatifs et doivent être vérifiés sur les sites officiels. **Relecture par un examinateur humain requise avant l’ouverture au public** : le cahier de relecture, grilles officielles d’évaluation comprises, se génère avec `node --experimental-strip-types scripts/export-revision.ts sortie.html`.

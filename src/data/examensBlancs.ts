@@ -2,14 +2,17 @@ import type { Activite } from "./activities";
 import type { Competence, ExamId, Niveau } from "../lib/types";
 
 /**
- * Examens blancs : enchaînement d’épreuves notées chacune sur 25, total sur 100,
- * avec la règle de réussite du DELF et du DALF C1 (50/100 et au moins 5/25 par épreuve).
+ * Examens blancs : enchaînement d’épreuves notées chacune sur 25 (DALF C2 : deux épreuves sur 50),
+ * total sur 100, avec la règle de réussite du DELF et du DALF (50/100 et au moins un cinquième
+ * des points de chaque épreuve : 5/25, ou 10/50 en C2).
  * Simulacres d’entraînement : documents et questionnaires plus courts que l’examen réel.
  */
 export interface EpreuveBlanche {
   competence: Exclude<Competence, "LS">;
   nom: string;
   duree: number; // minutes, indicatif
+  /** Points de l’épreuve : 25 par défaut, 50 au DALF C2. */
+  sur?: number;
   activites: string[];
 }
 
@@ -819,6 +822,75 @@ export const ACTIVITES_EB: Activite[] = [
     points: ["Introduction avec problématique et annonce du plan", "Les trois documents sont exploités et confrontés", "Arguments nuancés, illustrés d’exemples personnels", "Transitions claires et conclusion avec ouverture", "Réponses précises et développées aux questions du jury", "Registre soutenu et lexique précis"],
     aide: ["Ces documents posent la question de savoir si…", "Si le premier document souligne…, le témoignage rappelle que…", "Il convient toutefois de distinguer…", "En définitive, …"],
   },
+  // ─────────────── DALF C2 — examen blanc 1 : « Le temps et l’attention » ───────────────
+  {
+    id: "eb-c2-1-po",
+    type: "oral",
+    titre: "DALF C2 blanc 1 — compréhension et production orales",
+    niveau: "C2",
+    competence: "PO",
+    examens: ["dalf"],
+    theme: "Culture et numérique",
+    duree: 90,
+    consigne: "Préparation : 60 minutes. Écoutez deux fois l’extrait d’émission, puis préparez votre intervention. Devant le jury : 1. présentez le contenu du document (5 à 10 minutes) ; 2. développez un point de vue argumenté sur la question « Les recommandations algorithmiques appauvrissent-elles notre vie culturelle ? » (10 minutes environ) ; 3. débattez avec le jury (10 minutes environ).",
+    preparation: 60,
+    parole: 30,
+    support: {
+      nature: "audio",
+      titre: "Extrait d’une émission de radio",
+      ecoutesMax: 2,
+      contenu:
+        "Journaliste : Vous publiez une enquête sur la manière dont nous choisissons nos livres, nos films, nos musiques. Votre constat est plutôt sombre, non ?\nSociologue : Sombre, je ne dirais pas cela. Disons plutôt qu’il est ambivalent. Jamais nous n’avons eu accès à autant d’œuvres, et pourtant les enquêtes montrent une concentration croissante des écoutes et des lectures sur un petit nombre de titres. Les plateformes nous recommandent ce que des personnes qui nous ressemblent ont déjà aimé. C’est efficace, c’est confortable, mais cela tend à nous enfermer dans nos habitudes.\nJournaliste : Les plateformes répondent qu’elles font découvrir des artistes inconnus…\nSociologue : Et ce n’est pas faux ! Certains jeunes musiciens ont trouvé leur public grâce à une playlist. Mais la découverte reste encadrée : on vous propose de l’inattendu à condition qu’il ne vous dépayse pas trop. Ce que j’appelle la sérendipité, la rencontre fortuite avec une œuvre qui vous déroute, devient rare. Or c’est souvent elle qui nous transforme.\nJournaliste : Faut-il alors réguler ces algorithmes ?\nSociologue : Exiger davantage de transparence, certainement : chacun devrait savoir pourquoi on lui propose telle œuvre plutôt que telle autre. Mais je crois surtout à la médiation humaine. Le libraire, la bibliothécaire, le disquaire, le professeur ont un rôle irremplaçable : ils nous recommandent parfois ce que nous n’aurions jamais choisi, et c’est précisément pour cela qu’ils comptent.",
+    },
+    points: [
+      "Présentation fidèle et organisée du document : thèse, nuances, propositions",
+      "Problématique claire et plan annoncé pour le point de vue",
+      "Arguments personnels, nuancés et illustrés d’exemples précis",
+      "Réponses développées aux objections du jury, en défendant ou en ajustant sa position",
+      "Lexique riche et précis, syntaxe complexe maîtrisée",
+      "Discours fluide, intonation et rythme adaptés",
+    ],
+    aide: [
+      "Le document donne la parole à une sociologue qui…",
+      "Selon elle, l’abondance de l’offre va de pair avec…",
+      "On peut certes objecter que…, mais il n’en demeure pas moins que…",
+      "Je nuancerais toutefois votre remarque : …",
+    ],
+  },
+  {
+    id: "eb-c2-1-pe",
+    type: "production",
+    titre: "DALF C2 blanc 1 — compréhension et production écrites",
+    niveau: "C2",
+    competence: "PE",
+    examens: ["dalf"],
+    theme: "Travail et société",
+    duree: 210,
+    consigne: "Lisez le dossier. Pour la rubrique « Débats » d’un magazine culturel, vous rédigez un article argumenté intitulé « Faut-il réapprendre la lenteur ? ». Vous vous appuyez sur les documents du dossier, sans les résumer ni les citer longuement, et vous prenez clairement position (700 mots minimum).",
+    motsMin: 700,
+    motsMax: 1000,
+    documents: [
+      {
+        titre: "Document 1 — Extrait d’un essai",
+        texte: "Nous avons gagné du temps comme jamais : le train, le courriel, le paiement sans contact nous épargnent chaque jour des heures d’attente. Pourtant, rien n’est plus répandu que le sentiment d’en manquer. Le paradoxe n’est qu’apparent. Chaque gain de vitesse, au lieu de nous libérer, élargit le nombre de tâches que nous jugeons possibles, donc nécessaires. Celui qui pouvait écrire trois lettres par jour en reçoit aujourd’hui cent courriels. L’accélération ne touche pas seulement nos techniques ; elle transforme notre rapport au monde, que nous parcourons sans jamais nous y arrêter.",
+      },
+      {
+        titre: "Document 2 — Article de presse",
+        texte: "Depuis un an, une entreprise de services lyonnaise a supprimé les réunions du vendredi et interdit l’envoi de messages professionnels après dix-neuf heures. Les résultats surprennent jusqu’à sa direction : les arrêts maladie ont diminué d’un quart et le chiffre d’affaires n’a pas baissé. « Nous avons compris qu’une partie de notre agitation était improductive », reconnaît la directrice des ressources humaines. Les syndicats saluent l’initiative, tout en rappelant que la plupart des salariés, notamment dans le commerce et la logistique, n’ont pas le loisir de choisir leur rythme.",
+      },
+      {
+        titre: "Document 3 — Tribune d’un entrepreneur",
+        texte: "Méfions-nous de l’éloge de la lenteur, qui est souvent un luxe de privilégiés. La rapidité a sauvé des vies : il a fallu moins d’un an pour mettre au point certains vaccins. Elle a aussi rapproché les familles dispersées et ouvert le monde à ceux qui n’en connaissaient que leur village. Le problème n’est pas la vitesse, mais l’usage que nous en faisons. Plutôt que de ralentir, apprenons à choisir : décider de ce qui mérite notre attention est la seule vraie liberté.",
+      },
+    ],
+    grille: [
+      "Texte structuré : titre, introduction avec problématique, développement, conclusion",
+      "Position claire, argumentée et nuancée",
+      "Exploitation des documents sans résumé ni citation longue",
+      "Genre de l’article de débat et registre adapté au lectorat",
+      "Lexique riche et précis, syntaxe complexe maîtrisée",
+    ],
+  },
 
 ];
 
@@ -888,6 +960,27 @@ export const EXAMENS_BLANCS: ExamenBlanc[] = [
       { competence: "PO", nom: "Production orale", duree: 90, activites: ["eb-c1-1-po"] },
     ],
   },
+  {
+    id: "dalf-c2-1",
+    titre: "DALF C2 — examen blanc 1",
+    examen: "dalf",
+    niveau: "C2",
+    theme: "Le temps et l’attention",
+    epreuves: [
+      { competence: "PO", nom: "Compréhension et production orales", duree: 90, sur: 50, activites: ["eb-c2-1-po"] },
+      { competence: "PE", nom: "Compréhension et production écrites", duree: 210, sur: 50, activites: ["eb-c2-1-pe"] },
+    ],
+  },
 ];
+
+/** Points de l’épreuve et note éliminatoire (un cinquième des points). */
+export const surEpreuve = (ep: EpreuveBlanche) => ep.sur ?? 25;
+export const seuilEpreuve = (ep: EpreuveBlanche) => surEpreuve(ep) / 5;
+
+/** Règle de réussite de l’examen blanc, en une phrase. */
+export function regleExamen(eb: ExamenBlanc): string {
+  const sur = surEpreuve(eb.epreuves[0]);
+  return `Chaque épreuve est notée sur ${sur}. Le diplôme est obtenu avec au moins 50/100 et au minimum ${sur / 5}/${sur} dans chaque épreuve.`;
+}
 
 export const examenBlanc = (id: string) => EXAMENS_BLANCS.find((e) => e.id === id);
