@@ -334,10 +334,16 @@ for (const { chemin, texte } of textesDuContenu())
       erreurs.push(`DALF C2 blanc : réussite à 50/100 avec au moins 10/50 par épreuve (${n1.total}, ${n1.reussi} ; ${n2.total}, ${n2.reussi})`);
   }
   {
-    // DELF A1, exercice 2 : grille officielle de 2022 (0 ; 0,5 ; 2 ; 3 par critère, 19 mots ou moins = manque de matière).
+    // DELF A1, exercice 2 : grille officielle de 2022 fournie par Edwin (0 ; 0,5 ; 2 ; 3 par critère, 19 mots ou moins = manque de matière).
     const pe = GRILLES_OFFICIELLES.find((g) => g.id === "delf-a1-pe")!;
     if (pe.sur !== 15 || pe.criteres.some((c) => c.points!.join() !== "0,0.5,2,3") || pe.anomalies!.find((x) => x.id === "manque-matiere")!.motsAuPlus !== 19)
       erreurs.push("DELF A1, exercice 2 : points ou seuil de mots différents de la grille officielle");
+    // DELF A1, production orale : grille officielle de 2022 (fournie par Edwin le 19 décembre 2026).
+    const po = GRILLES_OFFICIELLES.find((g) => g.id === "delf-a1-po")!;
+    const attendu = "tache-entretien:0,1,2.5,4|tache-echange:0,1,2.5,4|tache-dialogue:0,1,2.5,4|lexique:0,1,3,5|morphosyntaxe:0,1,2.5,4|phonologie:0,1,2.5,4";
+    if (po.sur !== 25 || po.criteres.map((c) => `${c.id}:${c.points!.join()}`).join("|") !== attendu
+      || !po.criteres[0].intitule.includes("(1 minute environ)") || !po.criteres[1].intitule.includes("(2 minutes environ)") || !po.criteres[2].intitule.includes("(2 minutes environ)"))
+      erreurs.push("DELF A1, production orale : critères ou points différents de la grille officielle");
     // DALF C2, hors-sujet complet : 0 aussi à l’adéquation sociolinguistique (décision d’Edwin, 19 décembre 2026).
     const c2 = GRILLES_OFFICIELLES.find((g) => g.id === "dalf-c2-pe")!.anomalies!.find((x) => x.id === "hors-sujet-complet")!;
     if (c2.zero!.join() !== "realisation,coherence,adequation") erreurs.push("DALF C2 : hors-sujet complet, 0 à la réalisation, à la cohérence et à l’adéquation");
