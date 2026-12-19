@@ -8,6 +8,7 @@ import { EXAMENS_BLANCS, surEpreuve } from "../src/data/examensBlancs.ts";
 import { noterExamen, poidsEpreuve } from "../src/lib/notation.ts";
 import { THEMES, idQuizLexique } from "../src/data/themes.ts";
 import { PISTES_PROF } from "../src/data/fiches2.ts";
+import { ORDRE_PROGRAMME } from "../src/data/fiches3.ts";
 import { TEST_NIVEAU, estimerNiveau } from "../src/data/testNiveau.ts";
 import { planLocal, prochaineEtape, resoudreRef, suggestions } from "../src/lib/plan.ts";
 import { rechercher } from "../src/lib/recherche.ts";
@@ -81,6 +82,17 @@ for (const n of NIVEAUX_CECRL)
     if (f.activites.length < 10) erreurs.push(`Fiche ${f.id} : ${f.activites.length} activité(s), au moins 10 attendues`);
     if (new Set(f.activites).size !== f.activites.length) erreurs.push(`Fiche ${f.id} : activité en double`);
   }
+
+// Programme par niveau : l’ordre de progression nomme chaque fiche du niveau une seule fois, et chaque fiche a un domaine.
+for (const n of NIVEAUX_CECRL) {
+  const ordre = ORDRE_PROGRAMME[n.niveau];
+  if (!ordre) continue;
+  const ids = n.fiches.map((f) => f.id);
+  for (const id of ordre) if (!ids.includes(id)) erreurs.push(`Ordre du programme ${n.niveau} : fiche inconnue ${id}`);
+  for (const id of ids) if (!ordre.includes(id)) erreurs.push(`Ordre du programme ${n.niveau} : fiche ${id} absente`);
+  if (new Set(ordre).size !== ordre.length) erreurs.push(`Ordre du programme ${n.niveau} : fiche en double`);
+  for (const f of n.fiches) if (!f.domaine) erreurs.push(`Fiche ${f.id} : domaine manquant`);
+}
 
 // Couverture DELF et DALF : au moins 10 activités d’entraînement par niveau et par compétence
 for (const [examen, niveaux] of [["delf", ["A1", "A2", "B1", "B2"]], ["dalf", ["C1", "C2"]]] as const)

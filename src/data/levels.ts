@@ -2,6 +2,8 @@ import type { Competence, ExamId, Niveau } from "../lib/types";
 import { FICHES_SUP } from "./fiches2.ts";
 import { LIENS_FICHES } from "./activites3.ts";
 import { LIENS_FICHES_LANGUE } from "./activites4.ts";
+import { DOMAINE_FICHES_EXISTANTES, FICHES_PROGRAMME, ORDRE_PROGRAMME, type Domaine } from "./fiches3.ts";
+import { LIENS_PROGRAMME } from "./activites5.ts";
 
 export interface FichePedagogique {
   id: string;
@@ -16,6 +18,8 @@ export interface FichePedagogique {
   exemples: string[];
   aRetenir: string[];
   piege: string;
+  /** Domaine du programme (communiquer, grammaire, lexique, phonétique, stratégies d’examen). */
+  domaine?: Domaine;
   /** Activités de la banque qui entraînent ce point. */
   activites: string[];
 }
@@ -47,8 +51,8 @@ export const NIVEAUX_CECRL: FicheNiveau[] = [
       PO: ["Se présenter, parler de sa famille", "Demander et donner un prix, une heure, un chemin simple"],
     },
     themes: ["Identité et présentation", "Famille", "Nombres, dates, heures", "Courses et achats", "Ville et transports"],
-    grammaire: ["Présent de être, avoir, s’appeler et des verbes en -er", "Articles définis et indéfinis", "Masculin et féminin, singulier et pluriel", "Négation ne… pas", "Questions simples (est-ce que, quel)"],
-    lexique: ["Pays et nationalités", "Professions", "Jours, mois, couleurs", "Aliments courants"],
+    grammaire: ["Présent de être, avoir, s’appeler et des verbes en -er", "Présent de aller, venir, faire, prendre, vouloir, pouvoir, devoir", "Verbes pronominaux", "Articles définis, indéfinis et partitifs ; quantités", "Masculin et féminin, singulier et pluriel", "Possessifs et démonstratifs", "C’est, il est, il y a", "Négation ne… pas, ne… jamais", "Questions simples (est-ce que, quel, mots interrogatifs)", "Prépositions de lieu (villes, pays, localisation)", "Impératif"],
+    lexique: ["Salutations et formules de politesse", "Pays et nationalités", "Professions", "Nombres, date et heure", "Famille", "Activités quotidiennes et loisirs", "Aliments, commerces et achats", "Vêtements et couleurs", "Ville et itinéraire"],
     examens: [{ id: "delf", label: "DELF A1" }, { id: "tcf", label: "TCF (score A1)" }, { id: "ccip", label: "DFP A1" }],
     fiches: [
       {
@@ -379,9 +383,17 @@ export const NIVEAUX_CECRL: FicheNiveau[] = [
 
 // Fiches complémentaires (fiches2.ts), rangées à la suite des fiches de chaque niveau.
 for (const n of NIVEAUX_CECRL) n.fiches.push(...FICHES_SUP.filter((f) => f.niveau === n.niveau));
-// Activités de la banque élargie (activites3.ts) rattachées à chaque fiche, sans doublon.
+// Programme complet (fiches3.ts), puis classement dans l’ordre de progression conseillé.
+for (const n of NIVEAUX_CECRL) {
+  n.fiches.push(...FICHES_PROGRAMME.filter((f) => f.niveau === n.niveau));
+  const ordre = ORDRE_PROGRAMME[n.niveau] ?? [];
+  const rang = (id: string) => (ordre.includes(id) ? ordre.indexOf(id) : ordre.length);
+  n.fiches.sort((a, b) => rang(a.id) - rang(b.id));
+}
+// Activités de la banque élargie rattachées à chaque fiche, sans doublon ; domaine des fiches existantes.
 for (const n of NIVEAUX_CECRL) for (const f of n.fiches) {
-  for (const id of [...(LIENS_FICHES[f.id] ?? []), ...(LIENS_FICHES_LANGUE[f.id] ?? [])]) if (!f.activites.includes(id)) f.activites.push(id);
+  f.domaine ??= DOMAINE_FICHES_EXISTANTES[f.id];
+  for (const id of [...(LIENS_FICHES[f.id] ?? []), ...(LIENS_FICHES_LANGUE[f.id] ?? []), ...(LIENS_PROGRAMME[f.id] ?? [])]) if (!f.activites.includes(id)) f.activites.push(id);
 }
 
 export const niveau = (n: string) => NIVEAUX_CECRL.find((x) => x.niveau === n);

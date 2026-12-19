@@ -344,6 +344,7 @@ export const PARTIES_ORALES: Readonly<Record<string, { partie: string; linguisti
   "a1-po-billet-train": { partie: "dialogue", linguistique: "partie" },
   "a1-po-location-velo": { partie: "dialogue", linguistique: "partie" },
   "a1-po-restaurant": { partie: "dialogue", linguistique: "partie" },
+  "a1-po-demander-chemin": { partie: "dialogue", linguistique: "partie" },
   "a2-po-monologue": { partie: "monologue", linguistique: "partie" },
   "a2-po-reservation": { partie: "interaction", linguistique: "partie" },
   "a2-po-entretien-parcours": { partie: "entretien", linguistique: "partie" },

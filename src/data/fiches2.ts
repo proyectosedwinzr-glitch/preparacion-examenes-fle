@@ -1,4 +1,5 @@
 import type { FichePedagogique } from "./levels";
+import { PISTES_PROGRAMME } from "./fiches3.ts";
 
 /** Fiches pédagogiques complémentaires (trois par niveau), fusionnées dans NIVEAUX_CECRL. */
 export const FICHES_SUP: FichePedagogique[] = [
@@ -476,6 +477,7 @@ export const FICHES_SUP: FichePedagogique[] = [
 
 /** Pistes d’exploitation en classe, visibles par le professeur sous chaque fiche. */
 export const PISTES_PROF: Record<string, string> = {
+  ...PISTES_PROGRAMME,
   "a1-se-presenter": "Chaîne de présentations : chacun présente son voisin à la troisième personne. Faire remarquer la différence à l’oral entre « ils ont » et « ils sont ».",
   "a1-articles": "Partir d’images de courses : « Qu’est-ce qu’il y a dans le panier ? » (indéfini), puis « Tu aimes… ? » (défini). Insister sur « pas de ».",
   "a1-questions": "Jeu de l’interview : à partir de cartes-réponses (« À Lima. », « 25 ans. »), les élèves retrouvent la question. Corriger l’intonation montante.",

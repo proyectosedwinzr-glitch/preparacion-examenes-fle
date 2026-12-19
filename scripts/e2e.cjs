@@ -150,6 +150,12 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.goto(URL + "#/fiche/b1-conditionnel");
   ok(await page.getByText(/activités? faites? sur \d+/).first().isVisible(), "fiche : l’élève voit combien d’activités il a faites");
   ok(await page.getByRole("link", { name: /^(Commencer|Continuer)$/ }).first().isVisible(), "fiche : un bouton mène à la prochaine activité à faire");
+  ok(await page.getByText(/^Fiche \d+ sur \d+$/).first().isVisible(), "fiche : position dans le programme du niveau, avec fiche précédente et suivante");
+  await page.goto(URL + "#/niveaux/A1");
+  await voir("numérotées dans l’ordre conseillé", "niveau : fiches dans l’ordre de progression, filtrables par domaine");
+  await page.getByRole("button", { name: "Phonétique et orthographe" }).click();
+  ok(await page.getByText("L’alphabet, les accents et les sons du français").first().isVisible(), "niveau : le filtre par domaine affiche la fiche de phonétique");
+  ok(await page.getByText(/\d+ \/ \d+ activités faites/).first().isVisible(), "niveau : l’élève voit son avancement dans chaque fiche");
   await page.goto(URL + "#/revisions/a1-famille");
   await voir("S’entraîner sur ce thème", "révision thématique : liste d’activités d’entraînement avec la progression de l’élève");
 

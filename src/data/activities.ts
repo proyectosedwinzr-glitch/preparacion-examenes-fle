@@ -4,6 +4,7 @@ import { ACTIVITES_SUP } from "./activites2.ts";
 import { ACTIVITES_A1_PLUS, ACTIVITES_A2_PLUS, ACTIVITES_B1_PLUS, ACTIVITES_B2_PLUS, ACTIVITES_C1_PLUS, ACTIVITES_C2_PLUS } from "./activites3.ts";
 import { LANGUE_A1, LANGUE_A2, LANGUE_B1, LANGUE_B2, LANGUE_C1, LANGUE_C2, ACTIVITES_THEMES_PLUS, ACTIVITES_TEF, ACTIVITES_DFP, ACTIVITES_DFP_B2, ACTIVITES_DFP_A2_C1, ACTIVITES_TCF } from "./activites4.ts";
 import { activitesLexique } from "./themes.ts";
+import { ACTIVITES_PROGRAMME } from "./activites5.ts";
 
 export interface ItemQCM {
   q: string;
@@ -750,7 +751,7 @@ export function definirActivitesPerso(liste: Activite[]) {
 export const activitesPerso = (): Activite[] => [...PERSO.values()];
 
 /** Banque complète : activités thématiques + épreuves des examens blancs. */
-export const ACTIVITES: Activite[] = [...ACTIVITES_BASE, ...ACTIVITES_SUP, ...ACTIVITES_A1_PLUS, ...ACTIVITES_A2_PLUS, ...ACTIVITES_B1_PLUS, ...ACTIVITES_B2_PLUS, ...ACTIVITES_C1_PLUS, ...ACTIVITES_C2_PLUS, ...LANGUE_A1, ...LANGUE_A2, ...LANGUE_B1, ...LANGUE_B2, ...LANGUE_C1, ...LANGUE_C2, ...ACTIVITES_THEMES_PLUS, ...ACTIVITES_TEF, ...ACTIVITES_DFP, ...ACTIVITES_DFP_B2, ...ACTIVITES_DFP_A2_C1, ...ACTIVITES_TCF, ...activitesLexique(), ...ACTIVITES_EB];
+export const ACTIVITES: Activite[] = [...ACTIVITES_BASE, ...ACTIVITES_SUP, ...ACTIVITES_A1_PLUS, ...ACTIVITES_A2_PLUS, ...ACTIVITES_B1_PLUS, ...ACTIVITES_B2_PLUS, ...ACTIVITES_C1_PLUS, ...ACTIVITES_C2_PLUS, ...LANGUE_A1, ...LANGUE_A2, ...LANGUE_B1, ...LANGUE_B2, ...LANGUE_C1, ...LANGUE_C2, ...ACTIVITES_THEMES_PLUS, ...ACTIVITES_TEF, ...ACTIVITES_DFP, ...ACTIVITES_DFP_B2, ...ACTIVITES_DFP_A2_C1, ...ACTIVITES_TCF, ...ACTIVITES_PROGRAMME, ...activitesLexique(), ...ACTIVITES_EB];
 
 export const activiteBanque = (id: string) => ACTIVITES.find((a) => a.id === id);
 export const activite = (id: string): Activite | undefined => PERSO.get(id) ?? activiteBanque(id);

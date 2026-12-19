@@ -6,7 +6,9 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { textesDuContenu } from "./textes.ts";
 
-const textes = textesDuContenu().map((t) => ({ ...t, texte: t.texte.replace(/\s+/g, " ") }));
+// Les transcriptions phonétiques entre crochets ([ʒe], [lezami], [ga]) ne sont pas des mots : on les retire.
+const PHONETIQUE = /\[(?=[^\]]*[ɑɔɛəʁʃʒœøɲŋɥ̃ː])[^\]\s]*\]|\[[a-z]{1,10}\]/g;
+const textes = textesDuContenu().map((t) => ({ ...t, texte: t.texte.replace(/\s+/g, " ").replace(PHONETIQUE, " ") }));
 
 const exceptions = new Set(
   readFileSync(new URL("./orthographe-exceptions.txt", import.meta.url), "utf8")

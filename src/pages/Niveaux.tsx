@@ -7,6 +7,8 @@ import { COMPETENCES } from "../lib/types";
 import { useProfil } from "../lib/hooks";
 import { Badge, BadgeComp, T } from "../components/ui";
 import Entrainement from "../components/Entrainement";
+import FichesNiveau from "../components/FichesNiveau";
+import { DOMAINES } from "../data/fiches3";
 
 export default function Niveaux({ niveau, fiche }: { niveau?: string; fiche?: string }) {
   if (fiche) {
@@ -61,18 +63,7 @@ export default function Niveaux({ niveau, fiche }: { niveau?: string; fiche?: st
             <section className="carte"><h2>Grammaire</h2><ul>{n.grammaire.map((t) => <li key={t}><T>{t}</T></li>)}</ul></section>
             <section className="carte"><h2>Lexique</h2><ul>{n.lexique.map((t) => <li key={t}>{t}</li>)}</ul></section>
           </div>
-          <section className="carte">
-            <h2>Fiches pédagogiques {n.niveau}</h2>
-            <div className="grille-cartes">
-              {n.fiches.map((f) => (
-                <a key={f.id} className="mini-carte" href={`#/fiche/${f.id}`}>
-                  <div><BadgeComp c={f.competence} /></div>
-                  <b><T>{f.titre}</T></b>
-                  <span className="petit"><T>{f.objectif}</T></span>
-                </a>
-              ))}
-            </div>
-          </section>
+          <FichesNiveau n={n} />
           <section className="carte">
             <h2>Révisions thématiques {n.niveau}</h2>
             <div className="grille-cartes">
@@ -101,7 +92,7 @@ function Fiche({ f }: { f: FichePedagogique }) {
     <article className="pile fiche">
       <a href={`#/niveaux/${f.niveau}`} className="retour">← Niveau {f.niveau}</a>
       <header>
-        <div className="badges"><Badge>{f.niveau}</Badge> <BadgeComp c={f.competence} /></div>
+        <div className="badges"><Badge>{f.niveau}</Badge> <BadgeComp c={f.competence} />{f.domaine && <Badge ton="info">{DOMAINES[f.domaine]}</Badge>}</div>
         <h1><T>{f.titre}</T></h1>
         <p className="objectif-fiche"><b>Objectif : </b><T>{f.objectif}</T></p>
       </header>
@@ -129,7 +120,24 @@ function Fiche({ f }: { f: FichePedagogique }) {
         <section className="carte encadre-piege"><h2>Piège fréquent</h2><p><T>{f.piege}</T></p></section>
       </div>
       <Entrainement activites={f.activites.map((id) => activite(id)).filter((a) => a !== undefined)} niveau={f.niveau} />
+      <SuiteFiches f={f} />
     </article>
   );
 }
 
+
+/** Fiche précédente et fiche suivante dans l’ordre de progression du niveau. */
+function SuiteFiches({ f }: { f: FichePedagogique }) {
+  const fiches = trouverNiveau(f.niveau)?.fiches ?? [];
+  const i = fiches.findIndex((x) => x.id === f.id);
+  const avant = i > 0 ? fiches[i - 1] : undefined;
+  const apres = i >= 0 && i < fiches.length - 1 ? fiches[i + 1] : undefined;
+  if (!avant && !apres) return null;
+  return (
+    <nav className="actions" aria-label="Fiches du niveau">
+      {avant && <a className="lien-fleche" href={`#/fiche/${avant.id}`}>← <T>{avant.titre}</T></a>}
+      <span className="petit">Fiche {i + 1} sur {fiches.length}</span>
+      {apres && <a className="lien-fleche" href={`#/fiche/${apres.id}`}><T>{apres.titre}</T> →</a>}
+    </nav>
+  );
+}

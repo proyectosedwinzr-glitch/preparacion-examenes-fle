@@ -10,9 +10,11 @@ import { TEST_NIVEAU } from "../src/data/testNiveau.ts";
 import { GRILLES_OFFICIELLES, type GrilleOfficielle } from "../src/data/grillesOfficielles.ts";
 import { NOUVEAUTES_A_RELIRE as NOUV3 } from "../src/data/activites3.ts";
 import { NOUVEAUTES_LANGUE } from "../src/data/activites4.ts";
+import { NOUVEAUTES_PROGRAMME } from "../src/data/activites5.ts";
+import { FICHES_A_RELIRE } from "../src/data/fiches3.ts";
 // Exercices générés à partir du lexique des révisions (nouveaux en décembre 2026) : sens et exemples à compléter.
 const GENERES = ACTIVITES.filter((a) => a.id.startsWith("lexique-sens-") || a.id.startsWith("lexique-phrases-")).map((a) => a.id);
-const NOUVEAUTES_A_RELIRE = new Set([...NOUV3, ...NOUVEAUTES_LANGUE, ...GENERES]);
+const NOUVEAUTES_A_RELIRE = new Set([...NOUV3, ...NOUVEAUTES_LANGUE, ...NOUVEAUTES_PROGRAMME, ...GENERES, ...FICHES_A_RELIRE]);
 
 const sortie = process.argv[2] ?? "revision.html";
 const e = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -66,7 +68,7 @@ const niveaux = NIVEAUX_CECRL.map(
   <div class="trois"><div><p class="etiquette">Thèmes</p>${ul(n.themes)}</div><div><p class="etiquette">Grammaire</p>${ul(n.grammaire)}</div><div><p class="etiquette">Lexique</p>${ul(n.lexique)}</div></div>
   ${n.fiches
     .map(
-      (f) => `<article class="item" id="${f.id}"><header class="item-tete"><span class="ref">${f.id}</span><h4>${typo(f.titre)}</h4><p class="meta"><span class="comp c-${f.competence}">${f.competence}</span> Objectif : ${typo(f.objectif)}</p></header>
+      (f) => `<article class="item" id="${f.id}"><header class="item-tete"><span class="ref">${f.id}${FICHES_A_RELIRE.has(f.id) ? ' <span class="nouveau">nouveau · à relire</span>' : ""}</span><h4>${typo(f.titre)}</h4><p class="meta"><span class="comp c-${f.competence}">${f.competence}</span> Objectif : ${typo(f.objectif)}</p></header>
       ${f.explication.map((x) => `<p>${typo(x)}</p>`).join("")}
       ${f.tableau ? `<div class="tab"><table><thead><tr>${f.tableau[0].map((c) => `<th>${typo(c)}</th>`).join("")}</tr></thead><tbody>${f.tableau.slice(1).map((l) => `<tr>${l.map((c) => `<td>${typo(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
       ${PISTES_PROF[f.id] ? `<p class="etiquette">Piste pour le professeur</p><p>${typo(PISTES_PROF[f.id])}</p>` : ""}<p class="etiquette">Exemples</p>${ul(f.exemples)}<div class="deux"><div><p class="etiquette">À retenir</p>${ul(f.aRetenir)}</div><div><p class="etiquette">Piège fréquent</p><p>${typo(f.piege)}</p></div></div>

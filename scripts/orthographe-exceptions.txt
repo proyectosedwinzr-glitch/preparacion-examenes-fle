@@ -100,3 +100,54 @@ Livrolib
 ComptaFacile
 Duval        # noms de personnages (sujets DFP C1)
 Haddad
+Andrés       # prénoms et noms de personnages (programme A1)
+Sofía
+Pérez
+Rodríguez
+Tomás
+Yuki
+Ortega
+Jae-won
+Tisséo       # nom du réseau de transports de Toulouse
+Hortega      # graphies fautives proposées comme distracteurs (épeler un nom)
+Ortéga
+Mercié
+Mersier
+Kym
+Khim
+emme         # noms de lettres épelées (alphabet)
+cé
+gé
+ka
+ya
+Am           # graphies des voyelles nasales (an, am, en, em, in, im, ain, ein, on, om)
+Om
+em
+im
+ein
+ê            # lettre accentuée isolée (accents)
+caf          # début de mot devant un blanc d’exercice (caf___, fran___ais, gar___on)
+fran
+gar
+vendeure     # formes fautives proposées comme pièges (féminin des professions, conjugaisons, couleurs, nombres)
+vendrice
+acteuse
+actrise
+infirmeuse
+infirmiste
+journalistesse
+journalistine
+musiciène
+musiciene
+boulangeuse
+faisez
+faitons
+faisent
+allent
+prendez
+prennez
+viennons
+blance
+violete
+grisse
+neuvante
