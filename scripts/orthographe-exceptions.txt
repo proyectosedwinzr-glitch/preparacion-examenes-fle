@@ -22,3 +22,4 @@ résolvation  # nom inventé, cité comme erreur à éviter
 convainquant # participe présent, confondu avec l’adjectif « convaincant »
 convainquants
 convainquantes
+Diallo  # nom de famille (activité a2-co-agence-immobiliere)

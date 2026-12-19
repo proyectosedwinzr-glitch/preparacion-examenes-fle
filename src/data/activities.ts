@@ -1,7 +1,7 @@
 import type { Competence, ExamId, Niveau } from "../lib/types";
 import { ACTIVITES_EB } from "./examensBlancs.ts";
 import { ACTIVITES_SUP } from "./activites2.ts";
-import { ACTIVITES_A1_PLUS } from "./activites3.ts";
+import { ACTIVITES_A1_PLUS, ACTIVITES_A2_PLUS } from "./activites3.ts";
 import { activitesLexique } from "./themes.ts";
 
 export interface ItemQCM {
@@ -749,7 +749,7 @@ export function definirActivitesPerso(liste: Activite[]) {
 export const activitesPerso = (): Activite[] => [...PERSO.values()];
 
 /** Banque complète : activités thématiques + épreuves des examens blancs. */
-export const ACTIVITES: Activite[] = [...ACTIVITES_BASE, ...ACTIVITES_SUP, ...ACTIVITES_A1_PLUS, ...activitesLexique(), ...ACTIVITES_EB];
+export const ACTIVITES: Activite[] = [...ACTIVITES_BASE, ...ACTIVITES_SUP, ...ACTIVITES_A1_PLUS, ...ACTIVITES_A2_PLUS, ...activitesLexique(), ...ACTIVITES_EB];
 
 export const activiteBanque = (id: string) => ACTIVITES.find((a) => a.id === id);
 export const activite = (id: string): Activite | undefined => PERSO.get(id) ?? activiteBanque(id);
