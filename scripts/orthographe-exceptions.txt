@@ -47,3 +47,29 @@ voule
 faise
 S'elle       # faute volontaire : distracteur sur l’élision de si
 Pontevedra   # nom de ville (Espagne)
+modalisée    # linguistique : discours modalisé
+# Fautes volontaires : distracteurs des QCM sur la nominalisation et les formes en -ant
+rouverture
+résolvement
+maintenement
+maintenation
+l'acquérement
+l'acquération
+promouvation
+promouvement
+l'intervenance
+l'intervenement
+concluation
+concluement
+L'augmentement
+l'interdisation
+recyclation
+diminuement
+diminuance
+participement
+participance
+fatiguante
+provenants
+provenante
+différants
+suffoquants
