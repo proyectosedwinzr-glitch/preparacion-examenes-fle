@@ -3785,3 +3785,29 @@ export const NOUVEAUTES_A_RELIRE = new Set([
   "eb-a1-1-co1", "eb-a1-1-co2", "eb-a1-1-ce1", "eb-a1-1-ce2", "eb-a1-1-pe1", "eb-a1-1-pe2", "eb-a1-1-po1", "eb-a1-1-po2", "eb-a1-1-po3",
   "eb-c2-1-po", "eb-c2-1-pe",
 ]);
+
+/**
+ * Activités de la banque élargie rattachées aux fiches pédagogiques (« Pour s’entraîner »),
+ * ajoutées à la suite des activités déjà associées à chaque fiche.
+ */
+export const LIENS_FICHES: Readonly<Record<string, readonly string[]>> = {
+  "a1-se-presenter": ["a1-po-ma-journee", "a1-po-mes-gouts", "a1-po-echange-vacances", "a1-po-echange-quartier", "a1-po-echange-travail", "a1-pe-ma-famille", "a1-co-nouveau-voisin", "a1-pe-fiche-cours"],
+  "a1-questions": ["a1-po-echange-vacances", "a1-po-echange-quartier", "a1-po-echange-travail", "a1-po-billet-train", "a1-po-location-velo", "a1-po-restaurant"],
+  "a1-ecrire-message": ["a1-pe-message-voisin", "a1-pe-ma-ville", "a1-pe-sortie-collegue", "a1-pe-remerciement", "a1-pe-ma-famille", "a1-pe-fiche-mediatheque", "a1-pe-fiche-hotel", "a1-pe-fiche-cours"],
+  "a2-passe-compose": ["a2-pe-recit-week-end-rate", "a2-pe-excuse-absence", "a2-co-souvenir-enfance", "a2-ce-blog-voyage", "a2-po-entretien-parcours"],
+  "a2-comparer": ["a2-pe-changement-vie", "a2-ce-comparer-forfaits", "a2-po-interaction-sortie"],
+  "a2-futur-proche": ["a2-pe-conseils-visite", "a2-po-entretien-parcours"],
+  "a2-inviter-repondre": ["a2-pe-excuse-absence", "a2-pe-felicitations", "a2-pe-demande-information", "a2-pe-reponse-annonce", "a2-po-interaction-sortie", "a2-pe-conseils-visite"],
+  "b1-imparfait-pc": ["a2-pe-ancien-logement", "a2-co-souvenir-enfance", "b1-po-entretien-projets"],
+  "b1-argumenter": ["b1-pe-article-ecrans", "b1-pe-forum-voyage-seul", "b1-po-point-de-vue-teletravail", "b1-po-point-de-vue-benevolat", "b1-po-interaction-ami-projet", "b1-ce-courrier-lecteurs", "b1-co-langues-enfants", "b1-co-velo-ville"],
+  "b1-conditionnel": ["b1-pe-courriel-collegues", "b1-po-interaction-colocataire", "b1-po-interaction-agence"],
+  "b1-lettre-formelle": ["b1-pe-lettre-maire", "b1-pe-courriel-collegues", "b1-po-interaction-agence", "a2-pe-demande-information"],
+  "b2-concession": ["b2-pe-forum-deserts-medicaux", "b2-pe-lettre-direction-lycee", "b2-pe-article-transports-gratuits", "b2-pe-essai-ia-ecole", "b2-pe-article-mode-jetable", "b2-pe-courrier-langues", "b2-ce-tribune-notes", "b2-co-salaires-sport"],
+  "b2-expose-oral": ["b2-po-transports-gratuits", "b2-po-publicite", "b2-po-argent-sport", "b2-po-deconnexion", "b2-po-code-ecole", "b2-po-vols-courts", "b2-po-evaluation-notes"],
+  "c1-synthese": ["c1-pe-synthese-sobriete", "c1-pe-synthese-traduction", "c1-pe-synthese-campagne", "c1-pe-synthese-donnees"],
+  "c1-essai-argumente": ["c1-pe-essai-merite", "c1-pe-essai-temps-libre", "c1-pe-essai-langues", "c1-pe-essai-patrimoine"],
+  "c1-expose-oral": ["c1-po-biodiversite", "c1-po-plateformes", "c1-po-algorithmes-justice", "c1-po-tourisme-memoire", "c1-po-bilinguisme", "c1-po-generations", "c1-po-sciences-participatives", "c1-po-sobriete"],
+  "c2-modalisation": ["c2-pe-tribune-progres", "c2-pe-lettre-ouverte-experts", "c2-pe-editorial-gratuite", "c2-pe-article-echec", "c2-ce-expertise", "c2-ce-confiance"],
+  "c2-oral-compte-rendu": ["c2-po-progres", "c2-po-langue-egalite", "c2-po-desobeissance", "c2-po-memoire", "c2-po-bonheur-travail", "c2-po-roman", "c2-po-humour", "c2-po-patrimoine"],
+  "c2-registres": ["c2-pe-discours-langue", "c2-pe-rapport-patrimoine", "c2-pe-essai-humour", "c2-ce-humour"],
+};
