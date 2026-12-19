@@ -138,6 +138,8 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   const vocEleve = (await page.locator(".bilan-cartes").textContent()).replace(/[\u00a0\u202f]/g, " ");
   ok(vocEleve.includes("Le travail") && vocEleve.includes("1 / 8 mots acquis · 1 mot à revoir aujourd’hui") && vocEleve.includes("Mots qui résistent : le stage") && vocEleve.includes("L’environnement"),
     "progrès : vocabulaire des cartes, thème par thème (mots acquis, à revoir, qui résistent)");
+  await voir("Fiches pédagogiques", "progrès : avancement par fiche pédagogique et par révision thématique");
+  await voir(/Entraînement au DELF/, "progrès : activités faites pour l’examen visé, par compétence");
   await page.getByRole("button", { name: "Créer mon plan" }).click();
   await voir("Semaine 1 : comprendre et pratiquer", "plan d’amélioration créé");
   ok((await page.locator(".lien-tache").count()) >= 3, "chaque tâche du plan renvoie à une fiche, une révision, une activité ou un examen blanc");

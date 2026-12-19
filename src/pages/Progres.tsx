@@ -17,6 +17,7 @@ import { activite } from "../data/activities";
 import { EXAMENS } from "../data/exams";
 import { EXAMENS_BLANCS } from "../data/examensBlancs";
 import { ResultatExamen } from "./ExamensBlancs";
+import Couverture from "../components/Couverture";
 
 /** Production (écrite ou orale) que le professeur n’a pas encore corrigée : ni commentaire, ni note, ni grille. */
 const aCorriger = (t: Tentative) => (t.competence === "PE" || t.competence === "PO") && t.commentaireProf == null && t.noteProf == null && t.grilleProf == null;
@@ -103,6 +104,7 @@ export default function Progres({ eleveId, nomEleve, examenVise }: { eleveId: st
             </section>
           </div>
           <Courbe ts={liste} />
+          <Couverture ts={liste} examenVise={examenVise} />
         </>
       )}
 
