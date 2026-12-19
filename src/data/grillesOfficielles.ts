@@ -378,4 +378,12 @@ export const EXERCICES_DALF_C1: Readonly<Record<string, "dalf-c1-synthese" | "da
   "eb-c1-1-pe1": "dalf-c1-synthese",
   "c1-pe-essai": "dalf-c1-essai",
   "eb-c1-1-pe2": "dalf-c1-essai",
+  "c1-pe-synthese-sobriete": "dalf-c1-synthese",
+  "c1-pe-synthese-traduction": "dalf-c1-synthese",
+  "c1-pe-synthese-campagne": "dalf-c1-synthese",
+  "c1-pe-synthese-donnees": "dalf-c1-synthese",
+  "c1-pe-essai-merite": "dalf-c1-essai",
+  "c1-pe-essai-temps-libre": "dalf-c1-essai",
+  "c1-pe-essai-langues": "dalf-c1-essai",
+  "c1-pe-essai-patrimoine": "dalf-c1-essai",
 };
