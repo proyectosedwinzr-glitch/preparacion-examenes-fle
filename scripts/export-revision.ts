@@ -8,6 +8,7 @@ import { PISTES_PROF } from "../src/data/fiches2.ts";
 import { THEMES } from "../src/data/themes.ts";
 import { TEST_NIVEAU } from "../src/data/testNiveau.ts";
 import { GRILLES_OFFICIELLES, type GrilleOfficielle } from "../src/data/grillesOfficielles.ts";
+import { NOUVEAUTES_A_RELIRE } from "../src/data/activites3.ts";
 
 const sortie = process.argv[2] ?? "revision.html";
 const e = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -19,7 +20,7 @@ const COMP: Record<string, string> = { CO: "Compréhension de l’oral", CE: "Co
 const nomExam = (id: string) => EXAMENS.find((x) => x.id === id)?.nom ?? id;
 
 function activite(a: Activite): string {
-  const tete = `<header class="item-tete"><span class="ref">${a.id}</span><h4>${typo(a.titre)}</h4>
+  const tete = `<header class="item-tete"><span class="ref">${a.id}${NOUVEAUTES_A_RELIRE.has(a.id) ? ' <span class="nouveau">nouveau · à relire</span>' : ""}</span><h4>${typo(a.titre)}</h4>
     <p class="meta"><span class="niv">${a.niveau}</span> <span class="comp c-${a.competence}">${a.competence}</span> ${typo(a.theme)} · ${a.duree} min · ${a.examens.map(nomExam).join(", ")}</p>
     <p class="consigne">${typo(a.consigne)}</p></header>`;
   let corps = "";
@@ -36,6 +37,8 @@ function activite(a: Activite): string {
     if (a.documents) corps += a.documents.map((d) => `<div class="support"><p class="etiquette">${typo(d.titre)}</p>${p(d.texte)}</div>`).join("");
     corps += `<p class="etiquette">Longueur : ${a.motsMin}${a.motsMax ? ` à ${a.motsMax}` : "+"} mots · grille</p>${ul(a.grille)}`;
   } else {
+    if (a.support) corps += `<div class="support"><p class="etiquette">Transcription audio (${a.support.ecoutesMax ?? 2} écoute(s)) — ${typo(a.support.titre)}</p>${p(a.support.contenu)}</div>`;
+    if (a.documents) corps += a.documents.map((d) => `<div class="support"><p class="etiquette">${typo(d.titre)}</p>${p(d.texte)}</div>`).join("");
     corps += `<p class="etiquette">Préparation ${a.preparation} min · parole ${a.parole} min · auto-évaluation</p>${ul(a.points)}<p class="etiquette">Aide proposée</p>${ul(a.aide)}`;
   }
   return `<article class="item" id="${a.id}">${tete}${corps}<p class="avis">Avis du correcteur : ☐ validé ☐ à corriger</p></article>`;
@@ -165,6 +168,7 @@ mark{background:var(--surligne);color:var(--rouge);font-weight:700;padding:0 4px
 .tab{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--trait)}th{color:var(--encre-2);font-weight:700}
 .deux,.trois,.quatre{display:grid;gap:12px}.deux{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.trois{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.quatre{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .deux>*,.trois>*,.quatre>*{min-width:0}
+.nouveau{font:700 11px/1.6 var(--f-texte);color:var(--rouge);border:1px solid var(--rouge);border-radius:999px;padding:0 7px;margin-left:6px;letter-spacing:0}
 .note{font-size:.875rem;color:var(--encre-2);border:1px solid var(--trait);border-radius:8px;padding:10px 12px}
 </style>
 </head>
@@ -178,6 +182,7 @@ mark{background:var(--surligne);color:var(--rouge);font-weight:700;padding:0 4px
 <div><span class="chiffre">${THEMES.length}</span><br>révisions thématiques</div>
 <div><span class="chiffre">${ACTIVITES.length}</span><br>activités · ${nbQ} items à vérifier</div>
 <div><span class="chiffre">${GRILLES_OFFICIELLES.length}</span><br>grilles officielles d’évaluation</div>
+<div><span class="chiffre">${NOUVEAUTES_A_RELIRE.size}</span><br>nouveautés à relire (marquées en rouge)</div>
 </div>
 <p class="note"><b>Ce qu’il faut vérifier.</b> Exactitude des formats d’examen (durées, barèmes) ; niveau réel de chaque texte et de chaque question ; une seule bonne réponse par question et des distracteurs plausibles ; explications justes ; respect de la typographie ; pour chaque grille officielle, critères, niveaux, points et règles comparés au document de l’organisme (les descripteurs détaillés ne sont pas repris). ${typo(AVERTISSEMENT_EXAMENS)}</p>
 <nav class="sommaire" aria-label="Sommaire"><a href="#examens">Examens</a><a href="#revisions">Révisions</a><a href="#test">Test de niveau</a><a href="#grilles">Grilles officielles</a>${NIVEAUX_CECRL.map((n) => `<a href="#niveau-${n.niveau}">Fiches ${n.niveau}</a>`).join("")}${NIVEAUX_CECRL.map((n) => `<a href="#act-${n.niveau}">Activités ${n.niveau}</a>`).join("")}</nav>
