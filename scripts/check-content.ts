@@ -101,6 +101,15 @@ for (const a of ACTIVITES)
   if (a.examens.includes("tef") && (a.competence === "PE" || a.competence === "PO") && !a.titre.startsWith("TEF — section") && !a.id.startsWith("eb-"))
     erreurs.push(`${a.id} : étiquetée TEF sans suivre le format d’une section du TEF`);
 
+// DFP : une activité d’expression étiquetée DFP suit le format d’une activité du diplôme (titre « DFP B1 — … »)
+for (const a of ACTIVITES)
+  if (a.examens.includes("ccip") && (a.competence === "PE" || a.competence === "PO") && !/^DFP (A2|B1|B2|C1) — /.test(a.titre))
+    erreurs.push(`${a.id} : étiquetée DFP sans suivre le format d’une activité du diplôme`);
+for (const c of ["PE", "PO"] as const) {
+  const nb = ACTIVITES.filter((a) => a.examens.includes("ccip") && a.niveau === "B1" && a.competence === c).length;
+  if (nb < 10) erreurs.push(`DFP B1 ${c} : ${nb} sujet(s), au moins 10 attendus`);
+}
+
 // Titres : deux activités d’un même niveau ne portent pas le même titre (l’élève les confondrait)
 const titres = new Set<string>();
 for (const a of ACTIVITES) {
@@ -290,10 +299,12 @@ for (const { chemin, texte } of textesDuContenu())
   if (ids2("eb-b1-1-po3", "delf") !== "tache-point-de-vue,lexique,morphosyntaxe,phonologie" || grilleOfficiellePour(activite("eb-b1-1-po3")!, "delf")?.sur !== 17) erreurs.push("Examen blanc B1, partie 3 : réalisation et critères linguistiques (17 points)");
   if (!grilleOfficiellePour(activite("b1-po-point-de-vue")!, "delf")?.criteres.find((c) => c.id === "lexique")?.groupe.includes("sur cette partie")) erreurs.push("Entraînement à une partie : les critères linguistiques portent sur cette partie");
   if (ids2("b2-po-expose", "delf") !== "tache-monologue,tache-interaction,lexique,morphosyntaxe,phonologie") erreurs.push("DELF B2 : l’oral couvre les deux parties");
-  if (grillesPossibles(activite("b1-pe-reclamation"), "PE").map((g) => g.id).join(",") !== "delf-b1-pe,tcf-ee,dfp-pe") erreurs.push("Grilles possibles : une par examen de l’activité, dans l’ordre");
+  // Activité fictive préparée pour trois examens (la banque n’en contient plus : chaque tâche suit le format de son examen).
+  const multi = { ...activite("b1-pe-reclamation")!, id: "multi-test", examens: ["delf", "tcf", "ccip"] } as Activite;
+  if (grillesPossibles(multi, "PE").map((g) => g.id).join(",") !== "delf-b1-pe,tcf-ee,dfp-pe") erreurs.push("Grilles possibles : une par examen de l’activité, dans l’ordre");
 
   // Grille par défaut : celle déjà remplie, sinon l’examen visé, sinon la première.
-  const possibles = grillesPossibles(activite("b1-pe-reclamation"), "PE");
+  const possibles = grillesPossibles(multi, "PE");
   const gB1 = possibles[0];
   const choix = { realisation: 2, coherence: 3, adequation: 2, lexique: 2, morphosyntaxe: 1 };
   const evB1 = evaluationDe(gB1, appliquer(gB1, choix, new Set()), new Set())!;

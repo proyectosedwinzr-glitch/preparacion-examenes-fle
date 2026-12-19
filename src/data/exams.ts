@@ -219,13 +219,13 @@ export const EXAMENS: FicheExamen[] = [
     usages: [
       "Valoriser des compétences en situation professionnelle : DFP généralistes et de spécialité (affaires, tourisme et hôtellerie, secrétariat, santé, juridique, scientifique et technique, relations internationales…).",
     ],
-    resultat: "Diplôme obtenu selon un seuil global et des minimums par compétence (barème propre à chaque diplôme).",
+    resultat: "Deux séries notées sur 100 : « comprendre et traiter l’information » (CTI, écrit) et « interagir à l’oral » (IO). Réussite : au moins 50 % à chaque série et une moyenne d’au moins 60 % ; mention à partir de 80 % (DFP Affaires).",
     validite: "À vie.",
     epreuves: [
       { competence: "CO", nom: "Compréhension orale", duree: "Selon le diplôme", format: "Documents professionnels : messages, réunions, échanges avec des clients.", evalue: ["Comprendre une situation de travail"] },
       { competence: "CE", nom: "Compréhension écrite", duree: "Selon le diplôme", format: "Courriels, notes, rapports, articles spécialisés.", evalue: ["Extraire et traiter l’information professionnelle"] },
-      { competence: "PE", nom: "Production écrite", duree: "Selon le diplôme", format: "Courriel, lettre commerciale, compte rendu, note de synthèse.", evalue: ["Rédiger un écrit professionnel adapté au destinataire"] },
-      { competence: "PO", nom: "Production orale", duree: "Selon le diplôme", format: "Simulation de situations professionnelles avec l’examinateur.", evalue: ["Interagir avec des collègues ou des clients", "Présenter, négocier, résoudre un problème"] },
+      { competence: "PE", nom: "Production écrite", duree: "Selon le diplôme", format: "Dans la série CTI. DFP Affaires B1 : courriel de réponse (75 à 100 mots environ) et courriel de motivation (120 à 160 mots) ; B2 : note ou rapport, compte rendu, réponse à une réclamation ; C1 : note ou rapport, compte rendu de table ronde, publi-reportage.", evalue: ["Rédiger un écrit professionnel adapté au destinataire"] },
+      { competence: "PO", nom: "Production orale", duree: "Selon le diplôme", format: "Série IO, deux activités face à l’examinateur. DFP Affaires B1 : présenter des candidats et argumenter son choix (préparation 20 min, 5 min), puis présenter un produit à un client (5 min).", evalue: ["Interagir avec des collègues ou des clients", "Présenter, négocier, résoudre un problème"] },
     ],
     exemple: {
       epreuve: "Production écrite B1 (affaires)",

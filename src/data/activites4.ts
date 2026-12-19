@@ -3040,7 +3040,63 @@ export const ACTIVITES_TEF: Activite[] = [
   tefOralB("tef-po-b-cours-cuisine-ligne", "suivre des cours de cuisine en ligne", "Loisirs", "Abonnement à des cours de cuisine en ligne avec des chefs : 200 recettes en vidéo, un nouveau cours chaque semaine. Premier mois offert.", "préfère les vrais cours, écran, abonnement oublié"),
 ];
 
-export const NOUVEAUTES_LANGUE = new Set<string>([...LANGUE_A1, ...LANGUE_A2, ...LANGUE_B1, ...LANGUE_B2, ...LANGUE_C1, ...LANGUE_C2, ...ACTIVITES_THEMES_PLUS, ...ACTIVITES_TEF].map((a) => a.id));
+// ─────────────────────── DFP Affaires B1 ───────────────────────
+// Format vérifié dans la présentation officielle du DFP Affaires (Le français des affaires, CCI Paris
+// Île-de-France, octobre 2025) : CTI, activité 6, courriel de réponse tenant compte d’informations
+// complémentaires (75 à 100 mots environ) ; activité 7, courriel de motivation (120 à 160 mots environ) ;
+// IO, activité 1, présenter le parcours de candidats et argumenter son choix (préparation 20 min, 5 min) ;
+// activité 2, présenter un produit pour convaincre un client potentiel (5 min). Le nombre de mots est indicatif.
+const GRILLE_DFP_COURRIEL = ["Format du courriel professionnel : objet, formules d’appel et de clôture", "Toutes les informations demandées sont transmises", "Informations complémentaires prises en compte", "Registre professionnel, phrases correctes et lexique précis"];
+const GRILLE_DFP_MOTIVATION = ["Format du courriel de motivation : objet, formules, signature", "Intérêt pour le poste ou la mission clairement exprimé", "Compétences et expériences reliées aux besoins de l’entreprise", "Demande d’entretien ou de suite, registre professionnel"];
+const POINTS_DFP_IO1 = ["J’ai présenté le parcours de chaque candidat de façon organisée", "J’ai comparé les candidats selon les besoins du poste", "J’ai annoncé et argumenté mon choix", "J’ai répondu aux questions de la direction", "Posture professionnelle et vouvoiement"];
+const AIDE_DFP_IO1 = ["Je vous présente les deux candidatures retenues pour le poste de…", "Le premier candidat a une solide expérience en…, tandis que…", "Compte tenu des besoins du service, je recommande…", "Son principal atout, c’est…"];
+const POINTS_DFP_IO2 = ["J’ai présenté le produit et ses caractéristiques", "J’ai relié chaque avantage aux besoins du client", "J’ai donné des informations précises (prix, délais, garanties)", "J’ai répondu aux questions et proposé une suite", "Posture professionnelle et vouvoiement"];
+const AIDE_DFP_IO2 = ["Je vous remercie de votre intérêt pour…", "Ce modèle présente trois avantages pour votre entreprise : …", "Concrètement, cela vous permettrait de…", "Je peux vous proposer un essai gratuit d’une semaine."];
+
+const dfpCourriel = (id: string, titre: string, theme: string, consigne: string): Activite => ({
+  id, type: "production", titre: `DFP B1 — ${titre}`, niveau: "B1", competence: "PE", examens: ["ccip"], theme, duree: 20,
+  consigne: `${consigne} (75 à 100 mots environ).`, motsMin: 75, motsMax: 110, grille: GRILLE_DFP_COURRIEL,
+});
+const dfpMotivation = (id: string, titre: string, theme: string, annonce: string): Activite => ({
+  id, type: "production", titre: `DFP B1 — ${titre}`, niveau: "B1", competence: "PE", examens: ["ccip"], theme, duree: 30,
+  consigne: "Vous répondez à cette annonce par un courriel de motivation : vous présentez votre intérêt, vos compétences et votre expérience, et vous demandez un entretien (120 à 160 mots environ).",
+  motsMin: 120, motsMax: 170, documents: [{ titre: "Annonce", texte: annonce }], grille: GRILLE_DFP_MOTIVATION,
+});
+const dfpCandidats = (id: string, titre: string, theme: string, poste: string, a: string, b: string): Activite => ({
+  id, type: "oral", titre: `DFP B1 — ${titre}`, niveau: "B1", competence: "PO", examens: ["ccip"], theme, duree: 25,
+  consigne: `Préparation : 20 minutes ; présentation : 5 minutes. Votre entreprise recrute ${poste}. Vous présentez à la direction (l’examinateur) le parcours des deux candidats retenus, puis vous argumentez votre choix.`,
+  preparation: 20, parole: 5, documents: [{ titre: "Candidat 1", texte: a }, { titre: "Candidat 2", texte: b }], points: POINTS_DFP_IO1, aide: AIDE_DFP_IO1,
+});
+const dfpProduit = (id: string, titre: string, theme: string, produit: string, client: string): Activite => ({
+  id, type: "oral", titre: `DFP B1 — ${titre}`, niveau: "B1", competence: "PO", examens: ["ccip"], theme, duree: 6,
+  consigne: `Présentation : 5 minutes. Vous recevez ${client} (l’examinateur). Vous lui présentez les caractéristiques et les avantages de ce produit pour le convaincre.`,
+  preparation: 0, parole: 5, documents: [{ titre: "Fiche produit", texte: produit }], points: POINTS_DFP_IO2, aide: AIDE_DFP_IO2,
+});
+
+export const ACTIVITES_DFP: Activite[] = [
+  dfpCourriel("dfp-b1-pe-salon", "confirmer une participation à un salon", "Vie de l’entreprise", "Les organisateurs d’un salon professionnel vous demandent de confirmer la participation de votre entreprise. Votre responsable vous transmet ces informations complémentaires : deux personnes viendront au lieu de trois, il faut un stand près de l’entrée et une prise électrique supplémentaire. Vous répondez aux organisateurs"),
+  dfpCourriel("dfp-b1-pe-reunion", "déplacer une réunion", "Vie de l’entreprise", "Un fournisseur vous propose une réunion le mardi 14 à 10 heures. Votre directrice vous informe qu’elle ne sera pas disponible ce jour-là, mais qu’elle pourrait le mercredi 15 l’après-midi, et qu’elle souhaite que le fournisseur apporte ses nouveaux tarifs. Vous répondez au fournisseur"),
+  dfpCourriel("dfp-b1-pe-commande", "répondre à une demande de commande", "Relation client", "Une cliente commande 200 agendas personnalisés pour le 1er décembre. Le service de production vous informe que le délai est possible pour 150 agendas seulement ; les 50 autres pourraient être livrés le 8 décembre, sans frais supplémentaires. Vous répondez à la cliente"),
+  dfpCourriel("dfp-b1-pe-formation", "inscrire des collègues à une formation", "Travail", "Un organisme vous envoie le programme d’une formation à la gestion de projet. Votre responsable vous demande d’inscrire trois collègues, de vérifier si la formation peut avoir lieu dans vos locaux et de demander un devis. Vous répondez à l’organisme"),
+  dfpCourriel("dfp-b1-pe-visite", "organiser la visite d’un client", "Relation client", "Un client étranger annonce sa visite dans votre entreprise la semaine prochaine. Votre directeur vous demande de lui proposer deux dates, de l’informer qu’un interprète sera présent et de lui demander s’il a besoin d’un hôtel. Vous répondez au client"),
+  dfpMotivation("dfp-b1-pe-motiv-assistant", "candidature : assistant commercial", "Travail", "Société d’import-export recherche un(e) assistant(e) commercial(e) bilingue français-espagnol. Missions : suivi des commandes, relation avec les clients d’Amérique latine, organisation de salons. Expérience d’un an minimum. Envoyez votre candidature à rh@exportsud.fr"),
+  dfpMotivation("dfp-b1-pe-motiv-hotel", "candidature : réceptionniste", "Travail", "Hôtel quatre étoiles du centre-ville recrute un(e) réceptionniste pour la saison d’été. Accueil de la clientèle internationale, réservations, gestion des réclamations. Maîtrise de deux langues étrangères souhaitée."),
+  dfpMotivation("dfp-b1-pe-motiv-stage", "candidature : stage en marketing", "Études et projets", "Agence de communication propose un stage de six mois en marketing numérique : animation des réseaux sociaux, rédaction de contenus, analyse des statistiques. Profil : étudiant(e) en commerce ou en communication."),
+  dfpMotivation("dfp-b1-pe-motiv-evenementiel", "candidature : chargé d’événements", "Travail", "Entreprise organisatrice de congrès cherche un(e) chargé(e) d’événements : recherche de lieux, relation avec les prestataires, accueil des participants. Sens de l’organisation et disponibilité exigés."),
+  dfpMotivation("dfp-b1-pe-motiv-mission", "candidature : mission à l’étranger", "Travail", "Notre groupe propose à ses salariés une mission de six mois dans sa filiale de Montréal, au service des achats. Les personnes intéressées adressent un courriel de motivation au service des ressources humaines."),
+  dfpCandidats("dfp-b1-po-cand-commercial", "choisir un commercial", "Travail", "un(e) commercial(e) pour développer les ventes en Afrique de l’Ouest", "Awa Diop, 29 ans. Master de commerce international. Trois ans de vente dans une PME de cosmétiques. Parle français, anglais et wolof. Disponible immédiatement.", "Lucas Ferreira, 41 ans. BTS commerce. Quinze ans de vente dans l’agroalimentaire en France. Parle français et portugais. Disponible dans deux mois."),
+  dfpCandidats("dfp-b1-po-cand-accueil", "choisir un agent d’accueil", "Relation client", "un(e) agent(e) d’accueil pour le siège de l’entreprise", "Inès Martin, 24 ans. Bac professionnel accueil. Deux ans dans un grand hôtel. Très à l’aise avec la clientèle, peu d’expérience des outils informatiques.", "Paul Girard, 35 ans. Dix ans de secrétariat. Excellente maîtrise des logiciels de bureau. Expérience limitée de l’accueil du public."),
+  dfpCandidats("dfp-b1-po-cand-comptable", "choisir un assistant comptable", "Travail", "un(e) assistant(e) comptable à temps partiel", "Karim Benali, 26 ans. Diplôme de comptabilité. Stage d’un an dans un cabinet. Souhaite un temps plein à terme.", "Martine Roux, 52 ans. Vingt ans de comptabilité dans une banque. Cherche un temps partiel. Ne connaît pas votre logiciel de gestion."),
+  dfpCandidats("dfp-b1-po-cand-chef-projet", "choisir un chef de projet", "Travail", "un chef ou une cheffe de projet pour un nouveau site de vente en ligne", "Julie Moreau, 33 ans. Ingénieure informatique. A dirigé deux projets de sites internet. Peu d’expérience du commerce.", "Thomas Lefort, 38 ans. Ancien responsable de magasin. Connaît très bien les clients et les produits. A suivi une formation à la gestion de projet."),
+  dfpCandidats("dfp-b1-po-cand-traducteur", "choisir un traducteur", "Langue et culture", "un traducteur ou une traductrice français-anglais pour le service export", "Emma Clarke, 31 ans. Anglaise, diplômée en traduction. Cinq ans de traduction technique. Ne connaît pas votre secteur.", "Nicolas Petit, 44 ans. Français, ancien commercial à Londres pendant huit ans. Pas de diplôme de traduction, mais connaît bien vos produits."),
+  dfpProduit("dfp-b1-po-prod-imprimante", "présenter une imprimante professionnelle", "Relation client", "Imprimante laser couleur ProPrint 500 : 40 pages par minute, impression recto verso, connexion sans fil, consommation réduite de 30 %. Garantie trois ans, installation offerte. Prix : 1 200 euros ou location à 45 euros par mois.", "le responsable d’une agence immobilière de dix salariés"),
+  dfpProduit("dfp-b1-po-prod-logiciel", "présenter un logiciel de planning", "Relation client", "Logiciel PlanEquipe : plannings du personnel en ligne, application mobile, alertes automatiques en cas d’absence. Abonnement mensuel de 5 euros par salarié, sans engagement. Formation en ligne gratuite.", "la directrice d’une chaîne de trois restaurants"),
+  dfpProduit("dfp-b1-po-prod-velo", "présenter des vélos de service", "Ville et environnement", "Vélos électriques de service pour entreprises : autonomie de 80 kilomètres, entretien compris, assurance contre le vol. Location de 60 euros par mois et par vélo, avec une partie prise en charge par certaines aides publiques.", "le responsable des ressources humaines d’une entreprise de 150 salariés"),
+  dfpProduit("dfp-b1-po-prod-cafe", "présenter une machine à café", "Relation client", "Machine à café professionnelle Barista Pro : 300 tasses par jour, café en grains, nettoyage automatique. Contrat de maintenance inclus, livraison du café chaque mois.", "la gérante d’un espace de travail partagé"),
+  dfpProduit("dfp-b1-po-prod-traiteur", "présenter une offre de traiteur", "Relation client", "Traiteur Saveurs d’ici : plateaux-repas pour réunions, produits locaux et de saison, menus végétariens possibles, livraison en une heure. À partir de 14 euros par personne.", "l’assistante de direction d’un cabinet d’avocats"),
+];
+
+export const NOUVEAUTES_LANGUE = new Set<string>([...LANGUE_A1, ...LANGUE_A2, ...LANGUE_B1, ...LANGUE_B2, ...LANGUE_C1, ...LANGUE_C2, ...ACTIVITES_THEMES_PLUS, ...ACTIVITES_TEF, ...ACTIVITES_DFP].map((a) => a.id));
 
 /** Exercices de langue rattachés à chaque fiche pédagogique. */
 export const LIENS_FICHES_LANGUE: Readonly<Record<string, readonly string[]>> = {

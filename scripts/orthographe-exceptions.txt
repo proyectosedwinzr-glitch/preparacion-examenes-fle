@@ -80,3 +80,11 @@ hui          # étymologie citée : « hui » (ce jour) dans aujourd’hui
 Toussiflor   # nom de marque inventé (activité a2-ce-notice-sirop)
 Villiers-sur-Loire # nom de lieu inventé (sujet TEF)
 Hola         # nom d’école inventé (mot espagnol, sujet TEF)
+Awa          # prénoms et noms de personnages (sujets DFP)
+Diop
+Ferreira
+Benali
+Lefort
+Clarke
+ProPrint     # noms de produits inventés (sujets DFP)
+PlanEquipe
