@@ -106,7 +106,7 @@ for (const a of ACTIVITES)
   if (a.examens.includes("ccip") && (a.competence === "PE" || a.competence === "PO") && !/^DFP (A2|B1|B2|C1) — /.test(a.titre))
     erreurs.push(`${a.id} : étiquetée DFP sans suivre le format d’une activité du diplôme`);
 for (const c of ["PE", "PO"] as const) {
-  for (const n of ["B1", "B2"]) {
+  for (const n of ["A2", "B1", "B2", "C1"]) {
     const nb = ACTIVITES.filter((a) => a.examens.includes("ccip") && a.niveau === n && a.competence === c).length;
     if (nb < 10) erreurs.push(`DFP ${n} ${c} : ${nb} sujet(s), au moins 10 attendus`);
   }
