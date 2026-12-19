@@ -151,3 +151,25 @@ blance
 violete
 grisse
 neuvante
+T3           # abréviations des annonces immobilières (programme A2)
+asc.
+dispo.
+imm.
+éq.
+ét.
+Ét.
+Électroplus  # nom d’entreprise fictive
+allerons     # formes fautives proposées comme pièges (imparfait et futur, programme A2)
+commencait
+devoiront
+doivront
+faisa
+fesait
+mangeions
+mangons
+pouvrez
+saveras
+savoiras
+venirai
+voira
+voirra

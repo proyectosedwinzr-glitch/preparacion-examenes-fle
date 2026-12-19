@@ -355,6 +355,8 @@ export const PARTIES_ORALES: Readonly<Record<string, { partie: string; linguisti
   "a2-po-interaction-sortie": { partie: "interaction", linguistique: "partie" },
   "a2-po-interaction-medecin": { partie: "interaction", linguistique: "partie" },
   "a2-po-interaction-voisin-bruit": { partie: "interaction", linguistique: "partie" },
+  "a2-po-interaction-telephone": { partie: "interaction", linguistique: "partie" },
+  "a2-po-monologue-ville-campagne": { partie: "monologue", linguistique: "partie" },
   "b1-po-point-de-vue": { partie: "point-de-vue", linguistique: "partie" },
   "b1-po-entretien-projets": { partie: "entretien", linguistique: "partie" },
   "b1-po-interaction-colocataire": { partie: "interaction", linguistique: "partie" },
