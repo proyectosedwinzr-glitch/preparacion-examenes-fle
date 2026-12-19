@@ -29,3 +29,14 @@ dezø         # transcription phonétique (liaison : des œufs)
 é            # lettre citée seule (« é devient è »)
 è            # lettre citée seule
 partagons    # faute volontaire : distracteur d’un QCM de conjugaison
+voyé         # fautes volontaires : distracteurs d’un QCM sur les participes passés
+lisé
+faisé
+faité
+écrivé
+écri
+prendu
+prené
+comprendu
+comprené
+devu
