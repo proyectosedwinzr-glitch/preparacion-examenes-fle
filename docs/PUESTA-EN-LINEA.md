@@ -122,7 +122,7 @@ Recomendación: empezar con los **códigos de activación** (etapa D) durante el
 ## G. Antes de abrir al público
 
 - [ ] Revisión pedagógica completa (cuaderno de revisión).
-- [ ] Validar cada grilla oficial con el documento del organismo (sección 6 del cuaderno de revisión), en particular la regla del hors-sujet completo del DALF C2 y la grilla que falta para el ejercicio 1 de la producción escrita del DELF A1.
+- [ ] Validar cada grilla oficial con el documento del organismo (sección 6 del cuaderno de revisión). Ya validadas por Edwin el 19 de diciembre de 2026: la producción escrita y oral del DELF A1 (ejercicio 1: un punto por rúbrica) y la regla del hors-sujet completo del DALF C2.
 - [ ] Prueba de la IA con 10 a 20 redacciones e intervenciones orales reales, comparada con tu propia corrección.
 - [ ] Audios reales para la comprensión oral (ver README, sección «Audios»).
 - [ ] SMTP propio para los correos de conexión.

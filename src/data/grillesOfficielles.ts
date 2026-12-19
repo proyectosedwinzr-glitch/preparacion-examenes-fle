@@ -71,7 +71,7 @@ const FEI_2022 = "France Éducation international — grille d’évaluation off
 const MANUEL_TCF = "France Éducation international — Manuel du candidat TCF, version R (novembre 2026)";
 const CORRESPONDANCE_TEF = "Le français des affaires (CCI Paris Île-de-France) — correspondance score TEF – niveau CECR (2024)";
 const GUIDE_DFP = "Le français des affaires (CCI Paris Île-de-France) — Guide du candidat du Diplôme de français professionnel Affaires (janvier 2025)";
-const BAREME_PROVISOIRE = "Barème provisoire de Tremplin : la grille officielle de France Éducation international (2022) ne donne que le total de l’exercice 1 ; à vérifier sur le corrigé officiel du sujet";
+const BAREME_A1_EX1 = "France Éducation international — grille d’évaluation officielle (version de 2022) pour le total de l’exercice ; barème d’un point par rubrique validé par l’équipe pédagogique de Tremplin (décembre 2026)";
 const DOUBLE_EVALUATION = "À l’examen, la double évaluation est obligatoire : deux correcteurs évaluent la production.";
 
 const colonnesDelf = (n: string) => ["Non répondu ou production insuffisante", "En dessous du niveau ciblé", n, `${n}+`];
@@ -156,18 +156,18 @@ export const GRILLES_OFFICIELLES: readonly GrilleOfficielle[] = [
     remarques: [DOUBLE_EVALUATION, "Épreuve sur 25 : exercice 1 sur 10, exercice 2 sur 15. Cette grille est celle de l’exercice 2."],
   },
   {
-    // Barème provisoire : la grille officielle de 2022 (fournie par Edwin le 19 décembre 2026)
-    // ne donne que le total de l’exercice 1, sur 10 ; le détail des points reste à confirmer.
+    // La grille officielle de 2022 (fournie par Edwin le 19 décembre 2026) ne donne que le total de
+    // l’exercice 1, sur 10 ; Edwin a confirmé le même jour le barème d’un point par rubrique.
     id: "delf-a1-pe-ex1", examens: ["delf"], competence: "PE", niveau: "A1",
-    titre: "DELF A1 — production écrite, exercice 1 (barème provisoire)", mode: "points",
+    titre: "DELF A1 — production écrite, exercice 1", mode: "points",
     colonnes: ["Absente, incompréhensible ou sans rapport avec la rubrique", "Adaptée et compréhensible"], courts: ["Non", "Oui"],
     criteres: Array.from({ length: 10 }, (_, i) => ({ id: `rubrique-${i + 1}`, intitule: `Rubrique ${i + 1} du formulaire`, groupe: "Formulaire", points: [0, 1] })),
     sur: 10,
-    source: BAREME_PROVISOIRE,
+    source: BAREME_A1_EX1,
     remarques: [
       "Épreuve sur 25 : exercice 1 sur 10, exercice 2 sur 15. Ce barème est celui de l’exercice 1 (compléter un formulaire).",
       "La grille officielle de la production écrite du DELF A1 ne détaille pas l’exercice 1 : elle n’en donne que le total, sur 10.",
-      "Barème provisoire : 1 point par rubrique adaptée et compréhensible. À vérifier sur le corrigé officiel du sujet avant tout usage en classe.",
+      "Barème : 1 point par rubrique adaptée et compréhensible.",
     ],
   },
   {
