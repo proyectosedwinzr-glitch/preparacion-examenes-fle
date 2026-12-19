@@ -88,3 +88,5 @@ Lefort
 Clarke
 ProPrint     # noms de produits inventés (sujets DFP)
 PlanEquipe
+publi-reportage # terme officiel du DFP Affaires C1 (aussi écrit publireportage)
+publi-reportage.
