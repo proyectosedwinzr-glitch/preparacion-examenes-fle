@@ -90,6 +90,17 @@ for (const [examen, niveaux] of [["delf", ["A1", "A2", "B1", "B2"]], ["dalf", ["
       if (nb < 10) erreurs.push(`${examen.toUpperCase()} ${n} ${c} : ${nb} activité(s), au moins 10 attendues`);
     }
 
+// TEF : au moins 10 sujets par section des épreuves d’expression (format du Français des affaires)
+for (const c of ["PE", "PO"] as const)
+  for (const section of ["A", "B"]) {
+    const nb = ACTIVITES.filter((a) => a.examens.includes("tef") && a.competence === c && a.titre.startsWith(`TEF — section ${section}`)).length;
+    if (nb < 10) erreurs.push(`TEF ${c} section ${section} : ${nb} sujet(s), au moins 10 attendus`);
+  }
+// TEF : une activité d’expression étiquetée TEF suit le format de l’épreuve (titre « TEF — section… »)
+for (const a of ACTIVITES)
+  if (a.examens.includes("tef") && (a.competence === "PE" || a.competence === "PO") && !a.titre.startsWith("TEF — section") && !a.id.startsWith("eb-"))
+    erreurs.push(`${a.id} : étiquetée TEF sans suivre le format d’une section du TEF`);
+
 // Titres : deux activités d’un même niveau ne portent pas le même titre (l’élève les confondrait)
 const titres = new Set<string>();
 for (const a of ACTIVITES) {

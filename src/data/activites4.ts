@@ -2966,7 +2966,81 @@ export const ACTIVITES_THEMES_PLUS: Activite[] = [
   },
 ];
 
-export const NOUVEAUTES_LANGUE = new Set<string>([...LANGUE_A1, ...LANGUE_A2, ...LANGUE_B1, ...LANGUE_B2, ...LANGUE_C1, ...LANGUE_C2, ...ACTIVITES_THEMES_PLUS].map((a) => a.id));
+// ─────────────────────────── TEF ───────────────────────────
+// Formats vérifiés sur le site du Français des affaires (CCI Paris Île-de-France), décembre 2026 :
+// expression écrite, section A : suite d’un article (80 mots minimum, 25 min) ; section B : point de vue
+// justifié, lettre au journal, au moins trois arguments (200 mots minimum, 35 min) ; expression orale,
+// section A : obtenir des renseignements (5 min) ; section B : argumenter pour convaincre (10 min).
+// Les sujets sont les mêmes quel que soit le niveau du candidat : le niveau indiqué ici n’est qu’un repère.
+const GRILLE_TEF_A = ["Suite cohérente avec le début : lieu, personnages, faits et ton", "Récit au passé, organisé en plusieurs paragraphes", "Un dénouement clair", "Au moins 80 mots"];
+const GRILLE_TEF_B = ["Lettre au journal : formule d’appel et formule finale", "Point de vue clairement exprimé sur la phrase citée", "Au moins trois arguments développés et illustrés", "Connecteurs logiques et paragraphes", "Au moins 200 mots"];
+const POINTS_TEF_A = ["J’ai dit pourquoi j’appelle", "J’ai posé une dizaine de questions variées", "J’ai obtenu les informations essentielles (prix, lieu, dates, conditions)", "J’ai vouvoyé et employé des formules de politesse", "J’ai réagi aux réponses : relances, demandes de précision"];
+const AIDE_TEF_A = ["Bonjour, je vous appelle au sujet de votre annonce…", "Pourriez-vous me dire… ?", "Est-ce que le prix comprend… ?", "Et si je dois annuler, que se passe-t-il ?"];
+const POINTS_TEF_B = ["J’ai présenté l’offre clairement à mon ami", "J’ai donné plusieurs arguments adaptés à ses goûts", "J’ai répondu à chaque objection", "Je n’ai pas abandonné, sans être agressif", "Ton naturel et amical (tutoiement)"];
+const AIDE_TEF_B = ["Écoute, j’ai trouvé quelque chose qui va te plaire…", "Je sais que tu as toujours voulu…", "Je comprends, mais justement…", "Et si on essayait une fois, juste pour voir ?"];
+
+const tefEcritA = (id: string, titre: string, theme: string, debut: string): Activite => ({
+  id, type: "production", titre: `TEF — section A : ${titre}`, niveau: "B1", competence: "PE", examens: ["tef"], theme, duree: 25,
+  consigne: "Voici le début d’un article de presse. Rédigez la suite en plusieurs paragraphes, sans changer les faits ni le ton (80 mots minimum).",
+  motsMin: 80, motsMax: 160, documents: [{ titre: "Début de l’article", texte: debut }], grille: GRILLE_TEF_A,
+});
+const tefEcritB = (id: string, titre: string, theme: string, phrase: string): Activite => ({
+  id, type: "production", titre: `TEF — section B : ${titre}`, niveau: "B2", competence: "PE", examens: ["tef"], theme, duree: 35,
+  consigne: "Vous avez lu cette phrase dans un journal. Vous écrivez au journal pour donner votre point de vue, en développant au moins trois arguments (200 mots minimum).",
+  motsMin: 200, motsMax: 280, documents: [{ titre: "Phrase extraite d’un journal", texte: phrase }], grille: GRILLE_TEF_B,
+});
+const tefOralA = (id: string, titre: string, theme: string, annonce: string): Activite => ({
+  id, type: "oral", titre: `TEF — section A : ${titre}`, niveau: "B1", competence: "PO", examens: ["tef"], theme, duree: 6,
+  consigne: `Vous avez lu cette annonce et vous êtes intéressé(e) : « ${annonce} » Vous téléphonez pour obtenir des renseignements. Posez une dizaine de questions pendant 5 minutes. L’examinateur joue la personne qui répond.`,
+  preparation: 0, parole: 5, points: POINTS_TEF_A, aide: AIDE_TEF_A,
+});
+const tefOralB = (id: string, titre: string, theme: string, annonce: string, objections: string): Activite => ({
+  id, type: "oral", titre: `TEF — section B : ${titre}`, niveau: "B2", competence: "PO", examens: ["tef"], theme, duree: 12,
+  consigne: `Vous avez vu cette annonce : « ${annonce} » Vous essayez de convaincre un ami de participer avec vous. L’examinateur joue l’ami et vous oppose des objections (${objections}). Parlez pendant 10 minutes.`,
+  preparation: 0, parole: 10, points: POINTS_TEF_B, aide: AIDE_TEF_B,
+});
+
+export const ACTIVITES_TEF: Activite[] = [
+  tefEcritA("tef-pe-a-chien-bus", "le chien qui prenait le bus", "Faits divers", "Insolite — Depuis deux semaines, les chauffeurs de la ligne 12 voient monter chaque matin le même passager : un chien noir et blanc, sans maître, qui descend toujours au même arrêt, devant le parc municipal…"),
+  tefEcritA("tef-pe-a-portefeuille", "un portefeuille rendu trente ans après", "Faits divers", "Une histoire étonnante — Mardi, Monique Lambert, 72 ans, a reçu un colis inattendu : le portefeuille qu’elle avait perdu en 1996 dans un cinéma de Lille. À l’intérieur, ses papiers de l’époque et une lettre manuscrite…"),
+  tefEcritA("tef-pe-a-panne-electricite", "la nuit où le village s’est éteint", "Faits divers", "Saint-Aubin — Samedi soir, vers 21 heures, une panne d’électricité a plongé tout le village dans le noir pendant cinq heures. Au lieu de rester chez eux, les habitants se sont retrouvés sur la place de l’église…"),
+  tefEcritA("tef-pe-a-tableau-grenier", "un tableau retrouvé dans un grenier", "Faits divers", "Découverte — En vidant le grenier de sa grand-mère, un jeune homme de Nantes a trouvé un petit tableau couvert de poussière. Il s’apprêtait à le jeter quand une signature, dans un coin de la toile, a attiré son attention…"),
+  tefEcritA("tef-pe-a-mariage-gare", "un mariage sur le quai de la gare", "Faits divers", "Imprévu — Ce dimanche, les voyageurs du train Bordeaux-Paris ont assisté à une scène peu ordinaire : bloqués deux heures en gare de Poitiers à cause d’une panne, de futurs mariés ont décidé de ne pas attendre…"),
+  tefEcritA("tef-pe-a-ecole-musique", "un concert dans l’hôpital", "Faits divers", "Solidarité — Chaque vendredi depuis le mois de septembre, une dizaine d’élèves du conservatoire municipal se rendent au service de pédiatrie de l’hôpital. Leur idée est née d’une rencontre inattendue…"),
+  tefEcritA("tef-pe-a-montgolfiere", "une montgolfière dans un jardin", "Faits divers", "Atterrissage surprise — Jeudi matin, une famille de Dordogne prenait son petit-déjeuner quand une montgolfière s’est posée au milieu de son potager. À bord, six touristes et un pilote visiblement embarrassé…"),
+  tefEcritA("tef-pe-a-boulangerie", "la boulangerie sauvée par les habitants", "Faits divers", "Mobilisation — La dernière boulangerie de Villiers-sur-Loire devait fermer à la fin du mois, faute de repreneur. C’était sans compter sur la réaction des habitants, qui ont eu une idée originale…"),
+  tefEcritA("tef-pe-a-lettre-bouteille", "une lettre dans une bouteille", "Faits divers", "Message de la mer — En se promenant sur une plage de Bretagne, deux enfants ont trouvé une bouteille fermée par un bouchon de liège. À l’intérieur, une lettre écrite en espagnol et datée de 2009…"),
+  tefEcritB("tef-pe-b-voiture-ville", "la voiture en ville", "Ville et environnement", "« Dans dix ans, la voiture individuelle n’aura plus sa place dans le centre des grandes villes. »"),
+  tefEcritB("tef-pe-b-teletravail", "le télétravail", "Travail", "« Le télétravail rend les salariés plus heureux, mais les isole de leurs collègues. »"),
+  tefEcritB("tef-pe-b-devoirs", "les devoirs à la maison", "Éducation", "« Les devoirs à la maison creusent les inégalités entre les élèves : il faut les supprimer. »"),
+  tefEcritB("tef-pe-b-tourisme", "le tourisme de masse", "Voyages", "« Pour protéger les sites les plus visités, il faudrait limiter le nombre de touristes chaque jour. »"),
+  tefEcritB("tef-pe-b-reseaux-sociaux", "les réseaux sociaux avant 15 ans", "Médias et réseaux sociaux", "« Les réseaux sociaux devraient être interdits aux moins de 15 ans. »"),
+  tefEcritB("tef-pe-b-retraite-benevolat", "les seniors et le bénévolat", "Engagement", "« Les retraités sont la première richesse des associations. »"),
+  tefEcritB("tef-pe-b-langues", "apprendre une langue étrangère", "Éducation", "« Avec les outils de traduction automatique, apprendre une langue étrangère ne sert plus à rien. »"),
+  tefEcritB("tef-pe-b-semaine-quatre-jours", "la semaine de quatre jours", "Travail", "« La semaine de quatre jours devrait devenir la norme pour tous les salariés. »"),
+  tefEcritB("tef-pe-b-consommation-locale", "consommer local", "Consommation", "« Acheter des produits locaux est un geste écologique, mais un luxe que tout le monde ne peut pas se permettre. »"),
+  tefEcritB("tef-pe-b-culture-gratuite", "la culture gratuite", "Culture", "« Les musées devraient être gratuits pour tous, tous les jours. »"),
+  tefOralA("tef-po-a-colocation", "une chambre en colocation", "Logement", "Grande chambre dans une colocation de trois personnes, quartier calme, proche du tramway. Libre au 1er du mois. Contactez Julien."),
+  tefOralA("tef-po-a-club-randonnee", "un club de randonnée", "Loisirs", "Club Les Pas Légers : randonnées tous les dimanches, tous niveaux, sorties d’un week-end une fois par mois. Nouveaux membres bienvenus !"),
+  tefOralA("tef-po-a-cours-langue", "des cours d’espagnol du soir", "Études", "École Hola : cours d’espagnol du soir pour adultes, petits groupes, professeurs natifs. Inscriptions ouvertes pour la session d’automne."),
+  tefOralA("tef-po-a-velo-occasion", "un vélo d’occasion", "Courses et achats", "À vendre : vélo de ville, très bon état, 3 ans, avec panier et antivol. Prix à débattre. Appelez après 18 heures."),
+  tefOralA("tef-po-a-baby-sitting", "un emploi de garde d’enfants", "Travail", "Famille cherche personne sérieuse pour garder deux enfants (6 et 9 ans) après l’école, trois soirs par semaine. Expérience souhaitée."),
+  tefOralA("tef-po-a-voyage-organise", "un voyage organisé", "Voyages", "Agence Horizons : circuit de huit jours au Maroc, départ en avril, hôtels et visites compris. Places limitées."),
+  tefOralA("tef-po-a-salle-sport", "une salle de sport", "Santé", "Forme+ ouvre une nouvelle salle dans votre quartier : machines, cours collectifs, piscine. Offre spéciale d’ouverture ce mois-ci."),
+  tefOralA("tef-po-a-atelier-poterie", "un atelier de poterie", "Culture", "Atelier Terre & Feu : initiation à la poterie, le samedi matin. Matériel fourni. Places limitées à huit personnes."),
+  tefOralA("tef-po-a-stage-entreprise", "un stage en entreprise", "Travail", "Entreprise de logistique propose un stage de six mois au service clients, à partir de mars. Français et anglais exigés. Gratification selon la loi."),
+  tefOralB("tef-po-b-benevolat-festival", "être bénévole dans un festival", "Engagement", "Le festival de jazz de la ville cherche des bénévoles pour l’accueil du public pendant quatre jours. Entrée gratuite aux concerts et repas offerts.", "manque de temps, fatigue, aucune expérience"),
+  tefOralB("tef-po-b-cours-theatre", "prendre des cours de théâtre", "Culture", "Cours de théâtre pour adultes débutants, le mardi soir. Spectacle de fin d’année devant le public. Premier cours gratuit.", "timidité, prix, horaires"),
+  tefOralB("tef-po-b-marathon", "s’entraîner pour un semi-marathon", "Santé", "Préparez le semi-marathon de printemps avec notre groupe : trois entraînements par semaine encadrés par un coach. Tous niveaux.", "pas sportif, risque de blessure, manque de motivation"),
+  tefOralB("tef-po-b-jardin-partage", "rejoindre un jardin partagé", "Ville et environnement", "Jardin partagé du quartier Est : une parcelle de 10 m² pour cultiver vos légumes, outils prêtés, ateliers le samedi. Adhésion : 20 euros par an.", "aucune connaissance en jardinage, manque de temps, légumes moins chers au marché"),
+  tefOralB("tef-po-b-echange-maison", "échanger son logement pour les vacances", "Voyages", "Site d’échange de logements : partez en vacances gratuitement en échangeant votre appartement avec une famille d’un autre pays.", "peur des vols, confiance, ménage"),
+  tefOralB("tef-po-b-chorale", "chanter dans une chorale", "Culture", "La chorale municipale recrute toutes les voix, sans audition. Répétitions le jeudi soir, concerts deux fois par an.", "chante faux, ne lit pas la musique, déjà trop d’activités"),
+  tefOralB("tef-po-b-covoiturage", "aller au travail en covoiturage", "Ville et environnement", "Application de covoiturage domicile-travail : partagez vos trajets avec des collègues de votre zone et divisez vos frais par trois.", "perte de liberté, retards, préfère être seul"),
+  tefOralB("tef-po-b-voyage-solidaire", "partir en voyage solidaire", "Voyages", "Voyage solidaire de deux semaines au Sénégal : participation à la rénovation d’une école et rencontres avec les habitants.", "coût, utilité réelle, chaleur"),
+  tefOralB("tef-po-b-cours-cuisine-ligne", "suivre des cours de cuisine en ligne", "Loisirs", "Abonnement à des cours de cuisine en ligne avec des chefs : 200 recettes en vidéo, un nouveau cours chaque semaine. Premier mois offert.", "préfère les vrais cours, écran, abonnement oublié"),
+];
+
+export const NOUVEAUTES_LANGUE = new Set<string>([...LANGUE_A1, ...LANGUE_A2, ...LANGUE_B1, ...LANGUE_B2, ...LANGUE_C1, ...LANGUE_C2, ...ACTIVITES_THEMES_PLUS, ...ACTIVITES_TEF].map((a) => a.id));
 
 /** Exercices de langue rattachés à chaque fiche pédagogique. */
 export const LIENS_FICHES_LANGUE: Readonly<Record<string, readonly string[]>> = {

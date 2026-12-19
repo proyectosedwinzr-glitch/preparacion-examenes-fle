@@ -455,7 +455,7 @@ export const ACTIVITES_SUP: Activite[] = [
     titre: "Exposé et débat : s’informer sur les réseaux sociaux",
     niveau: "B2",
     competence: "PO",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf", "tcf"],
     theme: "Médias et fausses informations",
     duree: 50,
     consigne: "Préparation : 30 minutes. Document déclencheur : « Selon une enquête, de plus en plus de jeunes adultes s’informent d’abord sur les réseaux sociaux, avant la télévision et la presse. » Dégagez une problématique, présentez un exposé argumenté (5 à 7 minutes), puis répondez aux objections de l’examinateur.",

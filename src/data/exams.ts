@@ -170,8 +170,8 @@ export const EXAMENS: FicheExamen[] = [
     epreuves: [
       { competence: "CO", nom: "Compréhension de l’oral", duree: "40 min", format: "Questions à choix multiple sur des documents de difficulté croissante (nombre de questions selon la version en vigueur).", evalue: ["Comprendre des messages du quotidien jusqu’à des débats"] },
       { competence: "CE", nom: "Compréhension des écrits", duree: "60 min", format: "Questions à choix multiple (nombre selon la version en vigueur).", evalue: ["Repérer, comprendre, interpréter des écrits variés"] },
-      { competence: "PE", nom: "Expression écrite", duree: "60 min", format: "2 sujets : section A, rédiger la suite d’un article de presse (environ 80 mots minimum) ; section B, écrire une lettre ou un texte qui défend un point de vue (environ 200 mots minimum).", evalue: ["Raconter de façon cohérente", "Argumenter pour convaincre"] },
-      { competence: "PO", nom: "Expression orale", duree: "15 min", format: "2 sections face à un examinateur : A, obtenir des informations à partir d’une annonce ; B, présenter une offre et convaincre un ami.", evalue: ["Poser des questions pertinentes", "Argumenter et répondre aux objections"] },
+      { competence: "PE", nom: "Expression écrite", duree: "60 min", format: "2 sujets : section A (25 min), rédiger la suite d’un article de presse (80 mots minimum) ; section B (35 min), écrire une lettre au journal qui défend un point de vue avec au moins trois arguments (200 mots minimum).", evalue: ["Raconter de façon cohérente", "Argumenter pour convaincre"] },
+      { competence: "PO", nom: "Expression orale", duree: "15 min", format: "2 sections face à un examinateur : A (5 min), obtenir des informations à partir d’une annonce ; B (10 min), présenter une offre et convaincre un ami.", evalue: ["Poser des questions pertinentes", "Argumenter et répondre aux objections"] },
     ],
     exemple: {
       epreuve: "Expression orale, section B",
