@@ -82,6 +82,14 @@ for (const n of NIVEAUX_CECRL)
     if (new Set(f.activites).size !== f.activites.length) erreurs.push(`Fiche ${f.id} : activité en double`);
   }
 
+// Couverture DELF et DALF : au moins 10 activités d’entraînement par niveau et par compétence
+for (const [examen, niveaux] of [["delf", ["A1", "A2", "B1", "B2"]], ["dalf", ["C1", "C2"]]] as const)
+  for (const n of niveaux)
+    for (const c of ["CO", "CE", "PE", "PO"] as const) {
+      const nb = ACTIVITES.filter((a) => a.examens.includes(examen) && a.niveau === n && a.competence === c && !a.id.startsWith("eb-")).length;
+      if (nb < 10) erreurs.push(`${examen.toUpperCase()} ${n} ${c} : ${nb} activité(s), au moins 10 attendues`);
+    }
+
 // Titres : deux activités d’un même niveau ne portent pas le même titre (l’élève les confondrait)
 const titres = new Set<string>();
 for (const a of ACTIVITES) {
