@@ -1,0 +1,102 @@
+# Mots que le dictionnaire ne connaît pas, acceptés volontairement. Un mot par ligne, puis la raison.
+
+# Noms propres
+Lucía        # prénom (personnages des activités)
+Camila
+Garcia
+Lefèvre
+Ferrand
+Hartmut
+Woonoz       # société qui édite le Certificat Voltaire
+Prim         # « DELF Prim », nom officiel
+
+# Termes techniques corrects absents du dictionnaire
+Modaliser    # linguistique : modaliser son discours
+ʒ            # symbole phonétique
+
+# Fautes proposées comme pièges dans les exercices (mauvaises réponses ou exemples à corriger)
+Étante       # participe présent invariable : « étant »
+succédés     # « se sont succédé » : participe invariable
+succédées
+résolvation  # nom inventé, cité comme erreur à éviter
+convainquant # participe présent, confondu avec l’adjectif « convaincant »
+convainquants
+convainquantes
+Diallo  # nom de famille (activité a2-co-agence-immobiliere)
+lezɔʁɑ̃ʒ     # transcription phonétique (liaison : les oranges)
+dezø         # transcription phonétique (liaison : des œufs)
+ç            # lettre citée seule (« on écrit ç »)
+é            # lettre citée seule (« é devient è »)
+è            # lettre citée seule
+partagons    # faute volontaire : distracteur d’un QCM de conjugaison
+voyé         # fautes volontaires : distracteurs d’un QCM sur les participes passés
+lisé
+faisé
+faité
+écrivé
+écri
+prendu
+prené
+comprendu
+comprené
+devu
+soyions      # fautes volontaires : distracteurs d’un QCM sur le subjonctif
+ayiez
+alles
+voule
+faise
+S'elle       # faute volontaire : distracteur sur l’élision de si
+Pontevedra   # nom de ville (Espagne)
+modalisée    # linguistique : discours modalisé
+# Fautes volontaires : distracteurs des QCM sur la nominalisation et les formes en -ant
+rouverture
+résolvement
+maintenement
+maintenation
+l'acquérement
+l'acquération
+promouvation
+promouvement
+l'intervenance
+l'intervenement
+concluation
+concluement
+L'augmentement
+l'interdisation
+recyclation
+diminuement
+diminuance
+participement
+participance
+fatiguante
+provenants
+provenante
+différants
+suffoquants
+prolongeations # fautes volontaires : distracteurs des QCM de paronymes et de pléonasmes
+différante
+co-collaboré
+hui          # étymologie citée : « hui » (ce jour) dans aujourd’hui
+Toussiflor   # nom de marque inventé (activité a2-ce-notice-sirop)
+Villiers-sur-Loire # nom de lieu inventé (sujet TEF)
+Hola         # nom d’école inventé (mot espagnol, sujet TEF)
+Awa          # prénoms et noms de personnages (sujets DFP)
+Diop
+Ferreira
+Benali
+Lefort
+Clarke
+ProPrint     # noms de produits inventés (sujets DFP)
+PlanEquipe
+publi-reportage # terme officiel du DFP Affaires C1 (aussi écrit publireportage)
+publi-reportage.
+Lemaire      # noms de personnages (sujets DFP B2)
+Dupuis
+Excel        # nom de logiciel (sujet DFP A2)
+Urban        # nom de produit inventé (sujet DFP A2)
+Fresh
+ErgoPlus
+Livrolib
+ComptaFacile
+Duval        # noms de personnages (sujets DFP C1)
+Haddad

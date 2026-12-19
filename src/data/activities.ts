@@ -1,5 +1,9 @@
 import type { Competence, ExamId, Niveau } from "../lib/types";
 import { ACTIVITES_EB } from "./examensBlancs.ts";
+import { ACTIVITES_SUP } from "./activites2.ts";
+import { ACTIVITES_A1_PLUS, ACTIVITES_A2_PLUS, ACTIVITES_B1_PLUS, ACTIVITES_B2_PLUS, ACTIVITES_C1_PLUS, ACTIVITES_C2_PLUS } from "./activites3.ts";
+import { LANGUE_A1, LANGUE_A2, LANGUE_B1, LANGUE_B2, LANGUE_C1, LANGUE_C2, ACTIVITES_THEMES_PLUS, ACTIVITES_TEF, ACTIVITES_DFP, ACTIVITES_DFP_B2, ACTIVITES_DFP_A2_C1 } from "./activites4.ts";
+import { activitesLexique } from "./themes.ts";
 
 export interface ItemQCM {
   q: string;
@@ -25,17 +29,35 @@ interface Base {
   theme: string;
   duree: number; // minutes
   consigne: string;
+  /** Nom du professeur, pour les activités qu’il a créées lui-même. */
+  auteur?: string;
 }
 
 export type Activite =
   | (Base & {
       type: "qcm";
-      support?: { nature: "texte" | "audio"; titre: string; contenu: string; ecoutesMax?: number };
+      support?: { nature: "texte" | "audio"; titre: string; contenu: string; ecoutesMax?: number; fichierAudio?: string };
       items: ItemQCM[];
     })
   | (Base & { type: "trous"; phrases: PhraseATrou[] })
-  | (Base & { type: "production"; motsMin: number; motsMax?: number; documents?: { titre: string; texte: string }[]; grille: string[] })
-  | (Base & { type: "oral"; preparation: number; parole: number; points: string[]; aide: string[] });
+  | (Base & {
+      type: "production";
+      motsMin: number;
+      motsMax?: number;
+      documents?: { titre: string; texte: string }[];
+      grille: string[];
+      /** DELF A1, exercice 1 : rubriques du formulaire à compléter, une par critère du barème. */
+      rubriques?: string[];
+    })
+  | (Base & {
+      type: "oral";
+      preparation: number;
+      parole: number;
+      points: string[];
+      aide: string[];
+      documents?: { titre: string; texte: string }[];
+      support?: { nature: "audio"; titre: string; contenu: string; ecoutesMax?: number; fichierAudio?: string };
+    });
 
 const ACTIVITES_BASE: Activite[] = [
   // ─────────────────────────── A1 ───────────────────────────
@@ -255,7 +277,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Exercice en interaction : réserver une table",
     niveau: "A2",
     competence: "PO",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf", "tcf"],
     theme: "Restaurant",
     duree: 6,
     consigne: "Vous téléphonez à un restaurant pour réserver une table pour un anniversaire. Jouez la scène à voix haute (l’examinateur est le serveur).",
@@ -363,7 +385,7 @@ const ACTIVITES_BASE: Activite[] = [
   {
     id: "b1-po-point-de-vue",
     type: "oral",
-    titre: "Monologue suivi : les réseaux sociaux",
+    titre: "Expression d’un point de vue : les réseaux sociaux",
     niveau: "B1",
     competence: "PO",
     examens: ["delf", "tcf", "tcfq"],
@@ -402,9 +424,9 @@ const ACTIVITES_BASE: Activite[] = [
     examens: ["tef"],
     theme: "Loisirs",
     duree: 12,
-    consigne: "Vous avez vu une annonce pour un stage de cuisine d’une semaine. Convainquez un ami de s’inscrire avec vous. Imaginez ses objections (prix, temps, intérêt) et répondez-y à voix haute pendant 5 minutes.",
+    consigne: "Vous avez vu une annonce pour un stage de cuisine d’une semaine. Convainquez un ami de s’inscrire avec vous. Imaginez ses objections (prix, temps, intérêt) et répondez-y à voix haute pendant 10 minutes, comme dans la section B de l’épreuve.",
     preparation: 0,
-    parole: 6,
+    parole: 10,
     points: ["J’ai présenté l’offre clairement", "J’ai donné au moins trois arguments adaptés à l’ami", "J’ai répondu à chaque objection", "Je n’ai pas abandonné face aux objections", "Ton naturel et amical (tutoiement)"],
     aide: ["Écoute, j’ai vu une annonce géniale…", "Je sais que tu adores…", "Je comprends, mais justement…", "Et si on partageait les frais ?"],
   },
@@ -468,7 +490,7 @@ const ACTIVITES_BASE: Activite[] = [
       titre: "Extrait de débat",
       ecoutesMax: 2,
       contenu:
-        "Journaliste : Faut-il limiter le nombre de touristes dans les villes les plus visitées ? Madame Roux, vous êtes adjointe au maire d’une ville côtière. Madame Roux : Je ne suis pas favorable à des interdictions, mais nous devons réguler. L’été, notre population est multipliée par cinq ; les loyers explosent et les habitants partent. Nous avons donc limité les locations de courte durée. Journaliste : Monsieur Petit, vous représentez les professionnels du tourisme. Monsieur Petit : Je comprends ces difficultés, mais n’oublions pas que le tourisme fait vivre des milliers de familles. Plutôt que de limiter les visiteurs, il faut mieux les répartir dans l’année et sur le territoire.",
+        "Journaliste : Faut-il limiter le nombre de touristes dans les villes les plus visitées ? Madame Roux, vous êtes adjointe au maire d’une ville côtière.\nMadame Roux : Je ne suis pas favorable à des interdictions, mais nous devons réguler. L’été, notre population est multipliée par cinq ; les loyers explosent et les habitants partent. Nous avons donc limité les locations de courte durée.\nJournaliste : Monsieur Petit, vous représentez les professionnels du tourisme.\nMonsieur Petit : Je comprends ces difficultés, mais n’oublions pas que le tourisme fait vivre des milliers de familles. Plutôt que de limiter les visiteurs, il faut mieux les répartir dans l’année et sur le territoire.",
     },
     items: [
       { q: "Quelle est la position de Mme Roux ?", options: ["Réguler sans interdire", "Interdire les touristes l’été", "Ne rien changer"], bonne: 0, explication: "« Je ne suis pas favorable à des interdictions, mais nous devons réguler »." },
@@ -497,7 +519,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Exposé et débat : la semaine de quatre jours",
     niveau: "B2",
     competence: "PO",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf", "tcf"],
     theme: "Travail",
     duree: 30,
     consigne: "Document : « Plusieurs entreprises testent la semaine de quatre jours sans baisse de salaire. » Dégagez la problématique, présentez un exposé structuré (5 à 7 minutes), puis imaginez les objections de l’examinateur et répondez-y.",
@@ -715,11 +737,20 @@ const ACTIVITES_BASE: Activite[] = [
       "Registre soutenu et modalisation maîtrisés",
       "Réactivité et nuance pendant le débat",
     ],
-    aide: ["La question mérite d’être posée en des termes plus précis : …", "À supposer même que…, il n’en demeure pas moins que…", "On objectera sans doute que… ; or…", "Loin de… , cette mesure…"],
+    aide: ["La question mérite d’être posée en des termes plus précis : …", "À supposer même que…, il n’en demeure pas moins que…", "On objectera sans doute que… ; or…", "Loin de…, cette mesure…"],
   },
 ];
 
-/** Banque complète : activités thématiques + épreuves des examens blancs. */
-export const ACTIVITES: Activite[] = [...ACTIVITES_BASE, ...ACTIVITES_EB];
+/** Activités créées par les professeurs (chargées depuis la base ; voir Coquille dans App.tsx). */
+const PERSO = new Map<string, Activite>();
+export function definirActivitesPerso(liste: Activite[]) {
+  PERSO.clear();
+  for (const a of liste) PERSO.set(a.id, a);
+}
+export const activitesPerso = (): Activite[] => [...PERSO.values()];
 
-export const activite = (id: string) => ACTIVITES.find((a) => a.id === id);
+/** Banque complète : activités thématiques + épreuves des examens blancs. */
+export const ACTIVITES: Activite[] = [...ACTIVITES_BASE, ...ACTIVITES_SUP, ...ACTIVITES_A1_PLUS, ...ACTIVITES_A2_PLUS, ...ACTIVITES_B1_PLUS, ...ACTIVITES_B2_PLUS, ...ACTIVITES_C1_PLUS, ...ACTIVITES_C2_PLUS, ...LANGUE_A1, ...LANGUE_A2, ...LANGUE_B1, ...LANGUE_B2, ...LANGUE_C1, ...LANGUE_C2, ...ACTIVITES_THEMES_PLUS, ...ACTIVITES_TEF, ...ACTIVITES_DFP, ...ACTIVITES_DFP_B2, ...ACTIVITES_DFP_A2_C1, ...activitesLexique(), ...ACTIVITES_EB];
+
+export const activiteBanque = (id: string) => ACTIVITES.find((a) => a.id === id);
+export const activite = (id: string): Activite | undefined => PERSO.get(id) ?? activiteBanque(id);
