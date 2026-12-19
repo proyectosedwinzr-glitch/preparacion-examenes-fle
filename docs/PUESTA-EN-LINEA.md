@@ -6,8 +6,8 @@ Guía paso a paso. Las etapas A a D se hacen una sola vez. Lo que requiere tu cu
 
 | Pieza | Estado |
 | --- | --- |
-| Aplicación (alumno, profesor, vínculo, progreso, deberes, mensajes, test de nivel, revisiones, exámenes simulados) | Lista y probada en navegador (modo demostración, 106 comprobaciones) |
-| Base de datos y reglas de seguridad | Lista y probada: 193 escenarios en PostgreSQL 16 (`supabase/tests/run.sh`) |
+| Aplicación (alumno, profesor, vínculo, progreso, deberes, mensajes, test de nivel, revisiones, exámenes simulados) | Lista. Prueba en navegador (modo demostración): 106 comprobaciones en su última ejecución; debe volver a correr con los pasos nuevos de las grillas oficiales antes de fusionar o del piloto |
+| Base de datos y reglas de seguridad | Lista y probada: 226 escenarios en PostgreSQL 16 (`supabase/tests/run.sh`) |
 | Acceso de pago con códigos de activación | Listo y probado en la base de datos |
 | Función de IA (corrección escrita y oral, tutor, plan) | Escrita, **no probada** con una clave real |
 | Grabaciones de voz de los alumnos (almacenamiento privado) | Lista; probada en modo demostración y en las reglas de la base, **no probada** en un proyecto Supabase real |
@@ -122,6 +122,7 @@ Recomendación: empezar con los **códigos de activación** (etapa D) durante el
 ## G. Antes de abrir al público
 
 - [ ] Revisión pedagógica completa (cuaderno de revisión).
+- [ ] Validar cada grilla oficial con el documento del organismo (sección 6 del cuaderno de revisión), en particular la regla del hors-sujet completo del DALF C2 y la grilla que falta para el ejercicio 1 de la producción escrita del DELF A1.
 - [ ] Prueba de la IA con 10 a 20 redacciones e intervenciones orales reales, comparada con tu propia corrección.
 - [ ] Audios reales para la comprensión oral (ver README, sección «Audios»).
 - [ ] SMTP propio para los correos de conexión.

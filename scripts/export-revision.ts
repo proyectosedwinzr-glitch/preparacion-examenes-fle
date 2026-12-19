@@ -7,6 +7,7 @@ import { EXAMENS, AVERTISSEMENT_EXAMENS } from "../src/data/exams.ts";
 import { PISTES_PROF } from "../src/data/fiches2.ts";
 import { THEMES } from "../src/data/themes.ts";
 import { TEST_NIVEAU } from "../src/data/testNiveau.ts";
+import { GRILLES_OFFICIELLES, type GrilleOfficielle } from "../src/data/grillesOfficielles.ts";
 
 const sortie = process.argv[2] ?? "revision.html";
 const e = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -84,6 +85,37 @@ const testNiveau = `<article class="item" id="test-niveau"><header class="item-t
   <ol class="qs">${TEST_NIVEAU.map((it) => `<li><p class="q"><span class="niv">${it.niveau}</span> ${it.support ? `<i>${typo(it.support)}</i> ` : ""}${typo(it.q)}</p><ul class="opts">${it.options.map((o, k) => `<li class="${k === it.bonne ? "bonne" : ""}">${typo(o)}</li>`).join("")}</ul><p class="expl">${typo(it.explication)}</p></li>`).join("")}</ol>
   <p class="avis">Avis du correcteur : ☐ validé ☐ à corriger</p></article>`;
 
+const nombre = (x: number) => String(x).replace(".", ",");
+const MODES: Record<GrilleOfficielle["mode"], string> = {
+  points: "grille à points : la note se calcule",
+  cecr: "un niveau du CECR par tâche : pas de note calculée",
+  performance: "niveaux de performance sans points publiés : pas de note calculée",
+};
+
+function grilleOfficielle(g: GrilleOfficielle): string {
+  const lignes = g.criteres.map((c) => {
+    const niveaux = c.colonnes ?? g.colonnes;
+    const cases = niveaux.map((col, k) => (c.points ? `${typo(col)} : <b>${nombre(c.points[k])}</b>` : typo(col))).join("<br>");
+    const longueur = c.longueur ? `<br><span class="meta">longueur attendue : ${c.longueur.min} à ${c.longueur.max} mots</span>` : "";
+    return `<tr><td>${typo(c.groupe)}</td><td><b>${typo(c.intitule)}</b>${longueur}</td><td>${cases}</td></tr>`;
+  }).join("");
+  const anomalies = g.anomalies?.length
+    ? `<p class="etiquette">Anomalies et règles</p><ul>${g.anomalies.map((a) => `<li><b>${typo(a.intitule)}.</b> ${typo(a.regle)}</li>`).join("")}</ul>`
+    : "";
+  const equivalences = g.equivalences
+    ? `<p class="etiquette">${typo(g.libelleEquivalence ?? "Équivalences")}</p><ul>${g.colonnes.map((col, k) => `<li>${typo(col)} : ${g.equivalences![k] ? typo(g.equivalences![k]!) : "—"}</li>`).join("")}</ul>`
+    : "";
+  const total = g.sur !== undefined ? ` · note sur ${nombre(g.sur)}${g.coefficient ? `, coefficient ${g.coefficient}` : ""}` : "";
+  return `<article class="item" id="grille-${g.id}"><header class="item-tete"><span class="ref">grille-${g.id}</span><h4>${typo(g.titre)}</h4>
+  <p class="meta"><span class="comp c-${g.competence}">${g.competence}</span> ${g.examens.map(nomExam).join(", ")}${g.niveau ? ` · ${g.niveau}` : ""} · ${typo(MODES[g.mode])}${total}</p>
+  <p class="meta">Source : ${typo(g.source)}</p></header>
+  <div class="tab"><table><thead><tr><th>Groupe</th><th>Critère</th><th>Niveaux${g.mode === "points" ? " et points" : ""}</th></tr></thead><tbody>${lignes}</tbody></table></div>
+  ${anomalies}${equivalences}${g.remarques?.length ? `<p class="etiquette">Remarques</p>${ul([...g.remarques])}` : ""}
+  <p class="avis">Avis du correcteur : ☐ conforme au document officiel ☐ à corriger</p></article>`;
+}
+
+const grilles = GRILLES_OFFICIELLES.map(grilleOfficielle).join("");
+
 const nbQ = ACTIVITES.reduce((s, a) => s + (a.type === "qcm" ? a.items.length : a.type === "trous" ? a.phrases.length : 1), 0);
 const date = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
@@ -145,14 +177,16 @@ mark{background:var(--surligne);color:var(--rouge);font-weight:700;padding:0 4px
 <div><span class="chiffre">${NIVEAUX_CECRL.reduce((s, n) => s + n.fiches.length, 0)}</span><br>fiches pédagogiques (A1 à C2)</div>
 <div><span class="chiffre">${THEMES.length}</span><br>révisions thématiques</div>
 <div><span class="chiffre">${ACTIVITES.length}</span><br>activités · ${nbQ} items à vérifier</div>
+<div><span class="chiffre">${GRILLES_OFFICIELLES.length}</span><br>grilles officielles d’évaluation</div>
 </div>
-<p class="note"><b>Ce qu’il faut vérifier.</b> Exactitude des formats d’examen (durées, barèmes) ; niveau réel de chaque texte et de chaque question ; une seule bonne réponse par question et des distracteurs plausibles ; explications justes ; respect de la typographie. ${typo(AVERTISSEMENT_EXAMENS)}</p>
-<nav class="sommaire" aria-label="Sommaire"><a href="#examens">Examens</a><a href="#revisions">Révisions</a><a href="#test">Test de niveau</a>${NIVEAUX_CECRL.map((n) => `<a href="#niveau-${n.niveau}">Fiches ${n.niveau}</a>`).join("")}${NIVEAUX_CECRL.map((n) => `<a href="#act-${n.niveau}">Activités ${n.niveau}</a>`).join("")}</nav>
+<p class="note"><b>Ce qu’il faut vérifier.</b> Exactitude des formats d’examen (durées, barèmes) ; niveau réel de chaque texte et de chaque question ; une seule bonne réponse par question et des distracteurs plausibles ; explications justes ; respect de la typographie ; pour chaque grille officielle, critères, niveaux, points et règles comparés au document de l’organisme (les descripteurs détaillés ne sont pas repris). ${typo(AVERTISSEMENT_EXAMENS)}</p>
+<nav class="sommaire" aria-label="Sommaire"><a href="#examens">Examens</a><a href="#revisions">Révisions</a><a href="#test">Test de niveau</a><a href="#grilles">Grilles officielles</a>${NIVEAUX_CECRL.map((n) => `<a href="#niveau-${n.niveau}">Fiches ${n.niveau}</a>`).join("")}${NIVEAUX_CECRL.map((n) => `<a href="#act-${n.niveau}">Activités ${n.niveau}</a>`).join("")}</nav>
 <h2 id="examens">1. Les examens</h2>${examens}
 <h2 id="fiches">2. Niveaux et fiches pédagogiques</h2>${niveaux}
 <h2 id="revisions">3. Révisions thématiques</h2>${revisions}
 <h2 id="test">4. Test de niveau</h2>${testNiveau}
 <h2 id="activites">5. Banque d’activités et examens blancs</h2>${parNiveau}
+<h2 id="grilles">6. Grilles officielles d’évaluation</h2>${grilles}
 </div>
 </body>
 </html>`;
