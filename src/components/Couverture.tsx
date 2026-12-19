@@ -48,7 +48,7 @@ export default function Couverture({ ts, examenVise }: { ts: Tentative[]; examen
     <>
       {examen && parCompetence.length > 0 && (
         <section className="carte">
-          <h2>Entraînement au {examen.nom} ({niveaux.join(", ")})</h2>
+          <h2>Examen visé, {examen.nom} : activités faites ({niveaux.join(", ")})</h2>
           <ul className="liste-stats">
             {parCompetence.map((x) => (
               <li key={x.c}><span className="stat-nom"><BadgeComp c={x.c} /></span><Jauge valeur={x.faites / x.total} label={x.c} /><span className="petit">{x.faites}/{x.total} activités</span></li>
