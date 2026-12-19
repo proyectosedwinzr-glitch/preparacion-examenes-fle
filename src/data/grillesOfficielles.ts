@@ -71,7 +71,7 @@ const FEI_2022 = "France Éducation international — grille d’évaluation off
 const MANUEL_TCF = "France Éducation international — Manuel du candidat TCF, version R (novembre 2026)";
 const CORRESPONDANCE_TEF = "Le français des affaires (CCI Paris Île-de-France) — correspondance score TEF – niveau CECR (2024)";
 const GUIDE_DFP = "Le français des affaires (CCI Paris Île-de-France) — Guide du candidat du Diplôme de français professionnel Affaires (janvier 2025)";
-const BAREME_PROVISOIRE = "Barème provisoire de Tremplin, à vérifier sur le document officiel de France Éducation international";
+const BAREME_PROVISOIRE = "Barème provisoire de Tremplin : la grille officielle de France Éducation international (2022) ne donne que le total de l’exercice 1 ; à vérifier sur le corrigé officiel du sujet";
 const DOUBLE_EVALUATION = "À l’examen, la double évaluation est obligatoire : deux correcteurs évaluent la production.";
 
 const colonnesDelf = (n: string) => ["Non répondu ou production insuffisante", "En dessous du niveau ciblé", n, `${n}+`];
@@ -156,8 +156,8 @@ export const GRILLES_OFFICIELLES: readonly GrilleOfficielle[] = [
     remarques: [DOUBLE_EVALUATION, "Épreuve sur 25 : exercice 1 sur 10, exercice 2 sur 15. Cette grille est celle de l’exercice 2."],
   },
   {
-    // Barème provisoire : la grille officielle de l’exercice 1 n’a pas pu être consultée
-    // (site de France Éducation international inaccessible à la lecture automatique, décembre 2026).
+    // Barème provisoire : la grille officielle de 2022 (fournie par Edwin le 19 décembre 2026)
+    // ne donne que le total de l’exercice 1, sur 10 ; le détail des points reste à confirmer.
     id: "delf-a1-pe-ex1", examens: ["delf"], competence: "PE", niveau: "A1",
     titre: "DELF A1 — production écrite, exercice 1 (barème provisoire)", mode: "points",
     colonnes: ["Absente, incompréhensible ou sans rapport avec la rubrique", "Adaptée et compréhensible"], courts: ["Non", "Oui"],
@@ -166,7 +166,8 @@ export const GRILLES_OFFICIELLES: readonly GrilleOfficielle[] = [
     source: BAREME_PROVISOIRE,
     remarques: [
       "Épreuve sur 25 : exercice 1 sur 10, exercice 2 sur 15. Ce barème est celui de l’exercice 1 (compléter un formulaire).",
-      "Barème provisoire : 1 point par rubrique adaptée et compréhensible. À vérifier sur la grille officielle avant tout usage en classe.",
+      "La grille officielle de la production écrite du DELF A1 ne détaille pas l’exercice 1 : elle n’en donne que le total, sur 10.",
+      "Barème provisoire : 1 point par rubrique adaptée et compréhensible. À vérifier sur le corrigé officiel du sujet avant tout usage en classe.",
     ],
   },
   {
@@ -207,21 +208,19 @@ export const GRILLES_OFFICIELLES: readonly GrilleOfficielle[] = [
     ...grillePE("dalf-c1-essai", "dalf", "C1", "DALF C1 — production écrite, essai argumenté", [0, 0.5, 1.5, 2.5], 124, "Réalisation de la tâche : essai"),
     remarques: [DOUBLE_EVALUATION, "Épreuve sur 25 : synthèse sur 12,5, essai argumenté sur 12,5."],
   },
-  (() => {
-    // La grille officielle du DALF C2 nomme aussi, pour le hors-sujet complet, « le respect de la règle
-    // d’objectivité », critère absent de cette grille : la règle s’applique aux critères qui y figurent.
-    const g = grillePE("dalf-c2-pe", "dalf", "C2", "DALF C2 — production écrite", [0, 1, 3, 5], 349, "Réalisation de la tâche : essai");
-    return {
-      ...g,
-      anomalies: g.anomalies!.map((a) => a.id !== "hors-sujet-complet" ? a : {
-        ...a,
-        regle: "0 pour la réalisation de la tâche et la cohérence et cohésion ; ni « C2 » ni « C2+ » pour le lexique et la morphosyntaxe.",
-        zero: ["realisation", "coherence"],
-      }),
-      coefficient: 2,
-      remarques: [DOUBLE_EVALUATION, "La note sur 25 est multipliée par 2 : la production écrite compte sur 50 dans l’épreuve de compréhension et production écrites."],
-    };
-  })(),
+  {
+    // La grille officielle du DALF C2 nomme, pour le hors-sujet complet, « le respect de la règle
+    // d’objectivité » (critère de la synthèse du C1), absent de cette grille, et pas l’adéquation
+    // sociolinguistique. Décision d’Edwin (19 décembre 2026) : comme aux autres niveaux, le 0 porte
+    // sur la réalisation de la tâche, la cohérence et cohésion et l’adéquation sociolinguistique.
+    ...grillePE("dalf-c2-pe", "dalf", "C2", "DALF C2 — production écrite", [0, 1, 3, 5], 349, "Réalisation de la tâche : essai"),
+    coefficient: 2,
+    remarques: [
+      DOUBLE_EVALUATION,
+      "La note sur 25 est multipliée par 2 : la production écrite compte sur 50 dans l’épreuve de compréhension et production écrites.",
+      "Hors-sujet complet : la grille officielle cite aussi « le respect de la règle d’objectivité », critère qui n’existe pas dans cette grille ; comme aux autres niveaux, le 0 porte ici sur l’adéquation sociolinguistique.",
+    ],
+  },
 
   // ─── DELF et DALF : production orale ───
   grillePO("delf-a1-po", "delf", "A1", "DELF A1 — production orale", [

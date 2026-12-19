@@ -333,6 +333,15 @@ for (const { chemin, texte } of textesDuContenu())
     if (n1.total !== 52.5 || n1.reussi !== false || n1.epreuves[1].seuil !== 10 || n2.total !== 50 || n2.reussi !== true)
       erreurs.push(`DALF C2 blanc : réussite à 50/100 avec au moins 10/50 par épreuve (${n1.total}, ${n1.reussi} ; ${n2.total}, ${n2.reussi})`);
   }
+  {
+    // DELF A1, exercice 2 : grille officielle de 2022 (0 ; 0,5 ; 2 ; 3 par critère, 19 mots ou moins = manque de matière).
+    const pe = GRILLES_OFFICIELLES.find((g) => g.id === "delf-a1-pe")!;
+    if (pe.sur !== 15 || pe.criteres.some((c) => c.points!.join() !== "0,0.5,2,3") || pe.anomalies!.find((x) => x.id === "manque-matiere")!.motsAuPlus !== 19)
+      erreurs.push("DELF A1, exercice 2 : points ou seuil de mots différents de la grille officielle");
+    // DALF C2, hors-sujet complet : 0 aussi à l’adéquation sociolinguistique (décision d’Edwin, 19 décembre 2026).
+    const c2 = GRILLES_OFFICIELLES.find((g) => g.id === "dalf-c2-pe")!.anomalies!.find((x) => x.id === "hors-sujet-complet")!;
+    if (c2.zero!.join() !== "realisation,coherence,adequation") erreurs.push("DALF C2 : hors-sujet complet, 0 à la réalisation, à la cohérence et à l’adéquation");
+  }
   const a1 = EXAMENS_BLANCS.find((e) => e.id === "delf-a1-1")!;
   if (poidsEpreuve(a1, a1.epreuves[2]).join() !== "10,15" || poidsEpreuve(a1, a1.epreuves[3]).join() !== "4,4,17") erreurs.push("DELF A1 blanc : 10 + 15 à l’écrit, 4 + 4 + 17 à l’oral");
   {
