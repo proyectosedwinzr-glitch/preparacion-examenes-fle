@@ -96,7 +96,7 @@ export function grilleOfficiellePour(a: Activite, examen: ExamId): GrilleAppliqu
   let garder: (typeof PARTIES_ORALES)[string] | undefined;
   switch (examen) {
     case "delf":
-      if (ecrit) id = PE_DELF[a.niveau];
+      if (ecrit) id = a.type === "production" && a.rubriques && a.niveau === "A1" ? "delf-a1-pe-ex1" : PE_DELF[a.niveau];
       else if (a.niveau === "B2") id = "delf-b2-po";
       else if (PARTIES_ORALES[a.id]) { id = `delf-${a.niveau.toLowerCase()}-po`; garder = PARTIES_ORALES[a.id]; }
       break;
@@ -108,8 +108,14 @@ export function grilleOfficiellePour(a: Activite, examen: ExamId): GrilleAppliqu
     case "tef": id = ecrit ? "tef-ee" : "tef-eo"; break;
     case "ccip": id = ecrit ? "dfp-pe" : "dfp-po"; break;
   }
-  const g = id ? grilleOfficielle(id) : undefined;
+  let g = id ? grilleOfficielle(id) : undefined;
   if (!g || (g.niveau && g.niveau !== a.niveau)) return undefined;
+  if (g.id === "delf-a1-pe-ex1") {
+    // Une rubrique du formulaire de l’activité par critère du barème.
+    const rubriques = a.type === "production" ? a.rubriques : undefined;
+    if (!rubriques || rubriques.length !== g.criteres.length) return undefined;
+    g = { ...g, criteres: g.criteres.map((c, i) => ({ ...c, intitule: `Rubrique « ${rubriques[i]} »` })) };
+  }
   if (garder && !g.criteres.some((c) => c.partie === garder.partie)) return undefined;
   return appliquerOfficielle(g, garder);
 }

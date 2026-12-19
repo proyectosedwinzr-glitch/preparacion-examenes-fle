@@ -38,7 +38,15 @@ export type Activite =
       items: ItemQCM[];
     })
   | (Base & { type: "trous"; phrases: PhraseATrou[] })
-  | (Base & { type: "production"; motsMin: number; motsMax?: number; documents?: { titre: string; texte: string }[]; grille: string[] })
+  | (Base & {
+      type: "production";
+      motsMin: number;
+      motsMax?: number;
+      documents?: { titre: string; texte: string }[];
+      grille: string[];
+      /** DELF A1, exercice 1 : rubriques du formulaire à compléter, une par critère du barème. */
+      rubriques?: string[];
+    })
   | (Base & {
       type: "oral";
       preparation: number;

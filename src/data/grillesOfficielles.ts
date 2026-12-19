@@ -71,6 +71,7 @@ const FEI_2022 = "France Éducation international — grille d’évaluation off
 const MANUEL_TCF = "France Éducation international — Manuel du candidat TCF, version R (novembre 2026)";
 const CORRESPONDANCE_TEF = "Le français des affaires (CCI Paris Île-de-France) — correspondance score TEF – niveau CECR (2024)";
 const GUIDE_DFP = "Le français des affaires (CCI Paris Île-de-France) — Guide du candidat du Diplôme de français professionnel Affaires (janvier 2025)";
+const BAREME_PROVISOIRE = "Barème provisoire de Tremplin, à vérifier sur le document officiel de France Éducation international";
 const DOUBLE_EVALUATION = "À l’examen, la double évaluation est obligatoire : deux correcteurs évaluent la production.";
 
 const colonnesDelf = (n: string) => ["Non répondu ou production insuffisante", "En dessous du niveau ciblé", n, `${n}+`];
@@ -153,6 +154,20 @@ export const GRILLES_OFFICIELLES: readonly GrilleOfficielle[] = [
   {
     ...grillePE("delf-a1-pe", "delf", "A1", "DELF A1 — production écrite, exercice 2", [0, 0.5, 2, 3], 19),
     remarques: [DOUBLE_EVALUATION, "Épreuve sur 25 : exercice 1 sur 10, exercice 2 sur 15. Cette grille est celle de l’exercice 2."],
+  },
+  {
+    // Barème provisoire : la grille officielle de l’exercice 1 n’a pas pu être consultée
+    // (site de France Éducation international inaccessible à la lecture automatique, décembre 2026).
+    id: "delf-a1-pe-ex1", examens: ["delf"], competence: "PE", niveau: "A1",
+    titre: "DELF A1 — production écrite, exercice 1 (barème provisoire)", mode: "points",
+    colonnes: ["Absente, incompréhensible ou sans rapport avec la rubrique", "Adaptée et compréhensible"], courts: ["Non", "Oui"],
+    criteres: Array.from({ length: 10 }, (_, i) => ({ id: `rubrique-${i + 1}`, intitule: `Rubrique ${i + 1} du formulaire`, groupe: "Formulaire", points: [0, 1] })),
+    sur: 10,
+    source: BAREME_PROVISOIRE,
+    remarques: [
+      "Épreuve sur 25 : exercice 1 sur 10, exercice 2 sur 15. Ce barème est celui de l’exercice 1 (compléter un formulaire).",
+      "Barème provisoire : 1 point par rubrique adaptée et compréhensible. À vérifier sur la grille officielle avant tout usage en classe.",
+    ],
   },
   {
     ...grillePE("delf-a2-pe", "delf", "A2", "DELF A2 — production écrite (un exercice)", [0, 0.5, 1.5, 2.5], 29),
@@ -328,6 +343,9 @@ export const PARTIES_ORALES: Readonly<Record<string, { partie: string; linguisti
   "eb-a2-1-po1": { partie: "entretien", linguistique: "non" },
   "eb-a2-1-po2": { partie: "monologue", linguistique: "non" },
   "eb-a2-1-po3": { partie: "interaction", linguistique: "epreuve" },
+  "eb-a1-1-po1": { partie: "entretien", linguistique: "non" },
+  "eb-a1-1-po2": { partie: "echange", linguistique: "non" },
+  "eb-a1-1-po3": { partie: "dialogue", linguistique: "epreuve" },
   "eb-b1-1-po1": { partie: "entretien", linguistique: "non" },
   "eb-b1-1-po2": { partie: "interaction", linguistique: "non" },
   "eb-b1-1-po3": { partie: "point-de-vue", linguistique: "epreuve" },

@@ -22,7 +22,188 @@ export interface ExamenBlanc {
   epreuves: EpreuveBlanche[];
 }
 
+/** DELF A1 blanc 1, production écrite, exercice 1 : rubriques de la fiche, une par point du barème. */
+const RUBRIQUES_A1_1 = [
+  "Nom", "Prénom", "Nationalité", "Âge", "Adresse en France", "Profession", "Langues parlées",
+  "Sport choisi", "Jours et heures où vous êtes libre", "Pourquoi voulez-vous faire ce sport ? (une phrase)",
+];
+
 export const ACTIVITES_EB: Activite[] = [
+  // ─────────────── DELF A1 — examen blanc 1 : « Premiers pas en France » ───────────────
+  {
+    id: "eb-a1-1-co1",
+    type: "qcm",
+    titre: "DELF A1 blanc 1 — CO, document 1 : message de la voisine",
+    niveau: "A1",
+    competence: "CO",
+    examens: ["delf"],
+    theme: "Relations",
+    duree: 5,
+    consigne: "Vous allez entendre un message sur votre téléphone. Lisez les questions, puis écoutez (deux écoutes).",
+    support: {
+      nature: "audio",
+      titre: "Message",
+      ecoutesMax: 2,
+      contenu:
+        "Bonjour, c’est Clara, ta voisine du troisième étage. Demain, samedi, c’est mon anniversaire ! Je fais une petite fête chez moi, à dix-neuf heures. Tu peux venir avec ton frère. Si tu veux, apporte un dessert. Mon numéro, c’est le zéro six, douze, quarante-cinq, soixante-dix-huit, trente. À demain !",
+    },
+    items: [
+      { q: "Qui téléphone ?", options: ["Votre voisine", "Votre sœur", "Votre professeure"], bonne: 0, explication: "« c’est Clara, ta voisine du troisième étage »." },
+      { q: "Quel jour est la fête ?", options: ["Samedi", "Dimanche", "Vendredi"], bonne: 0, explication: "« Demain, samedi, c’est mon anniversaire ! »" },
+      { q: "À quelle heure commence la fête ?", options: ["19 h", "9 h", "17 h"], bonne: 0, explication: "« à dix-neuf heures »." },
+      { q: "Clara vous demande d’apporter…", options: ["un dessert", "des boissons", "des fleurs"], bonne: 0, explication: "« Si tu veux, apporte un dessert. »" },
+      { q: "Quel est le numéro de Clara ?", options: ["06 12 45 78 30", "06 12 54 78 30", "06 21 45 87 30"], bonne: 0, explication: "« zéro six, douze, quarante-cinq, soixante-dix-huit, trente »." },
+    ],
+  },
+  {
+    id: "eb-a1-1-co2",
+    type: "qcm",
+    titre: "DELF A1 blanc 1 — CO, document 2 : annonce au supermarché",
+    niveau: "A1",
+    competence: "CO",
+    examens: ["delf"],
+    theme: "Courses et achats",
+    duree: 5,
+    consigne: "Vous êtes dans un magasin. Vous entendez une annonce. Lisez les questions, puis écoutez (deux écoutes).",
+    support: {
+      nature: "audio",
+      titre: "Annonce",
+      ecoutesMax: 2,
+      contenu:
+        "Mesdames et messieurs, bonsoir. Le magasin ferme dans quinze minutes, à vingt heures. Aujourd’hui, au rayon fruits, les pommes sont à deux euros le kilo. Et demain, dimanche, le magasin est ouvert de neuf heures à midi. Merci et bonne soirée !",
+    },
+    items: [
+      { q: "Le magasin ferme à…", options: ["20 h", "15 h", "12 h"], bonne: 0, explication: "« Le magasin ferme dans quinze minutes, à vingt heures. »" },
+      { q: "Quel produit est à 2 € le kilo ?", options: ["Les pommes", "Les tomates", "Les bananes"], bonne: 0, explication: "« les pommes sont à deux euros le kilo »." },
+      { q: "Dimanche, le magasin est ouvert…", options: ["de 9 h à 12 h", "de 9 h à 20 h", "Il est fermé."], bonne: 0, explication: "« demain, dimanche, le magasin est ouvert de neuf heures à midi »." },
+    ],
+  },
+  {
+    id: "eb-a1-1-ce1",
+    type: "qcm",
+    titre: "DELF A1 blanc 1 — CE, document 1 : un week-end à la mer",
+    niveau: "A1",
+    competence: "CE",
+    examens: ["delf"],
+    theme: "Voyages",
+    duree: 12,
+    consigne: "Vous recevez ce courriel. Lisez-le et répondez aux questions.",
+    support: {
+      nature: "texte",
+      titre: "Courriel de Paul",
+      contenu:
+        "Salut Ana,\n\nCe week-end, je vais à la mer avec ma sœur Julie. On part samedi matin en train, à 8 h 30, et on rentre dimanche soir. Tu veux venir avec nous ? On dort chez ma tante, à Saint-Malo. Prends ton maillot de bain et un pull : le soir, il fait froid !\n\nRéponds-moi avant jeudi.\n\nPaul",
+    },
+    items: [
+      { q: "Paul propose à Ana…", options: ["de partir à la mer", "d’aller au cinéma", "de faire du vélo"], bonne: 0, explication: "« je vais à la mer avec ma sœur Julie […] Tu veux venir avec nous ? »" },
+      { q: "Quand partent-ils ?", options: ["Samedi matin", "Vendredi soir", "Dimanche matin"], bonne: 0, explication: "« On part samedi matin en train »." },
+      { q: "Comment voyagent-ils ?", options: ["En train", "En voiture", "En bus"], bonne: 0, explication: "« On part samedi matin en train »." },
+      { q: "Où dorment-ils ?", options: ["Chez la tante de Paul", "À l’hôtel", "Au camping"], bonne: 0, explication: "« On dort chez ma tante, à Saint-Malo. »" },
+      { q: "Qu’est-ce qu’Ana doit prendre ?", options: ["Un maillot de bain et un pull", "Un sac de couchage", "Un parapluie"], bonne: 0, explication: "« Prends ton maillot de bain et un pull »." },
+      { q: "Ana doit répondre…", options: ["avant jeudi", "samedi matin", "dimanche soir"], bonne: 0, explication: "« Réponds-moi avant jeudi. »" },
+    ],
+  },
+  {
+    id: "eb-a1-1-ce2",
+    type: "qcm",
+    titre: "DELF A1 blanc 1 — CE, document 2 : à la piscine",
+    niveau: "A1",
+    competence: "CE",
+    examens: ["delf"],
+    theme: "Loisirs",
+    duree: 12,
+    consigne: "Vous voulez aller à la piscine. Lisez l’affiche et répondez aux questions.",
+    support: {
+      nature: "texte",
+      titre: "Piscine municipale",
+      contenu:
+        "Piscine municipale Jean-Moulin\n\nHoraires : du lundi au vendredi, de 12 h à 14 h et de 17 h à 21 h. Le samedi, de 10 h à 18 h. Fermée le dimanche.\n\nPrix : adulte 4 € ; enfant de moins de 12 ans 2 € ; carte de 10 entrées 35 €.\n\nLe bonnet de bain est obligatoire. Vente de bonnets à l’accueil : 3 €.\n\nCours de natation pour les enfants : le mercredi à 15 h. Inscription à l’accueil.",
+    },
+    items: [
+      { q: "Vous voulez nager dimanche. C’est possible ?", options: ["Non, la piscine est fermée.", "Oui, de 10 h à 18 h.", "Oui, le matin."], bonne: 0, explication: "« Fermée le dimanche. »" },
+      { q: "Vous travaillez du lundi au vendredi, de 9 h à 17 h. Quand pouvez-vous nager ?", options: ["Le mardi à 18 h", "Le lundi à 11 h", "Le jeudi à 16 h"], bonne: 0, explication: "Du lundi au vendredi, la piscine est ouverte de 17 h à 21 h : le mardi à 18 h, vous ne travaillez plus." },
+      { q: "Combien coûte une entrée pour un adulte ?", options: ["4 €", "2 €", "35 €"], bonne: 0, explication: "« adulte 4 € »." },
+      { q: "Qu’est-ce qui est obligatoire ?", options: ["Le bonnet de bain", "Les lunettes de natation", "La carte de 10 entrées"], bonne: 0, explication: "« Le bonnet de bain est obligatoire. »" },
+      { q: "Quand ont lieu les cours de natation pour les enfants ?", options: ["Le mercredi", "Le samedi", "Tous les jours"], bonne: 0, explication: "« Cours de natation pour les enfants : le mercredi à 15 h. »" },
+    ],
+  },
+  {
+    id: "eb-a1-1-pe1",
+    type: "production",
+    titre: "DELF A1 blanc 1 — PE, exercice 1 : fiche d’inscription au club de sport",
+    niveau: "A1",
+    competence: "PE",
+    examens: ["delf"],
+    theme: "Identité et présentation",
+    duree: 10,
+    consigne: "Vous habitez en France depuis un mois. Vous voulez vous inscrire au club de sport de votre ville. Complétez la fiche d’inscription : recopiez chaque rubrique et écrivez votre réponse à la suite (exemple : « Nom : Martin »).",
+    motsMin: 15,
+    motsMax: 70,
+    documents: [{ titre: "Fiche d’inscription — Club sportif de la ville", texte: RUBRIQUES_A1_1.map((r) => `${r} : …`).join("\n") }],
+    rubriques: RUBRIQUES_A1_1,
+    grille: ["Toutes les rubriques sont complétées", "Chaque réponse correspond à sa rubrique", "La dernière rubrique est une phrase simple et correcte"],
+  },
+  {
+    id: "eb-a1-1-pe2",
+    type: "production",
+    titre: "DELF A1 blanc 1 — PE, exercice 2 : inviter un ami chez soi",
+    niveau: "A1",
+    competence: "PE",
+    examens: ["delf"],
+    theme: "Logement",
+    duree: 20,
+    consigne: "Vous avez un nouvel appartement. Vous écrivez un courriel à un ami français pour l’inviter : vous décrivez votre appartement, vous l’invitez à dîner et vous donnez le jour, l’heure et l’adresse (40 mots minimum).",
+    motsMin: 40,
+    motsMax: 70,
+    grille: ["Courriel amical : formule d’appel et formule finale", "Description simple de l’appartement", "Invitation : jour, heure et adresse", "Phrases simples et correctes au présent"],
+  },
+  {
+    id: "eb-a1-1-po1",
+    type: "oral",
+    titre: "DELF A1 blanc 1 — PO, partie 1 : entretien dirigé",
+    niveau: "A1",
+    competence: "PO",
+    examens: ["delf"],
+    theme: "Identité et présentation",
+    duree: 2,
+    consigne: "Sans préparation. L’examinateur vous pose des questions sur vous : votre nom, votre pays, votre famille, votre travail ou vos études, ce que vous aimez. Répondez à voix haute, pendant 1 minute environ.",
+    preparation: 0,
+    parole: 1,
+    points: ["J’ai salué l’examinateur", "J’ai dit mon nom, mon âge et ma nationalité", "J’ai parlé de ma famille", "J’ai parlé de mon travail ou de mes études", "J’ai dit ce que j’aime"],
+    aide: ["Bonjour, je m’appelle…", "J’ai… ans. Je suis… (nationalité).", "J’ai deux enfants. / J’ai une sœur.", "Je suis étudiant(e). / Je travaille dans…", "J’aime la musique et le cinéma."],
+  },
+  {
+    id: "eb-a1-1-po2",
+    type: "oral",
+    titre: "DELF A1 blanc 1 — PO, partie 2 : échange d’informations",
+    niveau: "A1",
+    competence: "PO",
+    examens: ["delf"],
+    theme: "Loisirs",
+    duree: 7,
+    consigne: "Préparation : 5 minutes (à l’examen, 10 minutes pour les parties 2 et 3). Posez une question à l’examinateur avec chacun de ces mots : week-end ? sport ? cuisine ? transports ? vacances ? musique ? Parlez pendant 2 minutes environ.",
+    preparation: 5,
+    parole: 2,
+    points: ["J’ai posé une question avec chaque mot", "J’ai utilisé est-ce que, quel ou un mot interrogatif", "J’ai écouté les réponses de l’examinateur", "J’ai dit bonjour et merci"],
+    aide: ["Qu’est-ce que vous faites le week-end ?", "Est-ce que vous faites du sport ?", "Quel est votre plat préféré ?", "Comment est-ce que vous allez au travail ?"],
+  },
+  {
+    id: "eb-a1-1-po3",
+    type: "oral",
+    titre: "DELF A1 blanc 1 — PO, partie 3 : dialogue simulé",
+    niveau: "A1",
+    competence: "PO",
+    examens: ["delf"],
+    theme: "Courses et achats",
+    duree: 7,
+    consigne: "Préparation : 5 minutes. Vous êtes dans une boulangerie. L’examinateur joue le boulanger. Vous achetez du pain et des gâteaux pour un repas avec des amis : vous demandez les prix, vous choisissez et vous payez. Durée : 2 minutes environ.",
+    preparation: 5,
+    parole: 2,
+    documents: [{ titre: "Prix affichés", texte: "Baguette : 1,20 €\nCroissant : 1,10 €\nTarte aux pommes (6 personnes) : 14 €\nÉclair au chocolat : 2,80 €" }],
+    points: ["J’ai salué le boulanger", "J’ai dit ce que je voulais (je voudrais…)", "J’ai demandé les prix", "J’ai payé et vérifié la monnaie", "J’ai remercié et dit au revoir"],
+    aide: ["Bonjour madame. / Bonjour monsieur.", "Je voudrais deux baguettes, s’il vous plaît.", "Combien coûte la tarte aux pommes ?", "Ça fait combien ? Voilà vingt euros.", "Merci, bonne journée !"],
+  },
+
   // ─────────────── DELF B1 — examen blanc 1 : « Vivre ensemble » ───────────────
   {
     id: "eb-b1-1-co1",
@@ -642,6 +823,19 @@ export const ACTIVITES_EB: Activite[] = [
 ];
 
 export const EXAMENS_BLANCS: ExamenBlanc[] = [
+  {
+    id: "delf-a1-1",
+    titre: "DELF A1 — examen blanc 1",
+    examen: "delf",
+    niveau: "A1",
+    theme: "Premiers pas en France",
+    epreuves: [
+      { competence: "CO", nom: "Compréhension de l’oral", duree: 20, activites: ["eb-a1-1-co1", "eb-a1-1-co2"] },
+      { competence: "CE", nom: "Compréhension des écrits", duree: 30, activites: ["eb-a1-1-ce1", "eb-a1-1-ce2"] },
+      { competence: "PE", nom: "Production écrite", duree: 30, activites: ["eb-a1-1-pe1", "eb-a1-1-pe2"] },
+      { competence: "PO", nom: "Production orale", duree: 17, activites: ["eb-a1-1-po1", "eb-a1-1-po2", "eb-a1-1-po3"] },
+    ],
+  },
   {
     id: "delf-a2-1",
     titre: "DELF A2 — examen blanc 1",

@@ -321,6 +321,15 @@ for (const { chemin, texte } of textesDuContenu())
     if ((ep.competence === "PE" || ep.competence === "PO") && ep.activites.some((id, i) => grilleOfficiellePour(activite(id)!, eb.examen)?.sur !== poids[i]))
       erreurs.push(`${eb.id} / ${ep.nom} : production sans la pondération de la grille officielle`);
   }
+  const a1 = EXAMENS_BLANCS.find((e) => e.id === "delf-a1-1")!;
+  if (poidsEpreuve(a1, a1.epreuves[2]).join() !== "10,15" || poidsEpreuve(a1, a1.epreuves[3]).join() !== "4,4,17") erreurs.push("DELF A1 blanc : 10 + 15 à l’écrit, 4 + 4 + 17 à l’oral");
+  {
+    const ex1 = grilleOfficiellePour(activite("eb-a1-1-pe1")!, "delf");
+    if (ex1?.id !== "delf-a1-pe-ex1" || ex1.criteres.length !== 10 || ex1.criteres[0].intitule !== "Rubrique « Nom »")
+      erreurs.push("DELF A1, exercice 1 : un critère par rubrique du formulaire");
+    if (grilleOfficiellePour(activite("eb-a1-1-pe2")!, "delf")?.id !== "delf-a1-pe" || grilleOfficiellePour(activite("a1-pe-carte")!, "delf")?.id !== "delf-a1-pe")
+      erreurs.push("DELF A1 : sans formulaire, la production se corrige avec la grille de l’exercice 2");
+  }
   const a2 = EXAMENS_BLANCS.find((e) => e.id === "delf-a2-1")!;
   if (poidsEpreuve(a2, a2.epreuves[3]).join() !== "4,4,17" || poidsEpreuve(a2, a2.epreuves[2]).join() !== "12.5,12.5") erreurs.push("DELF A2 blanc : 12,5 + 12,5 à l’écrit, 4 + 4 + 17 à l’oral");
   const ev = (id: string, c: Record<string, number>) => { const g = grilleOfficiellePour(activite(id)!, "delf")!; return evaluationDe(g, appliquer(g, c, new Set()), new Set())!; };
