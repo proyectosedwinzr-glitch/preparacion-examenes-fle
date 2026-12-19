@@ -10,7 +10,9 @@ import { TEST_NIVEAU } from "../src/data/testNiveau.ts";
 import { GRILLES_OFFICIELLES, type GrilleOfficielle } from "../src/data/grillesOfficielles.ts";
 import { NOUVEAUTES_A_RELIRE as NOUV3 } from "../src/data/activites3.ts";
 import { NOUVEAUTES_LANGUE } from "../src/data/activites4.ts";
-const NOUVEAUTES_A_RELIRE = new Set([...NOUV3, ...NOUVEAUTES_LANGUE]);
+// Exercices générés à partir du lexique des révisions (nouveaux en décembre 2026) : sens et exemples à compléter.
+const GENERES = ACTIVITES.filter((a) => a.id.startsWith("lexique-sens-") || a.id.startsWith("lexique-phrases-")).map((a) => a.id);
+const NOUVEAUTES_A_RELIRE = new Set([...NOUV3, ...NOUVEAUTES_LANGUE, ...GENERES]);
 
 const sortie = process.argv[2] ?? "revision.html";
 const e = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

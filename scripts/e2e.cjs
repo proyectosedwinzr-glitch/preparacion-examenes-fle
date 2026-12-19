@@ -148,6 +148,8 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.goto(URL + "#/fiche/b1-conditionnel");
   ok(await page.getByText(/activités? faites? sur \d+/).first().isVisible(), "fiche : l’élève voit combien d’activités il a faites");
   ok(await page.getByRole("link", { name: /^(Commencer|Continuer)$/ }).first().isVisible(), "fiche : un bouton mène à la prochaine activité à faire");
+  await page.goto(URL + "#/revisions/a1-famille");
+  await voir("S’entraîner sur ce thème", "révision thématique : liste d’activités d’entraînement avec la progression de l’élève");
 
   // 6. Navigation mobile : menu « Plus »
   await page.setViewportSize({ width: 390, height: 844 });

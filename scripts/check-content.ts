@@ -1,5 +1,6 @@
 // Vérifie la cohérence du contenu pédagogique : npm run check:content
 import { ACTIVITES, activite, type Activite } from "../src/data/activities.ts";
+import { activitesDuTheme } from "../src/lib/entrainement.ts";
 import { EXERCICES_DALF_C1, GRILLES_OFFICIELLES, grilleOfficielle, PARTIES_ORALES } from "../src/data/grillesOfficielles.ts";
 import { NIVEAUX_CECRL } from "../src/data/levels.ts";
 import { EXAMENS } from "../src/data/exams.ts";
@@ -81,6 +82,14 @@ for (const n of NIVEAUX_CECRL)
     if (new Set(f.activites).size !== f.activites.length) erreurs.push(`Fiche ${f.id} : activité en double`);
   }
 
+// Titres : deux activités d’un même niveau ne portent pas le même titre (l’élève les confondrait)
+const titres = new Set<string>();
+for (const a of ACTIVITES) {
+  const k = `${a.niveau} ${a.titre}`;
+  if (titres.has(k)) erreurs.push(`Titre en double au niveau ${a.niveau} : « ${a.titre} »`);
+  titres.add(k);
+}
+
 // Textes à trous : un seul blanc par phrase (un seul champ de saisie s’affiche)
 for (const a of ACTIVITES)
   if (a.type === "trous")
@@ -92,6 +101,8 @@ for (const a of ACTIVITES)
 // Révisions thématiques et quiz générés
 const themeIds = new Set<string>();
 for (const t of THEMES) {
+  const n = activitesDuTheme(t.id).length;
+  if (n < 10) erreurs.push(`Révision ${t.id} : ${n} activité(s), au moins 10 attendues`);
   if (themeIds.has(t.id)) erreurs.push(`Révision en double : ${t.id}`);
   themeIds.add(t.id);
   if (t.lexique.length < 8) erreurs.push(`Révision ${t.id} : au moins 8 entrées de lexique`);

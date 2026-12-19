@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { THEMES, themeFiche, idQuizLexique, type FicheThematique } from "../data/themes";
+import { activitesDuTheme } from "../lib/entrainement";
+import Entrainement from "../components/Entrainement";
 import { NIVEAUX } from "../lib/types";
 import { useDonnee, useProfil, useRoute } from "../lib/hooks";
 import { backend } from "../lib/instance";
@@ -101,6 +103,7 @@ function Detail({ t }: { t: FicheThematique }) {
             <div className="titre-ligne"><h2>Texte modèle</h2><BoutonEcoute texte={t.modele} label="Écouter le texte" /></div>
             <p><T>{t.modele}</T></p>
           </section>
+          <Entrainement activites={activitesDuTheme(t.id)} niveau={t.niveau} titre="S’entraîner sur ce thème" />
         </>
       )}
       {assigner && <Assigner activiteId={idQuizLexique(t.id)} fermer={() => setAssigner(false)} />}

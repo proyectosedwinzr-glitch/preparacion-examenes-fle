@@ -410,29 +410,76 @@ export const themeFiche = (id: string) => THEMES.find((t) => t.id === id);
 /** Identifiant de l’activité (quiz) associée à une fiche thématique. */
 export const idQuizLexique = (themeId: string) => `lexique-${themeId}`;
 
+/** Identifiants des deux autres exercices générés à partir du lexique d’une fiche thématique. */
+export const idSensLexique = (themeId: string) => `lexique-sens-${themeId}`;
+export const idPhrasesLexique = (themeId: string) => `lexique-phrases-${themeId}`;
+
+const majuscule = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
+const DETERMINANT = /^(le |la |les |l’|un |une |des |se |s’)/i;
+
 /**
- * Quiz générés à partir du lexique : une question par mot, les deux autres choix
- * étant pris dans la même fiche (positions fixes, pour un résultat reproductible).
+ * Exemples à compléter : le mot (sans déterminant) est retiré de sa phrase d’exemple, et la
+ * définition sert d’indice. On ne garde que les mots présents tels quels, une seule fois, dans
+ * leur exemple (pas de forme conjuguée ou accordée à deviner).
+ */
+function phrasesACompleter(t: FicheThematique) {
+  return t.lexique.flatMap((e) => {
+    const nu = e.mot.replace(DETERMINANT, "");
+    const bas = e.exemple.toLowerCase();
+    const i = bas.indexOf(nu.toLowerCase());
+    if (i < 0 || bas.indexOf(nu.toLowerCase(), i + 1) >= 0) return [];
+    // Le mot doit être entier : pas de lettre collée avant ou après.
+    const avant = e.exemple.charAt(i - 1);
+    const apres = e.exemple.charAt(i + nu.length);
+    if (/\p{L}/u.test(avant) || /\p{L}/u.test(apres)) return [];
+    const forme = e.exemple.slice(i, i + nu.length);
+    return [{ texte: `${e.exemple.slice(0, i)}___${e.exemple.slice(i + nu.length)} (${e.indice})`, reponses: [forme], explication: `${majuscule(e.mot)}. ${e.exemple}` }];
+  });
+}
+
+/**
+ * Exercices générés à partir du lexique de chaque fiche thématique : le quiz (définition → mot),
+ * le sens (mot → définition) et, quand au moins cinq mots s’y prêtent, les exemples à compléter.
+ * Les distracteurs sont pris dans la même fiche, à positions fixes, pour un résultat reproductible.
  */
 export function activitesLexique(): Activite[] {
-  return THEMES.map((t): Activite => {
+  return THEMES.flatMap((t): Activite[] => {
     const n = t.lexique.length;
-    return {
+    const theme = `${t.theme.charAt(0).toLowerCase()}${t.theme.slice(1)}`;
+    const base = { niveau: t.niveau, competence: "LS" as const, examens: t.examens, theme: t.theme };
+    const quiz: Activite = {
+      ...base,
       id: idQuizLexique(t.id),
       type: "qcm",
-      titre: `Lexique : ${t.theme.charAt(0).toLowerCase()}${t.theme.slice(1)}`,
-      niveau: t.niveau,
-      competence: "LS",
-      examens: t.examens,
-      theme: t.theme,
+      titre: `Lexique : ${theme}`,
       duree: 5,
       consigne: "Retrouvez le mot ou l’expression qui correspond à chaque définition.",
       items: t.lexique.map((e, i) => ({
         q: e.indice,
         options: [e.mot, t.lexique[(i + 2) % n].mot, t.lexique[(i + 5) % n].mot],
         bonne: 0,
-        explication: `${e.mot.charAt(0).toUpperCase()}${e.mot.slice(1)}. Exemple : ${e.exemple}`,
+        explication: `${majuscule(e.mot)}. Exemple : ${e.exemple}`,
       })),
     };
+    const sens: Activite = {
+      ...base,
+      id: idSensLexique(t.id),
+      type: "qcm",
+      titre: `Lexique : le sens des mots (${theme})`,
+      duree: 5,
+      consigne: "Choisissez la définition qui correspond au mot ou à l’expression.",
+      items: t.lexique.map((e, i) => ({
+        q: `« ${e.mot} »`,
+        options: [e.indice, t.lexique[(i + 3) % n].indice, t.lexique[(i + 6) % n].indice],
+        bonne: 0,
+        explication: `Exemple : ${e.exemple}`,
+      })),
+    };
+    const phrases = phrasesACompleter(t);
+    const completer: Activite[] =
+      phrases.length >= 5
+        ? [{ ...base, id: idPhrasesLexique(t.id), type: "trous", titre: `Lexique : compléter les exemples (${theme})`, duree: 6, consigne: "Complétez chaque phrase avec le mot de la fiche qui correspond à l’indice entre parenthèses.", phrases }]
+        : [];
+    return [quiz, sens, ...completer];
   });
 }
