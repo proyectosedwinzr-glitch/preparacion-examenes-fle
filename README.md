@@ -32,9 +32,9 @@ GitHub Actions exécute les vérifications de types, de contenu, la compilation 
 | Élément | Quantité |
 | --- | --- |
 | Fiches d’examen | 8 |
-| Fiches pédagogiques (avec piste pour le professeur) | 30, de A1 à C2 |
+| Fiches pédagogiques (avec piste pour le professeur) | 30, de A1 à C2, chacune avec au moins 10 activités d’entraînement et la progression de l’élève |
 | Révisions thématiques (lexique, expressions, texte modèle, quiz) | 18, trois par niveau |
-| Activités corrigées (QCM, textes à trous, productions, tâches orales) | 320 |
+| Activités corrigées (QCM, textes à trous, productions, tâches orales) | 471, dont 10 par compétence (CO, CE, PE, PO) et par niveau et 151 exercices de langue rattachés aux fiches (brouillons à relire) |
 | Examens blancs complets, notés sur 100 | 6 : DELF A1, A2, B1, B2, DALF C1 et C2 (A1 et C2 : brouillons à valider) |
 | Test de niveau | 24 questions graduées (A1 à C2) |
 

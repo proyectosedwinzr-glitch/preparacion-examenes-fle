@@ -73,12 +73,21 @@ for (const eb of EXAMENS_BLANCS) {
   if (n2.total !== null || n2.reussi !== null) erreurs.push("Un examen incomplet ne doit pas avoir de total");
 }
 
-// Fiches : piste pour le professeur, au moins une activité
+// Fiches : piste pour le professeur, au moins dix activités d’entraînement, sans doublon
 for (const n of NIVEAUX_CECRL)
   for (const f of n.fiches) {
     if (!PISTES_PROF[f.id]) erreurs.push(`Fiche ${f.id} : piste pour le professeur manquante`);
-    if (!f.activites.length) erreurs.push(`Fiche ${f.id} : aucune activité associée`);
+    if (f.activites.length < 10) erreurs.push(`Fiche ${f.id} : ${f.activites.length} activité(s), au moins 10 attendues`);
+    if (new Set(f.activites).size !== f.activites.length) erreurs.push(`Fiche ${f.id} : activité en double`);
   }
+
+// Textes à trous : un seul blanc par phrase (un seul champ de saisie s’affiche)
+for (const a of ACTIVITES)
+  if (a.type === "trous")
+    a.phrases.forEach((p, i) => {
+      const blancs = p.texte.split("___").length - 1;
+      if (blancs !== 1) erreurs.push(`${a.id} : la phrase ${i + 1} contient ${blancs} blancs (un seul attendu)`);
+    });
 
 // Révisions thématiques et quiz générés
 const themeIds = new Set<string>();

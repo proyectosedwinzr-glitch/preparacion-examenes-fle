@@ -145,6 +145,9 @@ const OUT = process.env.SHOTS || "/tmp/e2e/shots";
   await page.goto(URL + "#/");
   await voir("jour d’affilée", "accueil : série et rythme de travail");
   await shot("05-accueil-eleve");
+  await page.goto(URL + "#/fiche/b1-conditionnel");
+  ok(await page.getByText(/activités? faites? sur \d+/).first().isVisible(), "fiche : l’élève voit combien d’activités il a faites");
+  ok(await page.getByRole("link", { name: /^(Commencer|Continuer)$/ }).first().isVisible(), "fiche : un bouton mène à la prochaine activité à faire");
 
   // 6. Navigation mobile : menu « Plus »
   await page.setViewportSize({ width: 390, height: 844 });

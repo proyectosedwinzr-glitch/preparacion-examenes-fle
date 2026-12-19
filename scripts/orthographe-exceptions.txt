@@ -73,3 +73,7 @@ provenants
 provenante
 différants
 suffoquants
+prolongeations # fautes volontaires : distracteurs des QCM de paronymes et de pléonasmes
+différante
+co-collaboré
+hui          # étymologie citée : « hui » (ce jour) dans aujourd’hui

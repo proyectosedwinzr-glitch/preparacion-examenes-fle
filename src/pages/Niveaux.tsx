@@ -4,8 +4,11 @@ import { ACTIVITES, activite } from "../data/activities";
 import { THEMES } from "../data/themes";
 import { EXAMENS_BLANCS } from "../data/examensBlancs";
 import { COMPETENCES } from "../lib/types";
-import { useProfil } from "../lib/hooks";
-import { Badge, BadgeComp, T } from "../components/ui";
+import { useMemo } from "react";
+import { useDonnee, useProfil } from "../lib/hooks";
+import { backend } from "../lib/instance";
+import { taux } from "../lib/util";
+import { Badge, BadgeComp, Jauge, T } from "../components/ui";
 
 export default function Niveaux({ niveau, fiche }: { niveau?: string; fiche?: string }) {
   if (fiche) {
@@ -127,15 +130,60 @@ function Fiche({ f }: { f: FichePedagogique }) {
         <section className="carte encadre-retenir"><h2>À retenir</h2><ul>{f.aRetenir.map((x) => <li key={x}><T>{x}</T></li>)}</ul></section>
         <section className="carte encadre-piege"><h2>Piège fréquent</h2><p><T>{f.piege}</T></p></section>
       </div>
-      <section className="carte">
-        <h2>S’entraîner</h2>
-        <ul className="liste">
-          {f.activites.map((id) => {
-            const a = activite(id);
-            return a && <li key={id}><a href={`#/activite/${id}`}>{a.titre}</a> <BadgeComp c={a.competence} /> <span className="petit">{a.duree} min</span></li>;
-          })}
-        </ul>
-      </section>
+      <Entrainement f={f} />
     </article>
+  );
+}
+
+/**
+ * Activités d’entraînement de la fiche : d’abord les exercices de langue, puis les mises en
+ * situation d’examen. L’élève voit ce qu’il a déjà fait (meilleur score) et l’activité suivante à faire.
+ */
+function Entrainement({ f }: { f: FichePedagogique }) {
+  const { profil } = useProfil();
+  const eleve = profil.role === "eleve";
+  const { data: ts } = useDonnee(() => (eleve ? backend.tentatives(profil.id) : Promise.resolve([])), [profil.id]);
+  const meilleurs = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const t of ts ?? []) m.set(t.activiteId, Math.max(m.get(t.activiteId) ?? 0, taux(t)));
+    return m;
+  }, [ts]);
+  const activites = f.activites.map((id) => activite(id)).filter((a) => a !== undefined);
+  const groupes = [
+    { titre: "Exercices de langue", liste: activites.filter((a) => a.competence === "LS") },
+    { titre: "Mises en situation d’examen", liste: activites.filter((a) => a.competence !== "LS") },
+  ].filter((g) => g.liste.length);
+  const faites = activites.filter((a) => meilleurs.has(a.id)).length;
+  // L’activité suivante suit l’ordre affiché : les exercices de langue d’abord.
+  const suivante = groupes.flatMap((g) => g.liste).find((a) => !meilleurs.has(a.id));
+  return (
+    <section className="carte">
+      <div className="titre-ligne">
+        <h2>S’entraîner</h2>
+        {eleve && suivante && <a className="btn petit-btn" href={`#/activite/${suivante.id}`}>{faites ? "Continuer" : "Commencer"}</a>}
+      </div>
+      {eleve && (
+        <>
+          <p className="petit">{faites} activité{faites > 1 ? "s" : ""} faite{faites > 1 ? "s" : ""} sur {activites.length}{faites === activites.length ? " : bravo, vous pouvez refaire celles où votre score est inférieur à 75 %." : "."}</p>
+          <Jauge valeur={activites.length ? faites / activites.length : 0} label="Activités faites dans cette fiche" />
+        </>
+      )}
+      {groupes.map((g) => (
+        <div key={g.titre}>
+          <h3>{g.titre}</h3>
+          <ul className="liste">
+            {g.liste.map((a) => {
+              const m = meilleurs.get(a.id);
+              return (
+                <li key={a.id}>
+                  <a href={`#/activite/${a.id}`}>{a.titre}</a> <BadgeComp c={a.competence} /> <span className="petit">{a.niveau !== f.niveau ? `${a.niveau} · ` : ""}{a.duree} min</span>
+                  {m !== undefined && <> <Badge ton={m >= 0.75 ? "ok" : "attention"}>Fait · {Math.round(m * 100)} %</Badge></>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </section>
   );
 }
