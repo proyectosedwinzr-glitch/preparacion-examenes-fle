@@ -361,6 +361,7 @@ export const PARTIES_ORALES: Readonly<Record<string, { partie: string; linguisti
   "b1-po-entretien-projets": { partie: "entretien", linguistique: "partie" },
   "b1-po-interaction-colocataire": { partie: "interaction", linguistique: "partie" },
   "b1-po-interaction-agence": { partie: "interaction", linguistique: "partie" },
+  "b1-po-interaction-vacances": { partie: "interaction", linguistique: "partie" },
   "b1-po-interaction-ami-projet": { partie: "interaction", linguistique: "partie" },
   "b1-po-point-de-vue-teletravail": { partie: "point-de-vue", linguistique: "partie" },
   "b1-po-point-de-vue-benevolat": { partie: "point-de-vue", linguistique: "partie" },

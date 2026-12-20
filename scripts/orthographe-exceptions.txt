@@ -173,3 +173,36 @@ savoiras
 venirai
 voira
 voirra
+Chuis        # français parlé familier transcrit dans un dialogue (programme B1, phonétique)
+Ok
+in-cro-yable # accent d’insistance (intonation expressive)
+vy           # transcription phonétique sans caractère spécial ([ta vy])
+dr           # groupe de consonnes cité (vendredi)
+fake         # « fake news », équivalent anglais d’infox
+alle         # formes fautives proposées comme pièges (subjonctif, adverbes, pronoms, programme B1)
+pouvoit
+bonement
+bonnemment
+brefment
+bruyantement
+bruyemment
+brèvement
+gentilement
+gentillement
+l'vous
+lemment
+lentemment
+malement
+notres
+patiamment
+patientement
+prudamment
+prudentement
+précisement
+précissément
+récamment
+récentement
+élégantement
+élégemment
+énormalement
+énormement
