@@ -114,7 +114,7 @@ export const EXAMENS: FicheExamen[] = [
       { competence: "CE", nom: "Compréhension écrite", duree: "60 min", format: "39 questions à choix multiple, de difficulté croissante.", evalue: ["Comprendre des écrits courants jusqu’à des textes abstraits"] },
       { competence: "LS", nom: "Maîtrise des structures de la langue", duree: "Environ 15 min", format: "Questions à choix multiple de grammaire et de lexique (selon la déclinaison du test).", evalue: ["Grammaire et lexique en contexte"] },
       { competence: "PE", nom: "Expression écrite", duree: "60 min", format: "3 tâches : un message (60 à 120 mots), un article ou compte rendu (120 à 150 mots), une comparaison de deux points de vue avec prise de position (120 à 180 mots).", evalue: ["Adapter le texte à la situation", "Décrire, raconter, comparer, argumenter"] },
-      { competence: "PO", nom: "Expression orale", duree: "Environ 12 min", format: "3 tâches : entretien dirigé, exercice en interaction (avec préparation courte), expression d’un point de vue.", evalue: ["Parler de soi", "Obtenir des informations", "Défendre une opinion de façon structurée"] },
+      { competence: "PO", nom: "Expression orale", duree: "Environ 12 min", format: "3 tâches : entretien dirigé (2 min, sans préparation), exercice en interaction (5 min 30 dont 2 min de préparation), expression d’un point de vue (4 min 30).", evalue: ["Parler de soi", "Obtenir des informations", "Défendre une opinion de façon structurée"] },
     ],
     exemple: {
       epreuve: "Expression écrite, tâche 3",
@@ -170,8 +170,8 @@ export const EXAMENS: FicheExamen[] = [
     epreuves: [
       { competence: "CO", nom: "Compréhension de l’oral", duree: "40 min", format: "Questions à choix multiple sur des documents de difficulté croissante (nombre de questions selon la version en vigueur).", evalue: ["Comprendre des messages du quotidien jusqu’à des débats"] },
       { competence: "CE", nom: "Compréhension des écrits", duree: "60 min", format: "Questions à choix multiple (nombre selon la version en vigueur).", evalue: ["Repérer, comprendre, interpréter des écrits variés"] },
-      { competence: "PE", nom: "Expression écrite", duree: "60 min", format: "2 sujets : section A, rédiger la suite d’un article de presse (environ 80 mots minimum) ; section B, écrire une lettre ou un texte qui défend un point de vue (environ 200 mots minimum).", evalue: ["Raconter de façon cohérente", "Argumenter pour convaincre"] },
-      { competence: "PO", nom: "Expression orale", duree: "15 min", format: "2 sections face à un examinateur : A, obtenir des informations à partir d’une annonce ; B, présenter une offre et convaincre un ami.", evalue: ["Poser des questions pertinentes", "Argumenter et répondre aux objections"] },
+      { competence: "PE", nom: "Expression écrite", duree: "60 min", format: "2 sujets : section A (25 min), rédiger la suite d’un article de presse (80 mots minimum) ; section B (35 min), écrire une lettre au journal qui défend un point de vue avec au moins trois arguments (200 mots minimum).", evalue: ["Raconter de façon cohérente", "Argumenter pour convaincre"] },
+      { competence: "PO", nom: "Expression orale", duree: "15 min", format: "2 sections face à un examinateur : A (5 min), obtenir des informations à partir d’une annonce ; B (10 min), présenter une offre et convaincre un ami.", evalue: ["Poser des questions pertinentes", "Argumenter et répondre aux objections"] },
     ],
     exemple: {
       epreuve: "Expression orale, section B",
@@ -206,7 +206,7 @@ export const EXAMENS: FicheExamen[] = [
       attendu: "« finissiez » : subjonctif présent après « il faut que ».",
     },
     conseils: ["Répondez avec soin dès les premières questions : elles orientent la suite du test adaptatif.", "Passez le test dans un endroit calme, avec un casque."],
-    pieges: ["Répondre au hasard trop vite : un test adaptatif sous-estime alors votre niveau."],
+    pieges: ["Répondre au hasard trop vite : un test adaptatif sous-estime alors votre niveau.", "Croire que l’expression est évaluée : le test officiel porte sur la compréhension orale, la compréhension écrite et la grammaire-lexique. Certains centres ajoutent une production orale, qui ne fait pas partie du test officiel."],
   },
   {
     id: "ccip",
@@ -219,13 +219,13 @@ export const EXAMENS: FicheExamen[] = [
     usages: [
       "Valoriser des compétences en situation professionnelle : DFP généralistes et de spécialité (affaires, tourisme et hôtellerie, secrétariat, santé, juridique, scientifique et technique, relations internationales…).",
     ],
-    resultat: "Diplôme obtenu selon un seuil global et des minimums par compétence (barème propre à chaque diplôme).",
+    resultat: "Deux séries notées sur 100 : « comprendre et traiter l’information » (CTI, écrit) et « interagir à l’oral » (IO). Réussite : au moins 50 % à chaque série et une moyenne d’au moins 60 % ; mention à partir de 80 % (DFP Affaires).",
     validite: "À vie.",
     epreuves: [
       { competence: "CO", nom: "Compréhension orale", duree: "Selon le diplôme", format: "Documents professionnels : messages, réunions, échanges avec des clients.", evalue: ["Comprendre une situation de travail"] },
       { competence: "CE", nom: "Compréhension écrite", duree: "Selon le diplôme", format: "Courriels, notes, rapports, articles spécialisés.", evalue: ["Extraire et traiter l’information professionnelle"] },
-      { competence: "PE", nom: "Production écrite", duree: "Selon le diplôme", format: "Courriel, lettre commerciale, compte rendu, note de synthèse.", evalue: ["Rédiger un écrit professionnel adapté au destinataire"] },
-      { competence: "PO", nom: "Production orale", duree: "Selon le diplôme", format: "Simulation de situations professionnelles avec l’examinateur.", evalue: ["Interagir avec des collègues ou des clients", "Présenter, négocier, résoudre un problème"] },
+      { competence: "PE", nom: "Production écrite", duree: "Selon le diplôme", format: "Dans la série CTI. DFP Affaires B1 : courriel de réponse (75 à 100 mots environ) et courriel de motivation (120 à 160 mots) ; B2 : note ou rapport, compte rendu, réponse à une réclamation ; C1 : note ou rapport, compte rendu de table ronde, publi-reportage.", evalue: ["Rédiger un écrit professionnel adapté au destinataire"] },
+      { competence: "PO", nom: "Production orale", duree: "Selon le diplôme", format: "Série IO, deux activités face à l’examinateur. DFP Affaires B1 : présenter des candidats et argumenter son choix (préparation 20 min, 5 min), puis présenter un produit à un client (5 min).", evalue: ["Interagir avec des collègues ou des clients", "Présenter, négocier, résoudre un problème"] },
     ],
     exemple: {
       epreuve: "Production écrite B1 (affaires)",

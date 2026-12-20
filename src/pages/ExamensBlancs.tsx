@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EXAMENS_BLANCS, examenBlanc, type ExamenBlanc } from "../data/examensBlancs";
+import { EXAMENS_BLANCS, examenBlanc, regleExamen, type ExamenBlanc } from "../data/examensBlancs";
 import { activite } from "../data/activities";
 import { backend } from "../lib/instance";
 import { useDonnee, useProfil } from "../lib/hooks";
@@ -9,7 +9,6 @@ import { Badge, BadgeComp, T } from "../components/ui";
 import Assigner from "../components/Assigner";
 import { Chrono } from "./Exercice";
 
-const REGLE = "Chaque épreuve est notée sur 25. Le diplôme est obtenu avec au moins 50/100 et au minimum 5/25 dans chaque épreuve.";
 const LIMITES =
   "Simulacres d’entraînement : documents et questionnaires plus courts que l’examen réel. Les notes de production viennent de l’IA ou de votre auto-évaluation, sauf si votre professeur les corrige ; elles sont indicatives.";
 
@@ -34,7 +33,7 @@ export default function ExamensBlancs({ id }: { id?: string }) {
               <h2><T>{x.titre}</T></h2>
               <p className="petit">Thème : {x.theme} · {x.epreuves.reduce((s, e) => s + e.duree, 0)} min au total</p>
               {profil.role === "eleve" && (
-                <p className="petit">{n.total !== null ? <b>Dernier résultat : {n.total}/100</b> : `${n.epreuves.filter((e) => e.note !== null).length}/4 épreuves terminées`}</p>
+                <p className="petit">{n.total !== null ? <b>Dernier résultat : {n.total}/100</b> : `${n.epreuves.filter((e) => e.note !== null).length}/${x.epreuves.length} épreuves terminées`}</p>
               )}
             </a>
           );
@@ -53,9 +52,9 @@ function DetailExamenBlanc({ eb, tentatives }: { eb: ExamenBlanc; tentatives: Te
       <a href="#/examens-blancs" className="retour">← Examens blancs</a>
       <div className="titre-ligne">
         <h1><T>{eb.titre}</T></h1>
-        {!eleve && <button className="btn" onClick={() => setAssigner(true)}>Assigner l’examen à un élève</button>}
+        {!eleve && <button className="btn" onClick={() => setAssigner(true)}>Assigner l’examen à mes élèves</button>}
       </div>
-      <p className="note"><T>{REGLE}</T> <T>{LIMITES}</T></p>
+      <p className="note"><T>{regleExamen(eb)}</T> <T>{LIMITES}</T></p>
       {eleve && <ResultatExamen eb={eb} tentatives={tentatives} />}
       {eb.epreuves.map((ep, i) => (
         <section key={ep.competence} className="carte">
@@ -103,14 +102,14 @@ export function ResultatExamen({ eb, tentatives }: { eb: ExamenBlanc; tentatives
         )}
       </div>
       <table className="tableau">
-        <thead><tr><th>Épreuve</th><th>Note /25</th><th>Statut</th></tr></thead>
+        <thead><tr><th>Épreuve</th><th>Note</th><th>Statut</th></tr></thead>
         <tbody>
           {n.epreuves.map((e) => (
             <tr key={e.epreuve.competence}>
               <td><BadgeComp c={e.epreuve.competence} /> {e.epreuve.nom}</td>
-              <td className={e.note !== null && e.note < 5 ? "note-eliminatoire" : ""}>{e.note ?? "—"}</td>
+              <td className={e.note !== null && e.note < e.seuil ? "note-eliminatoire" : ""}>{e.note === null ? "—" : `${e.note}/${e.sur}`}</td>
               <td className="petit">
-                {e.note === null ? `${e.faites}/${e.epreuve.activites.length} ${e.epreuve.activites.length > 1 ? "parties faites" : "partie faite"}` : e.note < 5 ? "Note éliminatoire (moins de 5)" : "Terminée"}
+                {e.note === null ? `${e.faites}/${e.epreuve.activites.length} ${e.epreuve.activites.length > 1 ? "parties faites" : "partie faite"}` : e.note < e.seuil ? `Note éliminatoire (moins de ${e.seuil})` : "Terminée"}
                 {e.corrigeeParProf && " · corrigée par le professeur"}
               </td>
             </tr>

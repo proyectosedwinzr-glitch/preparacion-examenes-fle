@@ -1,5 +1,10 @@
 import type { Competence, ExamId, Niveau } from "../lib/types";
 import { ACTIVITES_EB } from "./examensBlancs.ts";
+import { ACTIVITES_SUP } from "./activites2.ts";
+import { ACTIVITES_A1_PLUS, ACTIVITES_A2_PLUS, ACTIVITES_B1_PLUS, ACTIVITES_B2_PLUS, ACTIVITES_C1_PLUS, ACTIVITES_C2_PLUS } from "./activites3.ts";
+import { LANGUE_A1, LANGUE_A2, LANGUE_B1, LANGUE_B2, LANGUE_C1, LANGUE_C2, ACTIVITES_THEMES_PLUS, ACTIVITES_TEF, ACTIVITES_DFP, ACTIVITES_DFP_B2, ACTIVITES_DFP_A2_C1, ACTIVITES_TCF } from "./activites4.ts";
+import { activitesLexique } from "./themes.ts";
+import { ACTIVITES_PROGRAMME } from "./activites5.ts";
 
 export interface ItemQCM {
   q: string;
@@ -25,17 +30,35 @@ interface Base {
   theme: string;
   duree: number; // minutes
   consigne: string;
+  /** Nom du professeur, pour les activités qu’il a créées lui-même. */
+  auteur?: string;
 }
 
 export type Activite =
   | (Base & {
       type: "qcm";
-      support?: { nature: "texte" | "audio"; titre: string; contenu: string; ecoutesMax?: number };
+      support?: { nature: "texte" | "audio"; titre: string; contenu: string; ecoutesMax?: number; fichierAudio?: string };
       items: ItemQCM[];
     })
   | (Base & { type: "trous"; phrases: PhraseATrou[] })
-  | (Base & { type: "production"; motsMin: number; motsMax?: number; documents?: { titre: string; texte: string }[]; grille: string[] })
-  | (Base & { type: "oral"; preparation: number; parole: number; points: string[]; aide: string[] });
+  | (Base & {
+      type: "production";
+      motsMin: number;
+      motsMax?: number;
+      documents?: { titre: string; texte: string }[];
+      grille: string[];
+      /** DELF A1, exercice 1 : rubriques du formulaire à compléter, une par critère du barème. */
+      rubriques?: string[];
+    })
+  | (Base & {
+      type: "oral";
+      preparation: number;
+      parole: number;
+      points: string[];
+      aide: string[];
+      documents?: { titre: string; texte: string }[];
+      support?: { nature: "audio"; titre: string; contenu: string; ecoutesMax?: number; fichierAudio?: string };
+    });
 
 const ACTIVITES_BASE: Activite[] = [
   // ─────────────────────────── A1 ───────────────────────────
@@ -45,7 +68,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Être ou avoir ?",
     niveau: "A1",
     competence: "LS",
-    examens: ["delf", "tcf"],
+    examens: ["delf", "tcf", "evalang"],
     theme: "Identité et présentation",
     duree: 5,
     consigne: "Complétez avec être, avoir ou s’appeler au présent.",
@@ -81,7 +104,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Un message de Julie",
     niveau: "A1",
     competence: "CE",
-    examens: ["delf"],
+    examens: ["delf", "evalang"],
     theme: "Loisirs",
     duree: 6,
     consigne: "Lisez le message et répondez aux questions.",
@@ -104,7 +127,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Annonce à la gare",
     niveau: "A1",
     competence: "CO",
-    examens: ["delf", "tcf"],
+    examens: ["delf", "tcf", "evalang"],
     theme: "Ville et transports",
     duree: 5,
     consigne: "Écoutez l’annonce (deux écoutes) et répondez.",
@@ -141,7 +164,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Entretien dirigé : se présenter",
     niveau: "A1",
     competence: "PO",
-    examens: ["delf", "tcf"],
+    examens: ["delf"],
     theme: "Identité et présentation",
     duree: 5,
     consigne: "L’examinateur vous pose des questions sur vous. Parlez pendant environ 1 minute 30, à voix haute.",
@@ -158,7 +181,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Passé composé : avoir ou être",
     niveau: "A2",
     competence: "LS",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf", "tcf", "tef", "evalang"],
     theme: "Voyages et vacances",
     duree: 7,
     consigne: "Conjuguez le verbe entre parenthèses au passé composé.",
@@ -195,7 +218,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Petites annonces de logement",
     niveau: "A2",
     competence: "CE",
-    examens: ["delf", "tcfq", "tef"],
+    examens: ["delf", "tcfq", "tef", "evalang"],
     theme: "Logement",
     duree: 8,
     consigne: "Lisez l’annonce et répondez.",
@@ -218,7 +241,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Message sur le répondeur",
     niveau: "A2",
     competence: "CO",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf", "tcf", "tef", "evalang"],
     theme: "Santé",
     duree: 5,
     consigne: "Écoutez le message (deux écoutes) et répondez.",
@@ -241,7 +264,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Raconter un week-end",
     niveau: "A2",
     competence: "PE",
-    examens: ["delf", "tcf"],
+    examens: ["delf"],
     theme: "Loisirs",
     duree: 25,
     consigne: "Vous avez passé un week-end dans une ville que vous ne connaissiez pas. Vous écrivez un courriel à un ami pour raconter ce que vous avez fait et donner vos impressions (60 à 80 mots).",
@@ -255,7 +278,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Exercice en interaction : réserver une table",
     niveau: "A2",
     competence: "PO",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf"],
     theme: "Restaurant",
     duree: 6,
     consigne: "Vous téléphonez à un restaurant pour réserver une table pour un anniversaire. Jouez la scène à voix haute (l’examinateur est le serveur).",
@@ -272,7 +295,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Raconter au passé",
     niveau: "B1",
     competence: "LS",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf", "tcf", "tef", "evalang"],
     theme: "Souvenirs",
     duree: 8,
     consigne: "Mettez le verbe à l’imparfait ou au passé composé.",
@@ -290,7 +313,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Le télétravail, une liberté sous conditions",
     niveau: "B1",
     competence: "CE",
-    examens: ["delf", "tcf", "tcfq", "tef"],
+    examens: ["delf", "tcf", "tcfq", "tef", "evalang"],
     theme: "Travail",
     duree: 12,
     consigne: "Lisez l’article et répondez aux questions.",
@@ -314,7 +337,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Chronique radio : le bénévolat",
     niveau: "B1",
     competence: "CO",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf", "tcf", "tef", "evalang"],
     theme: "Engagement",
     duree: 8,
     consigne: "Écoutez la chronique (deux écoutes) et répondez.",
@@ -352,7 +375,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Raconter un souvenir marquant",
     niveau: "B1",
     competence: "PE",
-    examens: ["delf", "tcf"],
+    examens: ["delf"],
     theme: "Souvenirs",
     duree: 40,
     consigne: "Un magazine publie des témoignages : « Le jour où j’ai pris une grande décision ». Racontez ce moment, ce que vous avez ressenti et ce que cette décision a changé dans votre vie (160 mots minimum).",
@@ -363,10 +386,10 @@ const ACTIVITES_BASE: Activite[] = [
   {
     id: "b1-po-point-de-vue",
     type: "oral",
-    titre: "Monologue suivi : les réseaux sociaux",
+    titre: "Expression d’un point de vue : les réseaux sociaux",
     niveau: "B1",
     competence: "PO",
-    examens: ["delf", "tcf", "tcfq"],
+    examens: ["delf"],
     theme: "Médias et réseaux sociaux",
     duree: 15,
     consigne: "Document déclencheur : « Les adolescents passent en moyenne plus de trois heures par jour sur les réseaux sociaux. » Dégagez le thème, puis présentez votre opinion de façon structurée pendant 3 minutes environ.",
@@ -402,9 +425,9 @@ const ACTIVITES_BASE: Activite[] = [
     examens: ["tef"],
     theme: "Loisirs",
     duree: 12,
-    consigne: "Vous avez vu une annonce pour un stage de cuisine d’une semaine. Convainquez un ami de s’inscrire avec vous. Imaginez ses objections (prix, temps, intérêt) et répondez-y à voix haute pendant 5 minutes.",
+    consigne: "Vous avez vu une annonce pour un stage de cuisine d’une semaine. Convainquez un ami de s’inscrire avec vous. Imaginez ses objections (prix, temps, intérêt) et répondez-y à voix haute pendant 10 minutes, comme dans la section B de l’épreuve.",
     preparation: 0,
-    parole: 6,
+    parole: 10,
     points: ["J’ai présenté l’offre clairement", "J’ai donné au moins trois arguments adaptés à l’ami", "J’ai répondu à chaque objection", "Je n’ai pas abandonné face aux objections", "Ton naturel et amical (tutoiement)"],
     aide: ["Écoute, j’ai vu une annonce géniale…", "Je sais que tu adores…", "Je comprends, mais justement…", "Et si on partageait les frais ?"],
   },
@@ -435,7 +458,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "L’IA va-t-elle remplacer les travailleurs ?",
     niveau: "B2",
     competence: "CE",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf", "tcf", "tef", "evalang"],
     theme: "Intelligence artificielle et emploi",
     duree: 15,
     consigne: "Lisez le texte et répondez aux questions.",
@@ -459,7 +482,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Débat : le tourisme de masse",
     niveau: "B2",
     competence: "CO",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf", "tcf", "tef", "evalang"],
     theme: "Tourisme",
     duree: 10,
     consigne: "Écoutez l’extrait (deux écoutes) et répondez.",
@@ -468,7 +491,7 @@ const ACTIVITES_BASE: Activite[] = [
       titre: "Extrait de débat",
       ecoutesMax: 2,
       contenu:
-        "Journaliste : Faut-il limiter le nombre de touristes dans les villes les plus visitées ? Madame Roux, vous êtes adjointe au maire d’une ville côtière. Madame Roux : Je ne suis pas favorable à des interdictions, mais nous devons réguler. L’été, notre population est multipliée par cinq ; les loyers explosent et les habitants partent. Nous avons donc limité les locations de courte durée. Journaliste : Monsieur Petit, vous représentez les professionnels du tourisme. Monsieur Petit : Je comprends ces difficultés, mais n’oublions pas que le tourisme fait vivre des milliers de familles. Plutôt que de limiter les visiteurs, il faut mieux les répartir dans l’année et sur le territoire.",
+        "Journaliste : Faut-il limiter le nombre de touristes dans les villes les plus visitées ? Madame Roux, vous êtes adjointe au maire d’une ville côtière.\nMadame Roux : Je ne suis pas favorable à des interdictions, mais nous devons réguler. L’été, notre population est multipliée par cinq ; les loyers explosent et les habitants partent. Nous avons donc limité les locations de courte durée.\nJournaliste : Monsieur Petit, vous représentez les professionnels du tourisme.\nMonsieur Petit : Je comprends ces difficultés, mais n’oublions pas que le tourisme fait vivre des milliers de familles. Plutôt que de limiter les visiteurs, il faut mieux les répartir dans l’année et sur le territoire.",
     },
     items: [
       { q: "Quelle est la position de Mme Roux ?", options: ["Réguler sans interdire", "Interdire les touristes l’été", "Ne rien changer"], bonne: 0, explication: "« Je ne suis pas favorable à des interdictions, mais nous devons réguler »." },
@@ -497,7 +520,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Exposé et débat : la semaine de quatre jours",
     niveau: "B2",
     competence: "PO",
-    examens: ["delf", "tcf", "tef"],
+    examens: ["delf"],
     theme: "Travail",
     duree: 30,
     consigne: "Document : « Plusieurs entreprises testent la semaine de quatre jours sans baisse de salaire. » Dégagez la problématique, présentez un exposé structuré (5 à 7 minutes), puis imaginez les objections de l’examinateur et répondez-y.",
@@ -514,7 +537,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Nominaliser",
     niveau: "C1",
     competence: "LS",
-    examens: ["dalf", "tcf"],
+    examens: ["dalf", "tcf", "evalang"],
     theme: "Économie",
     duree: 8,
     consigne: "Écrivez le nom qui correspond au verbe ou à l’adjectif, précédé de son article.",
@@ -532,7 +555,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "L’économie de l’attention",
     niveau: "C1",
     competence: "CE",
-    examens: ["dalf", "tcf", "tef"],
+    examens: ["dalf", "tcf", "tef", "evalang"],
     theme: "Médias et numérique",
     duree: 20,
     consigne: "Lisez le texte et répondez aux questions.",
@@ -675,7 +698,7 @@ const ACTIVITES_BASE: Activite[] = [
     titre: "Conférence : la ville du quart d’heure",
     niveau: "C1",
     competence: "CO",
-    examens: ["dalf", "tcf", "tef"],
+    examens: ["dalf", "tcf", "tef", "evalang"],
     theme: "Urbanisme et société",
     duree: 12,
     consigne: "Écoutez l’extrait de conférence (deux écoutes) et répondez. Prenez des notes structurées pendant l’écoute.",
@@ -715,11 +738,20 @@ const ACTIVITES_BASE: Activite[] = [
       "Registre soutenu et modalisation maîtrisés",
       "Réactivité et nuance pendant le débat",
     ],
-    aide: ["La question mérite d’être posée en des termes plus précis : …", "À supposer même que…, il n’en demeure pas moins que…", "On objectera sans doute que… ; or…", "Loin de… , cette mesure…"],
+    aide: ["La question mérite d’être posée en des termes plus précis : …", "À supposer même que…, il n’en demeure pas moins que…", "On objectera sans doute que… ; or…", "Loin de…, cette mesure…"],
   },
 ];
 
-/** Banque complète : activités thématiques + épreuves des examens blancs. */
-export const ACTIVITES: Activite[] = [...ACTIVITES_BASE, ...ACTIVITES_EB];
+/** Activités créées par les professeurs (chargées depuis la base ; voir Coquille dans App.tsx). */
+const PERSO = new Map<string, Activite>();
+export function definirActivitesPerso(liste: Activite[]) {
+  PERSO.clear();
+  for (const a of liste) PERSO.set(a.id, a);
+}
+export const activitesPerso = (): Activite[] => [...PERSO.values()];
 
-export const activite = (id: string) => ACTIVITES.find((a) => a.id === id);
+/** Banque complète : activités thématiques + épreuves des examens blancs. */
+export const ACTIVITES: Activite[] = [...ACTIVITES_BASE, ...ACTIVITES_SUP, ...ACTIVITES_A1_PLUS, ...ACTIVITES_A2_PLUS, ...ACTIVITES_B1_PLUS, ...ACTIVITES_B2_PLUS, ...ACTIVITES_C1_PLUS, ...ACTIVITES_C2_PLUS, ...LANGUE_A1, ...LANGUE_A2, ...LANGUE_B1, ...LANGUE_B2, ...LANGUE_C1, ...LANGUE_C2, ...ACTIVITES_THEMES_PLUS, ...ACTIVITES_TEF, ...ACTIVITES_DFP, ...ACTIVITES_DFP_B2, ...ACTIVITES_DFP_A2_C1, ...ACTIVITES_TCF, ...ACTIVITES_PROGRAMME, ...activitesLexique(), ...ACTIVITES_EB];
+
+export const activiteBanque = (id: string) => ACTIVITES.find((a) => a.id === id);
+export const activite = (id: string): Activite | undefined => PERSO.get(id) ?? activiteBanque(id);

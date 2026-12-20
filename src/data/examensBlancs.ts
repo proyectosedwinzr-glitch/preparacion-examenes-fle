@@ -2,14 +2,17 @@ import type { Activite } from "./activities";
 import type { Competence, ExamId, Niveau } from "../lib/types";
 
 /**
- * Examens blancs : enchaînement d’épreuves notées chacune sur 25, total sur 100,
- * avec la règle de réussite du DELF (50/100 et au moins 5/25 par épreuve).
+ * Examens blancs : enchaînement d’épreuves notées chacune sur 25 (DALF C2 : deux épreuves sur 50),
+ * total sur 100, avec la règle de réussite du DELF et du DALF (50/100 et au moins un cinquième
+ * des points de chaque épreuve : 5/25, ou 10/50 en C2).
  * Simulacres d’entraînement : documents et questionnaires plus courts que l’examen réel.
  */
 export interface EpreuveBlanche {
   competence: Exclude<Competence, "LS">;
   nom: string;
   duree: number; // minutes, indicatif
+  /** Points de l’épreuve : 25 par défaut, 50 au DALF C2. */
+  sur?: number;
   activites: string[];
 }
 
@@ -22,7 +25,188 @@ export interface ExamenBlanc {
   epreuves: EpreuveBlanche[];
 }
 
+/** DELF A1 blanc 1, production écrite, exercice 1 : rubriques de la fiche, une par point du barème. */
+const RUBRIQUES_A1_1 = [
+  "Nom", "Prénom", "Nationalité", "Âge", "Adresse en France", "Profession", "Langues parlées",
+  "Sport choisi", "Jours et heures où vous êtes libre", "Pourquoi voulez-vous faire ce sport ? (une phrase)",
+];
+
 export const ACTIVITES_EB: Activite[] = [
+  // ─────────────── DELF A1 — examen blanc 1 : « Premiers pas en France » ───────────────
+  {
+    id: "eb-a1-1-co1",
+    type: "qcm",
+    titre: "DELF A1 blanc 1 — CO, document 1 : message de la voisine",
+    niveau: "A1",
+    competence: "CO",
+    examens: ["delf"],
+    theme: "Relations",
+    duree: 5,
+    consigne: "Vous allez entendre un message sur votre téléphone. Lisez les questions, puis écoutez (deux écoutes).",
+    support: {
+      nature: "audio",
+      titre: "Message",
+      ecoutesMax: 2,
+      contenu:
+        "Bonjour, c’est Clara, ta voisine du troisième étage. Demain, samedi, c’est mon anniversaire ! Je fais une petite fête chez moi, à dix-neuf heures. Tu peux venir avec ton frère. Si tu veux, apporte un dessert. Mon numéro, c’est le zéro six, douze, quarante-cinq, soixante-dix-huit, trente. À demain !",
+    },
+    items: [
+      { q: "Qui téléphone ?", options: ["Votre voisine", "Votre sœur", "Votre professeure"], bonne: 0, explication: "« c’est Clara, ta voisine du troisième étage »." },
+      { q: "Quel jour est la fête ?", options: ["Samedi", "Dimanche", "Vendredi"], bonne: 0, explication: "« Demain, samedi, c’est mon anniversaire ! »" },
+      { q: "À quelle heure commence la fête ?", options: ["19 h", "9 h", "17 h"], bonne: 0, explication: "« à dix-neuf heures »." },
+      { q: "Clara vous demande d’apporter…", options: ["un dessert", "des boissons", "des fleurs"], bonne: 0, explication: "« Si tu veux, apporte un dessert. »" },
+      { q: "Quel est le numéro de Clara ?", options: ["06 12 45 78 30", "06 12 54 78 30", "06 21 45 87 30"], bonne: 0, explication: "« zéro six, douze, quarante-cinq, soixante-dix-huit, trente »." },
+    ],
+  },
+  {
+    id: "eb-a1-1-co2",
+    type: "qcm",
+    titre: "DELF A1 blanc 1 — CO, document 2 : annonce au supermarché",
+    niveau: "A1",
+    competence: "CO",
+    examens: ["delf"],
+    theme: "Courses et achats",
+    duree: 5,
+    consigne: "Vous êtes dans un magasin. Vous entendez une annonce. Lisez les questions, puis écoutez (deux écoutes).",
+    support: {
+      nature: "audio",
+      titre: "Annonce",
+      ecoutesMax: 2,
+      contenu:
+        "Mesdames et messieurs, bonsoir. Le magasin ferme dans quinze minutes, à vingt heures. Aujourd’hui, au rayon fruits, les pommes sont à deux euros le kilo. Et demain, dimanche, le magasin est ouvert de neuf heures à midi. Merci et bonne soirée !",
+    },
+    items: [
+      { q: "Le magasin ferme à…", options: ["20 h", "15 h", "12 h"], bonne: 0, explication: "« Le magasin ferme dans quinze minutes, à vingt heures. »" },
+      { q: "Quel produit est à 2 € le kilo ?", options: ["Les pommes", "Les tomates", "Les bananes"], bonne: 0, explication: "« les pommes sont à deux euros le kilo »." },
+      { q: "Dimanche, le magasin est ouvert…", options: ["de 9 h à 12 h", "de 9 h à 20 h", "Il est fermé."], bonne: 0, explication: "« demain, dimanche, le magasin est ouvert de neuf heures à midi »." },
+    ],
+  },
+  {
+    id: "eb-a1-1-ce1",
+    type: "qcm",
+    titre: "DELF A1 blanc 1 — CE, document 1 : un week-end à la mer",
+    niveau: "A1",
+    competence: "CE",
+    examens: ["delf"],
+    theme: "Voyages",
+    duree: 12,
+    consigne: "Vous recevez ce courriel. Lisez-le et répondez aux questions.",
+    support: {
+      nature: "texte",
+      titre: "Courriel de Paul",
+      contenu:
+        "Salut Ana,\n\nCe week-end, je vais à la mer avec ma sœur Julie. On part samedi matin en train, à 8 h 30, et on rentre dimanche soir. Tu veux venir avec nous ? On dort chez ma tante, à Saint-Malo. Prends ton maillot de bain et un pull : le soir, il fait froid !\n\nRéponds-moi avant jeudi.\n\nPaul",
+    },
+    items: [
+      { q: "Paul propose à Ana…", options: ["de partir à la mer", "d’aller au cinéma", "de faire du vélo"], bonne: 0, explication: "« je vais à la mer avec ma sœur Julie […] Tu veux venir avec nous ? »" },
+      { q: "Quand partent-ils ?", options: ["Samedi matin", "Vendredi soir", "Dimanche matin"], bonne: 0, explication: "« On part samedi matin en train »." },
+      { q: "Comment voyagent-ils ?", options: ["En train", "En voiture", "En bus"], bonne: 0, explication: "« On part samedi matin en train »." },
+      { q: "Où dorment-ils ?", options: ["Chez la tante de Paul", "À l’hôtel", "Au camping"], bonne: 0, explication: "« On dort chez ma tante, à Saint-Malo. »" },
+      { q: "Qu’est-ce qu’Ana doit prendre ?", options: ["Un maillot de bain et un pull", "Un sac de couchage", "Un parapluie"], bonne: 0, explication: "« Prends ton maillot de bain et un pull »." },
+      { q: "Ana doit répondre…", options: ["avant jeudi", "samedi matin", "dimanche soir"], bonne: 0, explication: "« Réponds-moi avant jeudi. »" },
+    ],
+  },
+  {
+    id: "eb-a1-1-ce2",
+    type: "qcm",
+    titre: "DELF A1 blanc 1 — CE, document 2 : les cours du centre culturel",
+    niveau: "A1",
+    competence: "CE",
+    examens: ["delf"],
+    theme: "Loisirs",
+    duree: 12,
+    consigne: "Vous voulez suivre un cours au centre culturel de votre quartier. Lisez le programme et répondez aux questions.",
+    support: {
+      nature: "texte",
+      titre: "Centre culturel Victor-Hugo : les cours",
+      contenu:
+        "Peinture : le lundi, de 18 h à 20 h. 25 € par mois. Matériel non fourni.\n\nDanse africaine : le mercredi, de 19 h à 20 h 30. 30 € par mois.\n\nCuisine du monde : le samedi, de 10 h à 12 h. 15 € par cours. On mange ensemble à la fin du cours !\n\nInscriptions à l’accueil, du mardi au vendredi, de 14 h à 18 h. Premier cours gratuit.",
+    },
+    items: [
+      { q: "Vous voulez danser. Quel jour allez-vous au centre ?", options: ["Le mercredi", "Le lundi", "Le samedi"], bonne: 0, explication: "« Danse africaine : le mercredi »." },
+      { q: "Pour le cours de peinture, il faut…", options: ["apporter son matériel", "payer 15 € par cours", "venir le matin"], bonne: 0, explication: "« Matériel non fourni » : il faut l’apporter." },
+      { q: "Quel cours a lieu le matin ?", options: ["La cuisine du monde", "La peinture", "La danse africaine"], bonne: 0, explication: "« Cuisine du monde : le samedi, de 10 h à 12 h »." },
+      { q: "Où peut-on s’inscrire ?", options: ["À l’accueil du centre", "Sur internet", "Au premier cours"], bonne: 0, explication: "« Inscriptions à l’accueil »." },
+      { q: "Combien coûte le premier cours ?", options: ["Rien : il est gratuit", "15 €", "25 €"], bonne: 0, explication: "« Premier cours gratuit »." },
+    ],
+  },
+  {
+    id: "eb-a1-1-pe1",
+    type: "production",
+    titre: "DELF A1 blanc 1 — PE, exercice 1 : fiche d’inscription au club de sport",
+    niveau: "A1",
+    competence: "PE",
+    examens: ["delf"],
+    theme: "Identité et présentation",
+    duree: 10,
+    consigne: "Vous habitez en France depuis un mois. Vous voulez vous inscrire au club de sport de votre ville. Complétez la fiche d’inscription : recopiez chaque rubrique et écrivez votre réponse à la suite (exemple : « Nom : Martin »).",
+    motsMin: 15,
+    motsMax: 70,
+    documents: [{ titre: "Fiche d’inscription — Club sportif de la ville", texte: RUBRIQUES_A1_1.map((r) => `${r} : …`).join("\n") }],
+    rubriques: RUBRIQUES_A1_1,
+    grille: ["Toutes les rubriques sont complétées", "Chaque réponse correspond à sa rubrique", "La dernière rubrique est une phrase simple et correcte"],
+  },
+  {
+    id: "eb-a1-1-pe2",
+    type: "production",
+    titre: "DELF A1 blanc 1 — PE, exercice 2 : inviter un ami chez soi",
+    niveau: "A1",
+    competence: "PE",
+    examens: ["delf"],
+    theme: "Logement",
+    duree: 20,
+    consigne: "Vous avez un nouvel appartement. Vous écrivez un courriel à un ami français pour l’inviter : vous décrivez votre appartement, vous l’invitez à dîner et vous donnez le jour, l’heure et l’adresse (40 mots minimum).",
+    motsMin: 40,
+    motsMax: 70,
+    grille: ["Courriel amical : formule d’appel et formule finale", "Description simple de l’appartement", "Invitation : jour, heure et adresse", "Phrases simples et correctes au présent"],
+  },
+  {
+    id: "eb-a1-1-po1",
+    type: "oral",
+    titre: "DELF A1 blanc 1 — PO, partie 1 : entretien dirigé",
+    niveau: "A1",
+    competence: "PO",
+    examens: ["delf"],
+    theme: "Identité et présentation",
+    duree: 2,
+    consigne: "Sans préparation. L’examinateur vous pose des questions sur vous : votre nom, votre pays, votre famille, votre travail ou vos études, ce que vous aimez. Répondez à voix haute, pendant 1 minute environ.",
+    preparation: 0,
+    parole: 1,
+    points: ["J’ai salué l’examinateur", "J’ai dit mon nom, mon âge et ma nationalité", "J’ai parlé de ma famille", "J’ai parlé de mon travail ou de mes études", "J’ai dit ce que j’aime"],
+    aide: ["Bonjour, je m’appelle…", "J’ai… ans. Je suis… (nationalité).", "J’ai deux enfants. / J’ai une sœur.", "Je suis étudiant(e). / Je travaille dans…", "J’aime la musique et le cinéma."],
+  },
+  {
+    id: "eb-a1-1-po2",
+    type: "oral",
+    titre: "DELF A1 blanc 1 — PO, partie 2 : échange d’informations",
+    niveau: "A1",
+    competence: "PO",
+    examens: ["delf"],
+    theme: "Loisirs",
+    duree: 7,
+    consigne: "Préparation : 5 minutes (à l’examen, 10 minutes pour les parties 2 et 3). Posez une question à l’examinateur avec chacun de ces mots : week-end ? sport ? cuisine ? transports ? vacances ? musique ? Parlez pendant 2 minutes environ.",
+    preparation: 5,
+    parole: 2,
+    points: ["J’ai posé une question avec chaque mot", "J’ai utilisé est-ce que, quel ou un mot interrogatif", "J’ai écouté les réponses de l’examinateur", "J’ai dit bonjour et merci"],
+    aide: ["Qu’est-ce que vous faites le week-end ?", "Est-ce que vous faites du sport ?", "Quel est votre plat préféré ?", "Comment est-ce que vous allez au travail ?"],
+  },
+  {
+    id: "eb-a1-1-po3",
+    type: "oral",
+    titre: "DELF A1 blanc 1 — PO, partie 3 : dialogue simulé",
+    niveau: "A1",
+    competence: "PO",
+    examens: ["delf"],
+    theme: "Courses et achats",
+    duree: 7,
+    consigne: "Préparation : 5 minutes. Vous êtes dans une boulangerie. L’examinateur joue le boulanger. Vous achetez du pain et des gâteaux pour un repas avec des amis : vous demandez les prix, vous choisissez et vous payez. Durée : 2 minutes environ.",
+    preparation: 5,
+    parole: 2,
+    documents: [{ titre: "Prix affichés", texte: "Baguette : 1,20 €\nCroissant : 1,10 €\nTarte aux pommes (6 personnes) : 14 €\nÉclair au chocolat : 2,80 €" }],
+    points: ["J’ai salué le boulanger", "J’ai dit ce que je voulais (je voudrais…)", "J’ai demandé les prix", "J’ai payé et vérifié la monnaie", "J’ai remercié et dit au revoir"],
+    aide: ["Bonjour madame. / Bonjour monsieur.", "Je voudrais deux baguettes, s’il vous plaît.", "Combien coûte la tarte aux pommes ?", "Ça fait combien ? Voilà vingt euros.", "Merci, bonne journée !"],
+  },
+
   // ─────────────── DELF B1 — examen blanc 1 : « Vivre ensemble » ───────────────
   {
     id: "eb-b1-1-co1",
@@ -203,7 +387,7 @@ export const ACTIVITES_EB: Activite[] = [
       titre: "Entretien",
       ecoutesMax: 2,
       contenu:
-        "Journaliste : Maître Lefèvre, vous êtes avocate spécialisée dans le numérique. Que peut faire quelqu’un qui découvre une vieille photo gênante de lui en ligne ? Avocate : La première démarche, la plus efficace, consiste à demander directement à la personne qui l’a publiée de la retirer. Dans la plupart des cas, cela suffit. Si ce n’est pas le cas, on peut s’adresser à la plateforme, qui est tenue d’examiner la demande. Journaliste : Et si la plateforme refuse ? Avocate : On peut alors saisir l’autorité chargée de la protection des données. Mais attention, le droit à l’oubli n’est pas absolu : il doit être mis en balance avec le droit à l’information. Un responsable politique, par exemple, ne pourra pas faire disparaître des articles sur son action publique. Journaliste : Quel conseil donneriez-vous aux jeunes ? Avocate : De se poser une question simple avant de publier : est-ce que j’accepterais que mon futur employeur voie cette image dans dix ans ?",
+        "Journaliste : Maître Lefèvre, vous êtes avocate spécialisée dans le numérique. Que peut faire quelqu’un qui découvre une vieille photo gênante de lui en ligne ?\nAvocate : La première démarche, la plus efficace, consiste à demander directement à la personne qui l’a publiée de la retirer. Dans la plupart des cas, cela suffit. Si ce n’est pas le cas, on peut s’adresser à la plateforme, qui est tenue d’examiner la demande.\nJournaliste : Et si la plateforme refuse ?\nAvocate : On peut alors saisir l’autorité chargée de la protection des données. Mais attention, le droit à l’oubli n’est pas absolu : il doit être mis en balance avec le droit à l’information. Un responsable politique, par exemple, ne pourra pas faire disparaître des articles sur son action publique.\nJournaliste : Quel conseil donneriez-vous aux jeunes ?\nAvocate : De se poser une question simple avant de publier : est-ce que j’accepterais que mon futur employeur voie cette image dans dix ans ?",
     },
     items: [
       { q: "Selon l’avocate, la première démarche à faire est de…", options: ["contacter la personne qui a publié la photo", "porter plainte", "écrire à la plateforme"], bonne: 0, explication: "« demander directement à la personne qui l’a publiée de la retirer »." },
@@ -328,9 +512,415 @@ export const ACTIVITES_EB: Activite[] = [
     ],
     aide: ["Ce document soulève la question suivante : …", "Dans un premier temps, j’examinerai… ; dans un second temps…", "Il est vrai que… ; toutefois…", "Prenons l’exemple de…", "Je ne partage pas tout à fait votre avis, dans la mesure où…"],
   },
+  // ─────────────── DELF A2 — examen blanc 1 : « Au quotidien » ───────────────
+  {
+    id: "eb-a2-1-co1",
+    type: "qcm",
+    titre: "DELF A2 blanc 1 — CO, document 1 : message sur le répondeur",
+    niveau: "A2",
+    competence: "CO",
+    examens: ["delf"],
+    theme: "Loisirs",
+    duree: 6,
+    consigne: "Vous allez entendre un message téléphonique. Lisez les questions, puis écoutez (deux écoutes).",
+    support: {
+      nature: "audio",
+      titre: "Message",
+      ecoutesMax: 2,
+      contenu:
+        "Salut Malik, c’est Inès. Je t’appelle pour samedi. Finalement, le concert ne commence pas à vingt heures, mais à vingt et une heures. On peut se retrouver à vingt heures trente devant la salle, à côté de la boulangerie. N’oublie pas ton billet ! Et si tu veux, après le concert, on peut manger une pizza. Rappelle-moi ce soir. À samedi !",
+    },
+    items: [
+      { q: "Pourquoi Inès appelle-t-elle Malik ?", options: ["L’horaire du concert a changé", "Le concert est annulé", "Elle a perdu son billet"], bonne: 0, explication: "« Finalement, le concert ne commence pas à vingt heures, mais à vingt et une heures. »" },
+      { q: "À quelle heure commence le concert ?", options: ["21 h", "20 h", "20 h 30"], bonne: 0, explication: "« à vingt et une heures » ; 20 h 30 est l’heure du rendez-vous." },
+      { q: "Où est le rendez-vous ?", options: ["Devant la salle de concert", "À la boulangerie", "Chez Inès"], bonne: 0, explication: "« devant la salle, à côté de la boulangerie »." },
+      { q: "Malik ne doit pas oublier…", options: ["son billet", "son téléphone", "de l’argent pour la pizza"], bonne: 0, explication: "« N’oublie pas ton billet ! »" },
+      { q: "Qu’est-ce qu’Inès propose après le concert ?", options: ["Manger une pizza", "Aller danser", "Rentrer en taxi"], bonne: 0, explication: "« après le concert, on peut manger une pizza »." },
+    ],
+  },
+  {
+    id: "eb-a2-1-co2",
+    type: "qcm",
+    titre: "DELF A2 blanc 1 — CO, document 2 : au guichet de la gare",
+    niveau: "A2",
+    competence: "CO",
+    examens: ["delf"],
+    theme: "Voyages",
+    duree: 7,
+    consigne: "Vous allez entendre un dialogue. Lisez les questions, puis écoutez (deux écoutes).",
+    support: {
+      nature: "audio",
+      titre: "Dialogue",
+      ecoutesMax: 2,
+      contenu:
+        "Employé : Bonjour madame, je peux vous aider ?\nCliente : Bonjour. Je voudrais un aller-retour pour Bordeaux, samedi matin.\nEmployé : Il y a un train à huit heures douze et un autre à neuf heures quarante.\nCliente : Le premier, s’il vous plaît. Et je reviens dimanche soir.\nEmployé : Dimanche, le dernier train part à dix-neuf heures cinq. Vous avez une carte de réduction ?\nCliente : Oui, la carte jeune.\nEmployé : Alors, ça fait soixante-deux euros. Vous payez par carte ?\nCliente : Oui. Et le train part de quelle voie ?\nEmployé : La voie est affichée vingt minutes avant le départ. Bon voyage !",
+    },
+    items: [
+      { q: "La cliente va à…", options: ["Bordeaux", "Bayonne", "Bruxelles"], bonne: 0, explication: "« un aller-retour pour Bordeaux »." },
+      { q: "Elle prend le train de…", options: ["8 h 12", "9 h 40", "19 h 05"], bonne: 0, explication: "« Le premier, s’il vous plaît » : le train de 8 h 12." },
+      { q: "Quand revient-elle ?", options: ["Dimanche soir", "Samedi soir", "Lundi matin"], bonne: 0, explication: "« je reviens dimanche soir »." },
+      { q: "Combien coûte le billet ?", options: ["62 €", "72 €", "52 €"], bonne: 0, explication: "« ça fait soixante-deux euros »." },
+      { q: "Comment saura-t-elle de quelle voie part le train ?", options: ["La voie sera affichée avant le départ", "L’employé lui donne le numéro", "Elle est écrite sur le billet"], bonne: 0, explication: "« La voie est affichée vingt minutes avant le départ. »" },
+    ],
+  },
+  {
+    id: "eb-a2-1-ce1",
+    type: "qcm",
+    titre: "DELF A2 blanc 1 — CE, document 1 : choisir une activité",
+    niveau: "A2",
+    competence: "CE",
+    examens: ["delf"],
+    theme: "Loisirs",
+    duree: 12,
+    consigne: "Vous cherchez une activité pour le soir ou le week-end. Lisez les trois annonces et répondez aux questions.",
+    support: {
+      nature: "texte",
+      titre: "Trois annonces",
+      contenu:
+        "A — Atelier poterie. Le mardi de 18 h 30 à 20 h. Pour débutants. Matériel fourni. 120 € le trimestre.\n\nB — Club de course à pied. Le samedi à 8 h, rendez-vous à l’entrée du parc. Gratuit. Tous niveaux.\n\nC — Chorale « Les voix du quartier ». Le jeudi de 19 h à 21 h. Pas besoin de savoir lire la musique. 40 € par an.",
+    },
+    items: [
+      { q: "Vous travaillez le samedi et vous aimez chanter. Quelle activité choisissez-vous ?", options: ["C", "B", "A"], bonne: 0, explication: "La chorale (C) a lieu le jeudi soir." },
+      { q: "Quelle activité est gratuite ?", options: ["Le club de course à pied", "L’atelier poterie", "La chorale"], bonne: 0, explication: "Annonce B : « Gratuit »." },
+      { q: "Pour l’atelier poterie, il faut apporter…", options: ["rien : le matériel est fourni", "ses propres outils", "un tablier et de l’argile"], bonne: 0, explication: "Annonce A : « Matériel fourni »." },
+      { q: "Pour chanter dans la chorale, il faut…", options: ["payer 40 € pour l’année", "savoir lire la musique", "venir le mardi"], bonne: 0, explication: "« Pas besoin de savoir lire la musique. 40 € par an. »" },
+    ],
+  },
+  {
+    id: "eb-a2-1-ce2",
+    type: "qcm",
+    titre: "DELF A2 blanc 1 — CE, document 2 : la médiathèque ouvre le dimanche",
+    niveau: "A2",
+    competence: "CE",
+    examens: ["delf"],
+    theme: "Vie de quartier",
+    duree: 15,
+    consigne: "Lisez l’article et répondez aux questions.",
+    support: {
+      nature: "texte",
+      titre: "La médiathèque ouvre le dimanche",
+      contenu:
+        "Depuis le mois de septembre, la médiathèque Jules-Verne est ouverte le dimanche, de 14 heures à 18 heures. C’est une bonne nouvelle pour les familles : le dimanche, les parents ont plus de temps pour accompagner leurs enfants.\n\nLa médiathèque propose des livres, des films et des jeux vidéo. Depuis peu, on peut aussi emprunter des instruments de musique : guitares, claviers et ukulélés. L’inscription est gratuite pour les habitants de la ville ; pour les autres, elle coûte 15 euros par an.\n\nLe premier dimanche du mois, un conteur lit des histoires aux enfants de 4 à 8 ans. Seul petit problème : pour le moment, deux employés seulement travaillent le dimanche, et il faut parfois attendre un peu à l’accueil.",
+    },
+    items: [
+      { q: "Quelle est la nouveauté ?", options: ["La médiathèque ouvre le dimanche", "La médiathèque ferme le dimanche", "La médiathèque change d’adresse"], bonne: 0, explication: "« est ouverte le dimanche, de 14 heures à 18 heures »." },
+      { q: "Pourquoi est-ce une bonne nouvelle pour les familles ?", options: ["Les parents ont plus de temps le dimanche", "Les enfants n’ont pas école le samedi", "L’entrée est gratuite le dimanche"], bonne: 0, explication: "« le dimanche, les parents ont plus de temps pour accompagner leurs enfants »." },
+      { q: "Qu’est-ce qu’on peut emprunter depuis peu ?", options: ["Des instruments de musique", "Des ordinateurs", "Des vélos"], bonne: 0, explication: "« on peut aussi emprunter des instruments de musique »." },
+      { q: "Pour un habitant de la ville, l’inscription…", options: ["est gratuite", "coûte 15 € par an", "coûte 15 € par mois"], bonne: 0, explication: "« L’inscription est gratuite pour les habitants de la ville »." },
+      { q: "Que se passe-t-il le premier dimanche du mois ?", options: ["Un conteur lit des histoires aux enfants", "Un concert de guitare", "Une vente de livres"], bonne: 0, explication: "« un conteur lit des histoires aux enfants de 4 à 8 ans »." },
+      { q: "Quel problème l’article signale-t-il ?", options: ["On attend parfois à l’accueil", "Il n’y a pas assez de livres", "Les horaires sont trop courts"], bonne: 0, explication: "« deux employés seulement travaillent le dimanche, et il faut parfois attendre un peu à l’accueil »." },
+    ],
+  },
+  {
+    id: "eb-a2-1-pe1",
+    type: "production",
+    titre: "DELF A2 blanc 1 — PE, exercice 1 : raconter la fête du quartier",
+    niveau: "A2",
+    competence: "PE",
+    examens: ["delf"],
+    theme: "Vie de quartier",
+    duree: 20,
+    consigne: "Samedi dernier, vous avez participé à la fête de votre quartier. Vous écrivez un courriel à un ami pour raconter : ce que vous avez fait, avec qui, et ce que vous avez aimé (60 mots minimum).",
+    motsMin: 60,
+    motsMax: 90,
+    grille: ["Courriel amical : formule d’appel, tutoiement, formule finale", "Récit au passé : passé composé (avoir et être)", "Impressions et sentiments (c’était…, j’ai adoré…)", "Connecteurs simples : d’abord, ensuite, après, enfin"],
+  },
+  {
+    id: "eb-a2-1-pe2",
+    type: "production",
+    titre: "DELF A2 blanc 1 — PE, exercice 2 : répondre à une invitation",
+    niveau: "A2",
+    competence: "PE",
+    examens: ["delf"],
+    theme: "Relations",
+    duree: 25,
+    consigne: "Votre collègue Julien vous invite à dîner chez lui vendredi soir pour fêter son nouvel emploi. Vous lui répondez : vous acceptez, vous le félicitez, vous demandez l’adresse et vous proposez d’apporter quelque chose (60 mots minimum).",
+    motsMin: 60,
+    motsMax: 90,
+    grille: ["Réponse adaptée : acceptation, félicitations, question sur l’adresse, proposition", "Registre adapté à un collègue", "Phrases correctes : présent, futur proche, questions", "Formules de début et de fin"],
+  },
+  {
+    id: "eb-a2-1-po1",
+    type: "oral",
+    titre: "DELF A2 blanc 1 — PO, partie 1 : entretien dirigé",
+    niveau: "A2",
+    competence: "PO",
+    examens: ["delf"],
+    theme: "Présentation",
+    duree: 2,
+    consigne: "Sans préparation. Saluez l’examinateur, puis présentez-vous : votre famille, votre travail ou vos études, vos loisirs. Parlez environ 1 minute 30.",
+    preparation: 0,
+    parole: 2,
+    points: ["J’ai salué l’examinateur", "J’ai parlé de ma famille", "J’ai parlé de mon travail ou de mes études", "J’ai parlé de mes loisirs avec des détails", "J’ai fait des phrases complètes"],
+    aide: ["Bonjour, je m’appelle…", "Je suis marié(e) / Je vis avec…", "Je travaille comme… depuis…", "Le week-end, j’aime… parce que…"],
+  },
+  {
+    id: "eb-a2-1-po2",
+    type: "oral",
+    titre: "DELF A2 blanc 1 — PO, partie 2 : monologue suivi",
+    niveau: "A2",
+    competence: "PO",
+    examens: ["delf"],
+    theme: "Voyages",
+    duree: 7,
+    consigne: "Préparation : 5 minutes. Sujet : « Racontez vos meilleures vacances : où êtes-vous allé(e), avec qui, qu’avez-vous fait et pourquoi est-ce un bon souvenir ? » Parlez environ 2 minutes.",
+    preparation: 5,
+    parole: 2,
+    points: ["J’ai dit où, quand et avec qui", "J’ai raconté plusieurs activités au passé composé", "J’ai décrit le lieu ou la météo (c’était…, il faisait…)", "J’ai expliqué pourquoi c’est un bon souvenir", "J’ai parlé environ deux minutes"],
+    aide: ["Il y a deux ans, je suis allé(e) à…", "Nous avons visité… / nous sommes allés…", "C’était magnifique, il faisait beau.", "C’est mon meilleur souvenir parce que…"],
+  },
+  {
+    id: "eb-a2-1-po3",
+    type: "oral",
+    titre: "DELF A2 blanc 1 — PO, partie 3 : exercice en interaction",
+    niveau: "A2",
+    competence: "PO",
+    examens: ["delf"],
+    theme: "Courses et achats",
+    duree: 9,
+    consigne: "Préparation : 5 minutes. Vous cherchez un cadeau d’anniversaire pour une amie dans une librairie. L’examinateur joue le vendeur : vous demandez des conseils, vous comparez deux livres, vous demandez le prix et vous payez. Durée : 3 à 4 minutes.",
+    preparation: 5,
+    parole: 4,
+    points: ["J’ai salué et expliqué ce que je cherche", "J’ai décrit les goûts de mon amie", "J’ai comparé deux propositions (plus… que)", "J’ai demandé le prix et j’ai payé", "J’ai remercié et pris congé"],
+    aide: ["Bonjour, je cherche un cadeau pour une amie.", "Elle aime beaucoup…", "Celui-ci est plus… que celui-là ?", "Je le prends. Je peux payer par carte ?"],
+  },
+
+  // ─────────────── DALF C1 — examen blanc 1 : « Mobilités et territoires » ───────────────
+  {
+    id: "eb-c1-1-co1",
+    type: "qcm",
+    titre: "DALF C1 blanc 1 — CO, document long : quitter la ville ?",
+    niveau: "C1",
+    competence: "CO",
+    examens: ["dalf"],
+    theme: "Mobilités et territoires",
+    duree: 20,
+    consigne: "Vous allez entendre un débat radiophonique deux fois. Prenez des notes, puis répondez aux questions.",
+    support: {
+      nature: "audio",
+      titre: "Débat",
+      ecoutesMax: 2,
+      contenu:
+        "Animateur : On a beaucoup parlé, ces dernières années, d’un exode urbain : des citadins qui, grâce au télétravail, quitteraient les grandes villes pour la campagne. Mythe ou réalité ? Nous en parlons avec un géographe et une maire de commune rurale.\nGéographe : Il faut d’abord ramener le phénomène à sa juste mesure. Les départs ont augmenté, c’est vrai, mais ils profitent surtout aux villes moyennes et aux campagnes situées à moins d’une heure d’une métropole. On ne s’installe pas au milieu de nulle part : on cherche un jardin, mais aussi une gare.\nMaire : Je confirme. Dans ma commune, les nouveaux arrivants sont souvent des familles qui travaillent à distance deux ou trois jours par semaine. Leur arrivée a sauvé une classe de l’école. Mais elle a aussi fait monter les prix de l’immobilier, et les jeunes du village ont de plus en plus de mal à se loger.\nGéographe : C’est le revers de la médaille. Sans politique de logement, l’attractivité nouvelle d’un territoire peut en exclure ceux qui y vivaient déjà.\nMaire : Et il y a une autre attente que nous n’arrivons pas toujours à satisfaire : celle de services. Les nouveaux habitants veulent un médecin, une connexion rapide, une crèche. Ce sont des demandes légitimes, mais une petite commune n’a pas les moyens d’y répondre seule.",
+    },
+    items: [
+      { q: "Selon le géographe, l’« exode urbain »…", options: ["est réel mais limité et concentré géographiquement", "concerne surtout les régions les plus isolées", "n’existe pas"], bonne: 0, explication: "Il faut « ramener le phénomène à sa juste mesure » : les départs profitent surtout aux villes moyennes et aux campagnes proches des métropoles." },
+      { q: "« On cherche un jardin, mais aussi une gare » signifie que les nouveaux habitants…", options: ["veulent rester reliés à la ville", "refusent toute vie urbaine", "préfèrent la voiture au train"], bonne: 0, explication: "Ils s’installent à moins d’une heure d’une métropole, en gardant un accès facile à la ville." },
+      { q: "Qui sont, d’après la maire, les nouveaux arrivants ?", options: ["Des familles qui télétravaillent une partie de la semaine", "Des retraités", "Des agriculteurs"], bonne: 0, explication: "« des familles qui travaillent à distance deux ou trois jours par semaine »." },
+      { q: "Quel effet positif la maire cite-t-elle ?", options: ["Une classe de l’école a été sauvée", "Les prix de l’immobilier ont baissé", "Une gare a été construite"], bonne: 0, explication: "« Leur arrivée a sauvé une classe de l’école. »" },
+      { q: "Quel est le « revers de la médaille » ?", options: ["Les habitants modestes ont plus de mal à se loger", "Les nouveaux habitants repartent vite", "Les commerces ferment"], bonne: 0, explication: "La hausse des prix exclut « ceux qui y vivaient déjà », en particulier les jeunes du village." },
+      { q: "Quelle difficulté la maire souligne-t-elle à la fin ?", options: ["Une petite commune ne peut pas financer seule les services attendus", "Les nouveaux habitants refusent de payer des impôts", "Il manque des terrains à bâtir"], bonne: 0, explication: "« une petite commune n’a pas les moyens d’y répondre seule »." },
+      { q: "Sur quel point les deux invités s’accordent-ils ?", options: ["L’arrivée de citadins pose des questions de logement et de services", "Le phénomène est sans importance", "Le télétravail va disparaître"], bonne: 0, explication: "Le géographe insiste sur la politique du logement, la maire sur les prix et les services : leurs analyses se complètent." },
+    ],
+  },
+  {
+    id: "eb-c1-1-co2",
+    type: "qcm",
+    titre: "DALF C1 blanc 1 — CO, documents courts : brèves radio",
+    niveau: "C1",
+    competence: "CO",
+    examens: ["dalf"],
+    theme: "Mobilités et territoires",
+    duree: 10,
+    consigne: "Vous allez entendre deux brèves radiophoniques, une seule fois. Répondez aux questions.",
+    support: {
+      nature: "audio",
+      titre: "Deux brèves",
+      ecoutesMax: 1,
+      contenu:
+        "Première brève. À partir du mois prochain, les salariés de la région qui partagent leur voiture pour aller travailler recevront une prime de deux euros par trajet, versée par la collectivité. L’objectif affiché est de réduire les embouteillages aux entrées de la ville ; les associations d’usagers, elles, regrettent qu’aucun effort ne soit fait pour les lignes de car, jugées trop rares.\nDeuxième brève. Une étude publiée ce matin montre que le vélo à assistance électrique remplace, dans plus de la moitié des cas, des trajets auparavant effectués en voiture, et non à pied ou en transports en commun. Les auteurs y voient un argument en faveur des aides à l’achat, à condition de les cibler sur les ménages qui n’ont pas d’autre moyen de transport que la voiture.",
+    },
+    items: [
+      { q: "Qui recevra la prime de covoiturage ?", options: ["Les salariés qui partagent leur voiture pour aller travailler", "Tous les automobilistes de la région", "Les chauffeurs de car"], bonne: 0, explication: "« les salariés… qui partagent leur voiture pour aller travailler »." },
+      { q: "Que reprochent les associations d’usagers ?", options: ["L’absence d’effort pour les lignes de car", "Le montant trop élevé de la prime", "La suppression de lignes de train"], bonne: 0, explication: "Elles « regrettent qu’aucun effort ne soit fait pour les lignes de car »." },
+      { q: "Selon l’étude, le vélo électrique remplace surtout…", options: ["des trajets en voiture", "des trajets à pied", "des trajets en transports en commun"], bonne: 0, explication: "« dans plus de la moitié des cas, des trajets auparavant effectués en voiture »." },
+      { q: "À quelle condition les auteurs soutiennent-ils les aides à l’achat ?", options: ["Qu’elles soient ciblées sur les ménages dépendants de la voiture", "Qu’elles soient réservées aux jeunes", "Qu’elles remplacent les aides aux transports en commun"], bonne: 0, explication: "« à condition de les cibler sur les ménages qui n’ont pas d’autre moyen de transport que la voiture »." },
+    ],
+  },
+  {
+    id: "eb-c1-1-ce",
+    type: "qcm",
+    titre: "DALF C1 blanc 1 — CE : les villes moyennes, nouvelles terres promises ?",
+    niveau: "C1",
+    competence: "CE",
+    examens: ["dalf"],
+    theme: "Mobilités et territoires",
+    duree: 50,
+    consigne: "Lisez le texte et répondez aux questions.",
+    support: {
+      nature: "texte",
+      titre: "Les villes moyennes, nouvelles terres promises ?",
+      contenu:
+        "Pendant des décennies, elles ont incarné tout ce que l’on fuyait : centres-villes désertés, vitrines vides, jeunesse partie étudier ailleurs et qui ne revenait pas. Les villes moyennes reviennent pourtant en grâce. Les classements du « bien-vivre » les placent désormais en tête, les agences immobilières y constatent un afflux de citadins et les élus locaux, longtemps sur la défensive, se surprennent à parler d’attractivité.\n\nCe retournement n’est pas qu’une affaire de mode. Il repose sur des facteurs bien réels : des prix immobiliers sans commune mesure avec ceux des métropoles, une offre culturelle souvent plus riche qu’on ne le croit, et surtout la diffusion du travail à distance, qui permet à une partie des actifs de dissocier lieu de vie et lieu de travail. Les programmes publics de rénovation des centres anciens ont fait le reste.\n\nIl serait toutefois imprudent d’en conclure que la page du déclin est tournée. D’abord, le mouvement reste sélectif : il profite aux villes bien reliées aux métropoles par le train, beaucoup moins aux autres. Ensuite, les nouveaux venus ne sont pas représentatifs de la population active : cadres et professions intellectuelles, ils peuvent télétravailler là où l’ouvrier, l’infirmière ou le vendeur ne le peuvent pas. Leur arrivée, en renchérissant le logement, risque même de repousser les habitants modestes vers la périphérie.\n\nEnfin, attirer de nouveaux habitants ne suffit pas à faire vivre un territoire. Encore faut-il des emplois sur place, des services publics, des commerces qui ne ferment pas à dix-neuf heures. Faute de quoi la ville moyenne risque de devenir ce qu’elle redoutait : une ville-dortoir, plus coquette sans doute, mais vide en semaine. Le regain actuel est une chance ; il n’est pas une garantie.",
+    },
+    items: [
+      { q: "Le premier paragraphe décrit…", options: ["un changement d’image des villes moyennes", "la disparition des villes moyennes", "la croissance des métropoles"], bonne: 0, explication: "Longtemps fuies, les villes moyennes « reviennent pourtant en grâce »." },
+      { q: "Selon l’auteur, ce retournement…", options: ["s’appuie sur des causes concrètes", "n’est qu’une mode passagère", "est dû uniquement aux élus locaux"], bonne: 0, explication: "« Ce retournement n’est pas qu’une affaire de mode. Il repose sur des facteurs bien réels. »" },
+      { q: "Quel facteur l’auteur présente-t-il comme décisif ?", options: ["Le travail à distance", "La baisse des impôts locaux", "La construction de nouvelles universités"], bonne: 0, explication: "« et surtout la diffusion du travail à distance »." },
+      { q: "Pourquoi le mouvement est-il qualifié de « sélectif » ?", options: ["Il profite surtout aux villes bien reliées par le train", "Il ne concerne que les retraités", "Il est réservé aux villes du sud"], bonne: 0, explication: "« il profite aux villes bien reliées aux métropoles par le train, beaucoup moins aux autres »." },
+      { q: "Quel risque social l’auteur évoque-t-il ?", options: ["Le départ des habitants modestes vers la périphérie, à cause de la hausse des prix", "Une hausse du chômage des cadres", "La fermeture des gares"], bonne: 0, explication: "En renchérissant le logement, les nouveaux venus risquent « de repousser les habitants modestes vers la périphérie »." },
+      { q: "Que désigne l’expression « ville-dortoir » ?", options: ["Une ville où l’on habite sans y travailler ni y vivre en journée", "Une ville où l’on dort mal", "Une ville très touristique"], bonne: 0, explication: "Une ville « plus coquette sans doute, mais vide en semaine »." },
+      { q: "Quelle est la conclusion de l’auteur ?", options: ["Le regain est une opportunité, pas une certitude", "Le déclin des villes moyennes est définitivement terminé", "Il faut freiner l’arrivée de nouveaux habitants"], bonne: 0, explication: "« Le regain actuel est une chance ; il n’est pas une garantie. »" },
+      { q: "Quel est le ton général du texte ?", options: ["Nuancé : il reconnaît le phénomène tout en en montrant les limites", "Enthousiaste", "Polémique et hostile aux nouveaux habitants"], bonne: 0, explication: "Les connecteurs « toutefois », « d’abord », « ensuite », « enfin » organisent une argumentation nuancée." },
+    ],
+  },
+  {
+    id: "eb-c1-1-pe1",
+    type: "production",
+    titre: "DALF C1 blanc 1 — PE, partie 1 : synthèse",
+    niveau: "C1",
+    competence: "PE",
+    examens: ["dalf"],
+    theme: "Mobilités et territoires",
+    duree: 60,
+    consigne: "Rédigez une synthèse des deux documents (environ 220 mots), avec un titre. Vous ne donnez pas votre opinion.",
+    motsMin: 190,
+    motsMax: 250,
+    documents: [
+      {
+        titre: "Document 1 — « La campagne, une chance pour les actifs »",
+        texte: "Pour de nombreux salariés, le télétravail a ouvert une possibilité longtemps impensable : vivre loin de son entreprise. Les communes rurales y voient l’occasion de rouvrir des classes, de soutenir les commerces et de rajeunir leur population. Les espaces de travail partagés qui s’ouvrent dans les bourgs permettent de rompre l’isolement et favorisent les rencontres entre anciens et nouveaux habitants.",
+      },
+      {
+        titre: "Document 2 — « Des territoires sous tension »",
+        texte: "L’arrivée de citadins aisés fait grimper les prix de l’immobilier dans des communes où les salaires restent faibles. Les jeunes du pays peinent à se loger, et les élus doivent répondre à de nouvelles attentes (haut débit, crèches, médecins) sans en avoir les moyens. Sans politique publique d’accompagnement, le phénomène risque de creuser les inégalités entre territoires plutôt que de les réduire.",
+      },
+    ],
+    grille: ["Titre pertinent", "Problématique commune dégagée", "Plan thématique, pas de résumé document par document", "Reformulation, aucune opinion personnelle", "Longueur respectée (environ 220 mots)"],
+  },
+  {
+    id: "eb-c1-1-pe2",
+    type: "production",
+    titre: "DALF C1 blanc 1 — PE, partie 2 : essai argumenté",
+    niveau: "C1",
+    competence: "PE",
+    examens: ["dalf"],
+    theme: "Mobilités et territoires",
+    duree: 90,
+    consigne: "L’association des maires de votre région ouvre une tribune sur son site : « Le télétravail peut-il rééquilibrer les territoires ? » Vous rédigez une contribution argumentée et nuancée, en vous appuyant sur des exemples précis (250 mots minimum).",
+    motsMin: 250,
+    motsMax: 350,
+    grille: ["Genre de la tribune : titre, destinataires, prise de position", "Problématique explicite et plan visible", "Argumentation nuancée : concessions et réfutations", "Exemples précis et personnels", "Registre soutenu, lexique varié, syntaxe complexe maîtrisée"],
+  },
+  {
+    id: "eb-c1-1-po",
+    type: "oral",
+    titre: "DALF C1 blanc 1 — PO : exposé et entretien",
+    niveau: "C1",
+    competence: "PO",
+    examens: ["dalf"],
+    theme: "Mobilités et territoires",
+    duree: 90,
+    consigne: "Préparation : 60 minutes. À partir des documents, présentez un exposé structuré d’une dizaine de minutes sur la place de la voiture en ville, puis imaginez l’entretien avec le jury (20 minutes).",
+    preparation: 60,
+    parole: 30,
+    documents: [
+      { titre: "Document 1 — Extrait d’un article", texte: "Zones à faibles émissions, voies réservées, stationnement plus cher : les grandes villes multiplient les mesures pour réduire la place de la voiture. La qualité de l’air s’améliore nettement dans les quartiers concernés, et l’espace libéré profite aux piétons, aux cyclistes et aux terrasses." },
+      { titre: "Document 2 — Témoignage d’une aide-soignante", texte: "Je commence à six heures du matin et j’habite à trente kilomètres de l’hôpital. Il n’y a pas de bus à cette heure-là. Ma voiture a quinze ans : bientôt, je n’aurai plus le droit d’entrer en ville, et je ne peux pas en acheter une neuve." },
+      { titre: "Document 3 — Données", texte: "Dans les métropoles, la majorité des déplacements internes au centre font moins de cinq kilomètres. En revanche, pour les trajets entre la périphérie et le centre, la voiture reste le moyen de transport le plus utilisé." },
+    ],
+    points: ["Introduction avec problématique et annonce du plan", "Les trois documents sont exploités et confrontés", "Arguments nuancés, illustrés d’exemples personnels", "Transitions claires et conclusion avec ouverture", "Réponses précises et développées aux questions du jury", "Registre soutenu et lexique précis"],
+    aide: ["Ces documents posent la question de savoir si…", "Si le premier document souligne…, le témoignage rappelle que…", "Il convient toutefois de distinguer…", "En définitive, …"],
+  },
+  // ─────────────── DALF C2 — examen blanc 1 : « Le temps et l’attention » ───────────────
+  {
+    id: "eb-c2-1-po",
+    type: "oral",
+    titre: "DALF C2 blanc 1 — compréhension et production orales",
+    niveau: "C2",
+    competence: "PO",
+    examens: ["dalf"],
+    theme: "Culture et numérique",
+    duree: 90,
+    consigne: "Préparation : 60 minutes. Écoutez deux fois l’extrait d’émission, puis préparez votre intervention. Devant le jury : 1. présentez le contenu du document (5 à 10 minutes) ; 2. développez un point de vue argumenté sur la question « Les recommandations algorithmiques appauvrissent-elles notre vie culturelle ? » (10 minutes environ) ; 3. débattez avec le jury (10 minutes environ).",
+    preparation: 60,
+    parole: 30,
+    support: {
+      nature: "audio",
+      titre: "Extrait d’une émission de radio",
+      ecoutesMax: 2,
+      contenu:
+        "Journaliste : Vous publiez une enquête sur la manière dont nous choisissons nos livres, nos films, nos musiques. Votre constat est plutôt sombre, non ?\nSociologue : Sombre, je ne dirais pas cela. Disons plutôt qu’il est ambivalent. Jamais nous n’avons eu accès à autant d’œuvres, et pourtant les enquêtes montrent une concentration croissante des écoutes et des lectures sur un petit nombre de titres. Les plateformes nous recommandent ce que des personnes qui nous ressemblent ont déjà aimé. C’est efficace, c’est confortable, mais cela tend à nous enfermer dans nos habitudes.\nJournaliste : Les plateformes répondent qu’elles font découvrir des artistes inconnus…\nSociologue : Et ce n’est pas faux ! Certains jeunes musiciens ont trouvé leur public grâce à une playlist. Mais la découverte reste encadrée : on vous propose de l’inattendu à condition qu’il ne vous dépayse pas trop. Ce que j’appelle la sérendipité, la rencontre fortuite avec une œuvre qui vous déroute, devient rare. Or c’est souvent elle qui nous transforme.\nJournaliste : Faut-il alors réguler ces algorithmes ?\nSociologue : Exiger davantage de transparence, certainement : chacun devrait savoir pourquoi on lui propose telle œuvre plutôt que telle autre. Mais je crois surtout à la médiation humaine. Le libraire, la bibliothécaire, le disquaire, le professeur ont un rôle irremplaçable : ils nous recommandent parfois ce que nous n’aurions jamais choisi, et c’est précisément pour cela qu’ils comptent.",
+    },
+    points: [
+      "Présentation fidèle et organisée du document : thèse, nuances, propositions",
+      "Problématique claire et plan annoncé pour le point de vue",
+      "Arguments personnels, nuancés et illustrés d’exemples précis",
+      "Réponses développées aux objections du jury, en défendant ou en ajustant sa position",
+      "Lexique riche et précis, syntaxe complexe maîtrisée",
+      "Discours fluide, intonation et rythme adaptés",
+    ],
+    aide: [
+      "Le document donne la parole à une sociologue qui…",
+      "Selon elle, l’abondance de l’offre va de pair avec…",
+      "On peut certes objecter que…, mais il n’en demeure pas moins que…",
+      "Je nuancerais toutefois votre remarque : …",
+    ],
+  },
+  {
+    id: "eb-c2-1-pe",
+    type: "production",
+    titre: "DALF C2 blanc 1 — compréhension et production écrites",
+    niveau: "C2",
+    competence: "PE",
+    examens: ["dalf"],
+    theme: "Travail et société",
+    duree: 210,
+    consigne: "Lisez le dossier. Pour la rubrique « Débats » d’un magazine culturel, vous rédigez un article argumenté intitulé « Faut-il réapprendre la lenteur ? ». Vous vous appuyez sur les documents du dossier, sans les résumer ni les citer longuement, et vous prenez clairement position (700 mots minimum).",
+    motsMin: 700,
+    motsMax: 1000,
+    documents: [
+      {
+        titre: "Document 1 — Extrait d’un essai",
+        texte: "Nous avons gagné du temps comme jamais : le train, le courriel, le paiement sans contact nous épargnent chaque jour des heures d’attente. Pourtant, rien n’est plus répandu que le sentiment d’en manquer. Le paradoxe n’est qu’apparent. Chaque gain de vitesse, au lieu de nous libérer, élargit le nombre de tâches que nous jugeons possibles, donc nécessaires. Celui qui pouvait écrire trois lettres par jour en reçoit aujourd’hui cent courriels. L’accélération ne touche pas seulement nos techniques ; elle transforme notre rapport au monde, que nous parcourons sans jamais nous y arrêter.",
+      },
+      {
+        titre: "Document 2 — Article de presse",
+        texte: "Depuis un an, une entreprise de services lyonnaise a supprimé les réunions du vendredi et interdit l’envoi de messages professionnels après dix-neuf heures. Les résultats surprennent jusqu’à sa direction : les arrêts maladie ont diminué d’un quart et le chiffre d’affaires n’a pas baissé. « Nous avons compris qu’une partie de notre agitation était improductive », reconnaît la directrice des ressources humaines. Les syndicats saluent l’initiative, tout en rappelant que la plupart des salariés, notamment dans le commerce et la logistique, n’ont pas le loisir de choisir leur rythme.",
+      },
+      {
+        titre: "Document 3 — Tribune d’un entrepreneur",
+        texte: "Méfions-nous de l’éloge de la lenteur, qui est souvent un luxe de privilégiés. La rapidité a sauvé des vies : il a fallu moins d’un an pour mettre au point certains vaccins. Elle a aussi rapproché les familles dispersées et ouvert le monde à ceux qui n’en connaissaient que leur village. Le problème n’est pas la vitesse, mais l’usage que nous en faisons. Plutôt que de ralentir, apprenons à choisir : décider de ce qui mérite notre attention est la seule vraie liberté.",
+      },
+    ],
+    grille: [
+      "Texte structuré : titre, introduction avec problématique, développement, conclusion",
+      "Position claire, argumentée et nuancée",
+      "Exploitation des documents sans résumé ni citation longue",
+      "Genre de l’article de débat et registre adapté au lectorat",
+      "Lexique riche et précis, syntaxe complexe maîtrisée",
+    ],
+  },
+
 ];
 
 export const EXAMENS_BLANCS: ExamenBlanc[] = [
+  {
+    id: "delf-a1-1",
+    titre: "DELF A1 — examen blanc 1",
+    examen: "delf",
+    niveau: "A1",
+    theme: "Premiers pas en France",
+    epreuves: [
+      { competence: "CO", nom: "Compréhension de l’oral", duree: 20, activites: ["eb-a1-1-co1", "eb-a1-1-co2"] },
+      { competence: "CE", nom: "Compréhension des écrits", duree: 30, activites: ["eb-a1-1-ce1", "eb-a1-1-ce2"] },
+      { competence: "PE", nom: "Production écrite", duree: 30, activites: ["eb-a1-1-pe1", "eb-a1-1-pe2"] },
+      { competence: "PO", nom: "Production orale", duree: 17, activites: ["eb-a1-1-po1", "eb-a1-1-po2", "eb-a1-1-po3"] },
+    ],
+  },
+  {
+    id: "delf-a2-1",
+    titre: "DELF A2 — examen blanc 1",
+    examen: "delf",
+    niveau: "A2",
+    theme: "Au quotidien",
+    epreuves: [
+      { competence: "CO", nom: "Compréhension de l’oral", duree: 25, activites: ["eb-a2-1-co1", "eb-a2-1-co2"] },
+      { competence: "CE", nom: "Compréhension des écrits", duree: 30, activites: ["eb-a2-1-ce1", "eb-a2-1-ce2"] },
+      { competence: "PE", nom: "Production écrite", duree: 45, activites: ["eb-a2-1-pe1", "eb-a2-1-pe2"] },
+      { competence: "PO", nom: "Production orale", duree: 20, activites: ["eb-a2-1-po1", "eb-a2-1-po2", "eb-a2-1-po3"] },
+    ],
+  },
   {
     id: "delf-b1-1",
     titre: "DELF B1 — examen blanc 1",
@@ -357,6 +947,40 @@ export const EXAMENS_BLANCS: ExamenBlanc[] = [
       { competence: "PO", nom: "Production orale", duree: 50, activites: ["eb-b2-1-po"] },
     ],
   },
+  {
+    id: "dalf-c1-1",
+    titre: "DALF C1 — examen blanc 1",
+    examen: "dalf",
+    niveau: "C1",
+    theme: "Mobilités et territoires",
+    epreuves: [
+      { competence: "CO", nom: "Compréhension de l’oral", duree: 40, activites: ["eb-c1-1-co1", "eb-c1-1-co2"] },
+      { competence: "CE", nom: "Compréhension des écrits", duree: 50, activites: ["eb-c1-1-ce"] },
+      { competence: "PE", nom: "Production écrite (synthèse et essai)", duree: 150, activites: ["eb-c1-1-pe1", "eb-c1-1-pe2"] },
+      { competence: "PO", nom: "Production orale", duree: 90, activites: ["eb-c1-1-po"] },
+    ],
+  },
+  {
+    id: "dalf-c2-1",
+    titre: "DALF C2 — examen blanc 1",
+    examen: "dalf",
+    niveau: "C2",
+    theme: "Le temps et l’attention",
+    epreuves: [
+      { competence: "PO", nom: "Compréhension et production orales", duree: 90, sur: 50, activites: ["eb-c2-1-po"] },
+      { competence: "PE", nom: "Compréhension et production écrites", duree: 210, sur: 50, activites: ["eb-c2-1-pe"] },
+    ],
+  },
 ];
+
+/** Points de l’épreuve et note éliminatoire (un cinquième des points). */
+export const surEpreuve = (ep: EpreuveBlanche) => ep.sur ?? 25;
+export const seuilEpreuve = (ep: EpreuveBlanche) => surEpreuve(ep) / 5;
+
+/** Règle de réussite de l’examen blanc, en une phrase. */
+export function regleExamen(eb: ExamenBlanc): string {
+  const sur = surEpreuve(eb.epreuves[0]);
+  return `Chaque épreuve est notée sur ${sur}. Le diplôme est obtenu avec au moins 50/100 et au minimum ${sur / 5}/${sur} dans chaque épreuve.`;
+}
 
 export const examenBlanc = (id: string) => EXAMENS_BLANCS.find((e) => e.id === id);

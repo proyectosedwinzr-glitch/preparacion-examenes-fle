@@ -15,6 +15,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run check:content
+      - name: Orthographe (dictionnaire français Hunspell)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q hunspell hunspell-fr
+          npm run check:orthographe
       - run: npm run build
 
   base-de-donnees:
@@ -33,4 +37,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Migration et règles de sécurité
-        run: supabase/tests/run.sh | tee resultat.txt && grep -q "Tous les tests de sécurité sont passés" resultat.txt
+        run: |
+          supabase/tests/run.sh | tee resultat.txt
+          ! grep -qE "✗|ERROR" resultat.txt
+          # Une ligne de réussite par fichier de tests (hors imitation de Supabase).
+          test "$(grep -c "tous les tests sont passés" resultat.txt)" -eq "$(ls supabase/tests/*.sql | grep -vc 00-stub)"

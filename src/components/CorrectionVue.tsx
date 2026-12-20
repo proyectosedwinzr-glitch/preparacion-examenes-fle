@@ -1,4 +1,5 @@
 import type { CorrectionIA } from "../lib/types";
+import { nombre } from "../lib/util";
 import { T } from "./ui";
 
 export default function CorrectionVue({ c }: { c: CorrectionIA }) {
@@ -6,14 +7,14 @@ export default function CorrectionVue({ c }: { c: CorrectionIA }) {
     <section className="carte correction">
       <div className="titre-ligne">
         <h2>Correction</h2>
-        <div className="note-ia"><b>{c.note}</b>/20 <span className="petit">· niveau estimé : {c.niveauEstime}</span></div>
+        <div className="note-ia"><b>{nombre(c.note)}</b>/20 <span className="petit">· niveau estimé : {c.niveauEstime}</span></div>
       </div>
       <p className="petit">Note indicative produite par l’IA. Seul l’examen officiel délivre une note certifiée.</p>
       <table className="tableau">
         <thead><tr><th>Critère</th><th>Points</th><th>Commentaire</th></tr></thead>
         <tbody>
           {c.criteres.map((k) => (
-            <tr key={k.nom}><td><T>{k.nom}</T></td><td>{k.points}/{k.max}</td><td><T>{k.commentaire}</T></td></tr>
+            <tr key={k.nom}><td><T>{k.nom}</T></td><td>{nombre(k.points)}/{nombre(k.max)}</td><td><T>{k.commentaire}</T></td></tr>
           ))}
         </tbody>
       </table>
