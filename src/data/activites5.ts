@@ -2584,8 +2584,411 @@ export const PROGRAMME_B2: Activite[] = [
   ]),
 ];
 
+// ─────────────────────────── C1 ───────────────────────────
+const C1 = "C1" as const;
+const EXC: ExamId[] = ["dalf", "tcf", "evalang"];
+const c1Q = (id: string, titre: string, theme: string, duree: number, consigne: string, items: Item[]): Activite => ({ ...lsQ(C1, id, titre, theme, duree, consigne, items), examens: EXC });
+const c1T = (id: string, titre: string, theme: string, duree: number, consigne: string, phrases: Phrase[]): Activite => ({ ...lsT(C1, id, titre, theme, duree, consigne, phrases), examens: EXC });
+const c1CO = (id: string, titre: string, theme: string, duree: number, consigne: string, support: { titre: string; contenu: string }, items: Item[]): Activite => ({ ...co(C1, id, titre, theme, duree, consigne, support, items), examens: EXC });
+const c1CE = (id: string, titre: string, theme: string, duree: number, consigne: string, support: { titre: string; contenu: string }, items: Item[]): Activite => ({ ...ce(C1, id, titre, theme, duree, consigne, support, items), examens: EXC });
+export const PROGRAMME_C1: Activite[] = [
+  // ── Mise en relief ──
+  c1T("c1-ls-relief-cest", "C’est… qui, c’est… que", "Société et institutions", 6, "Complétez la phrase de mise en relief avec qui, que, dont ou à qui.", [
+    t("C’est la directrice ___ a pris la décision.", "qui", "Le sujet est mis en relief : c’est… qui."),
+    t("C’est en 1998 ___ l’entreprise a été fondée.", "que", "Un complément de temps est mis en relief : c’est… que."),
+    t("C’est de ce projet ___ je voulais vous parler.", "que", "Avec la préposition reprise devant le nom (de ce projet), on emploie que."),
+    t("C’est ce projet ___ je voulais vous parler.", "dont", "Sans préposition devant le nom : dont (parler de)."),
+    t("C’est à elle ___ il faut s’adresser.", "qu’", "À elle est mis en relief : c’est… que (qu’ devant il)."),
+    t("Ce sont nos clients ___ financent l’essentiel de nos activités.", "qui", "Sujet au pluriel : ce sont… qui."),
+  ]),
+  c1Q("c1-ls-relief-accord", "C’est moi qui… : l’accord du verbe", "Vie quotidienne", 5, "Choisissez la forme correcte.", [
+    q("C’est moi qui ___ raison.", "ai", ["a", "as"], "Le verbe s’accorde avec moi : j’ai."),
+    q("C’est toi qui ___ ce gâteau ?", "as fait", ["a fait", "ai fait"], "Avec toi : tu as fait."),
+    q("C’est nous qui ___ l’organisation.", "assurons", ["assurent", "assure"], "Avec nous : nous assurons."),
+    q("C’est vous qui ___ le plus de questions.", "posez", ["posent", "pose"], "Avec vous : vous posez."),
+    q("Ce sont eux qui ___ le prix.", "ont reçu", ["a reçu", "avons reçu"], "Avec eux : ils ont reçu."),
+  ]),
+  c1T("c1-ls-ce-qui-cest", "Ce qui… c’est, ce que… c’est, ce dont… c’est", "Travail", 6, "Complétez avec ce qui, ce que ou ce dont.", [
+    t("___ m’inquiète, c’est l’absence de concertation.", "Ce qui", "Inquiéter a un sujet : ce qui."),
+    t("___ je regrette, c’est de ne pas avoir été consulté.", "Ce que", "Regretter a un COD : ce que."),
+    t("___ nous avons besoin, c’est de temps.", "Ce dont", "Avoir besoin de : ce dont."),
+    t("___ frappe dans ce rapport, c’est son pessimisme.", "Ce qui", "Frapper a un sujet : ce qui."),
+    t("___ les citoyens attendent, c’est de la transparence.", "Ce que", "Attendre quelque chose : ce que."),
+    t("___ il se plaint, c’est du bruit.", "Ce dont", "Se plaindre de : ce dont."),
+  ]),
+  c1Q("c1-ls-dislocation", "Oral ou écrit soutenu ?", "Médias", 5, "Choisissez la phrase la plus adaptée à un écrit soutenu.", [
+    q("Version orale : « Ce projet, j’y crois pas trop. »", "Je ne crois guère à ce projet.", ["Ce projet, moi, j’y crois pas trop.", "Ce projet, j’y crois pas trop, hein."], "À l’écrit soutenu, on évite la dislocation et on rétablit ne."),
+    q("Version orale : « Elle est géniale, cette idée. »", "Cette idée est remarquable.", ["Elle est géniale, cette idée.", "Géniale, l’idée !"], "Registre soutenu : phrase canonique et lexique précis."),
+    q("Version orale : « Les jeunes, ils lisent plus. »", "Les jeunes lisent moins qu’auparavant.", ["Les jeunes, ils lisent plus.", "Les jeunes, ça lit plus."], "« Ils lisent plus » à l’oral signifie « ils ne lisent plus » : l’écrit soutenu lève l’ambiguïté."),
+    q("Pour insister à l’écrit soutenu :", "C’est précisément ce point qui pose problème.", ["Ce point, il pose problème, quoi.", "Ça pose problème, ce point."], "Mise en relief par c’est… qui."),
+    q("Pour hiérarchiser à l’écrit :", "Ce qui importe avant tout, c’est la sécurité des usagers.", ["La sécurité, c’est ça qui importe, en fait.", "Bon, la sécurité, voilà."], "Ce qui… c’est."),
+  ]),
+  c1CE("c1-ce-relief-editorial", "Un éditorial engagé", "Médias", 8, "Lisez l’éditorial et répondez aux questions.", {
+    titre: "Éditorial : le silence des campagnes",
+    contenu: "Ce qui frappe, à la lecture du dernier rapport sur les services publics, ce n’est pas tant la fermeture des bureaux de poste que l’indifférence qui l’accompagne. Car c’est bien dans les villages que se joue aujourd’hui la cohésion du pays. Ces gares désertées, ces écoles regroupées, ces cabinets médicaux introuvables, ce sont eux qui nourrissent le sentiment d’abandon. Ce dont les habitants ont besoin, ce n’est pas d’un énième plan national, c’est d’une présence concrète, durable et visible. C’est à cette condition, et à cette condition seulement, que la confiance pourra renaître.",
+  }, [
+    q("Selon l’auteur, qu’est-ce qui est le plus frappant ?", "L’indifférence face aux fermetures", ["La fermeture des bureaux de poste", "Le coût des services publics"], "« ce n’est pas tant la fermeture… que l’indifférence »."),
+    q("Où se joue la cohésion du pays, selon l’éditorial ?", "Dans les villages", ["Dans les grandes villes", "Au Parlement"], "« c’est bien dans les villages que se joue… la cohésion »."),
+    q("Qu’est-ce qui nourrit le sentiment d’abandon ?", "Les services publics qui disparaissent", ["Les médias", "Les plans nationaux"], "« ce sont eux qui nourrissent le sentiment d’abandon »."),
+    q("De quoi les habitants ont-ils besoin ?", "D’une présence concrète et durable", ["D’un nouveau plan national", "De moins de services"], "« ce n’est pas d’un énième plan national, c’est d’une présence concrète »."),
+    q("Quel procédé l’auteur emploie-t-il le plus ?", "La mise en relief", ["Le discours rapporté", "La voix passive"], "Ce qui… c’est, c’est… que, ce sont… qui, ce dont… c’est."),
+  ]),
+
+  // ── Hypothèse soutenue ──
+  c1Q("c1-ls-hyp-mode", "Quel mode après ces expressions d’hypothèse ?", "Société et institutions", 5, "Choisissez la forme correcte.", [
+    q("Au cas où vous ___ un empêchement, prévenez-nous.", "auriez", ["ayez", "avez eu"], "Au cas où + conditionnel."),
+    q("Pour peu que le temps ___ beau, la récolte sera bonne.", "soit", ["sera", "serait"], "Pour peu que + subjonctif."),
+    q("À supposer que vous ___ raison, que faudrait-il changer ?", "ayez", ["avez", "auriez"], "À supposer que + subjonctif."),
+    q("Quand bien même il ___ des excuses, je ne reviendrais pas.", "présenterait", ["présente", "présentât"], "Quand bien même + conditionnel."),
+    q("Nous signerons, à moins que les conditions ne ___.", "changent", ["changeront", "changeaient"], "À moins que + subjonctif (ne explétif facultatif)."),
+    q("Dans l’hypothèse où le projet ___ refusé, nous ferions appel.", "serait", ["soit", "sera"], "Dans l’hypothèse où + conditionnel."),
+  ]),
+  c1T("c1-ls-hyp-reformuler", "Varier l’expression de l’hypothèse", "Travail", 6, "Complétez avec au cas où, à condition que, pour peu que, à moins de, en cas de ou sans.", [
+    t("___ panne, appelez le service technique au 01 23 45 67 89.", "En cas de", "En cas de + nom."),
+    t("___ votre soutien, nous n’aurions jamais réussi.", "Sans", "Sans + nom : hypothèse négative."),
+    t("Vous serez remboursé, ___ vous présentiez le ticket de caisse.", "à condition que", "Condition nécessaire + subjonctif."),
+    t("___ le client changerait d’avis, nous garderions les deux devis.", "Au cas où", "Au cas où + conditionnel."),
+    t("Le projet sera rentable, ___ les ventes progressent un peu.", "pour peu que", "Pour peu que = il suffit que (+ subjonctif)."),
+    t("Vous ne pourrez pas entrer, ___ avoir une invitation.", "à moins d’", "À moins de + infinitif (d’ devant une voyelle)."),
+  ]),
+  c1Q("c1-ls-hyp-sens", "Condition, éventualité ou concession ?", "Société et institutions", 5, "Identifiez la valeur de la structure.", [
+    q("« Quand bien même il pleuvrait, la course aura lieu. »", "Concession : même s’il pleuvait", ["Condition nécessaire", "Cause"], "Quand bien même = même si."),
+    q("« Pourvu qu’il fasse beau ! »", "Un souhait", ["Une condition", "Une cause"], "Pourvu que en phrase exclamative exprime un souhait."),
+    q("« Vous pouvez partir, pourvu que le travail soit fini. »", "Une condition", ["Un souhait", "Une conséquence"], "Pourvu que dans une phrase complexe : condition."),
+    q("« Au cas où tu verrais Paul, dis-lui de m’appeler. »", "Une éventualité", ["Une concession", "Une obligation"], "Au cas où : si par hasard."),
+    q("« À moins que vous ne vous y opposiez, la réunion aura lieu jeudi. »", "Une condition négative : sauf si vous vous y opposez", ["Une crainte", "Un ordre"], "À moins que = sauf si."),
+  ]),
+  c1T("c1-ls-hyp-inversion", "L’hypothèse en style soutenu", "Médias", 5, "Complétez avec le verbe à la forme qui convient (subjonctif imparfait ou conditionnel, style soutenu).", [
+    t("___-il le meilleur candidat, il ne serait pas élu sans soutien. (être, subjonctif imparfait avec inversion)", "Fût", "Fût-il : même s’il était (style littéraire)."),
+    t("Dût-elle en souffrir, elle dirait la vérité. → Cela signifie : même si elle ___ en souffrir. (devoir, imparfait)", "devait", "Dût-elle = même si elle devait."),
+    t("Le contrat ___ été signé si l’avocat n’avait pas soulevé cette objection. (avoir, conditionnel)", "aurait", "Si + plus-que-parfait → conditionnel passé : aurait été signé."),
+    t("Vous ___ mieux fait d’attendre. (avoir, conditionnel)", "auriez", "Vous auriez mieux fait : reproche ou conseil a posteriori."),
+    t("Eût-il su la vérité, il ___ agi autrement. (avoir, conditionnel)", "aurait", "Eût-il su = s’il avait su ; conséquence : il aurait agi."),
+  ]),
+  c1CO("c1-co-scenarios-climat", "Conférence : scénarios pour 2050", "Environnement", 7, "Vous écoutez un extrait de conférence (deux écoutes). Répondez aux questions.", {
+    titre: "Conférence",
+    contenu: "Les modèles ne prédisent pas l’avenir : ils explorent des scénarios. Dans l’hypothèse où les émissions seraient divisées par deux d’ici à 2035, le réchauffement pourrait être contenu sous les deux degrés. À supposer, en revanche, que nous poursuivions la trajectoire actuelle, les vagues de chaleur deviendraient trois fois plus fréquentes. Quand bien même nous atteindrions nos objectifs, certains effets sont déjà inévitables : il faudra donc s’y adapter. Pour peu que les investissements suivent, l’adaptation des villes est réalisable : végétalisation, isolation des bâtiments, gestion de l’eau. À moins que nous ne changions rapidement nos modes de transport, toutefois, aucun scénario favorable n’est atteignable.",
+  }, [
+    q("Selon la conférencière, que font les modèles ?", "Ils explorent des scénarios.", ["Ils prédisent l’avenir avec certitude.", "Ils remplacent les décisions politiques."], "« Les modèles ne prédisent pas l’avenir : ils explorent des scénarios »."),
+    q("À quelle condition le réchauffement serait-il contenu sous deux degrés ?", "Si les émissions étaient divisées par deux d’ici à 2035", ["Si les villes étaient végétalisées", "Si les vagues de chaleur diminuaient"], "« Dans l’hypothèse où les émissions seraient divisées par deux d’ici à 2035 »."),
+    q("Que se passerait-il si la trajectoire actuelle continuait ?", "Les vagues de chaleur seraient trois fois plus fréquentes.", ["Le réchauffement s’arrêterait.", "Les émissions baisseraient seules."], "« les vagues de chaleur deviendraient trois fois plus fréquentes »."),
+    q("Pourquoi faudra-t-il s’adapter même si les objectifs sont atteints ?", "Certains effets sont déjà inévitables.", ["Les objectifs sont trop ambitieux.", "Les villes refusent de changer."], "« certains effets sont déjà inévitables »."),
+    q("Quelle condition est présentée comme indispensable ?", "Changer rapidement nos modes de transport", ["Construire plus de bâtiments", "Arrêter la recherche"], "« À moins que nous ne changions rapidement nos modes de transport… aucun scénario favorable n’est atteignable »."),
+  ]),
+
+  // ── Concession ──
+  c1Q("c1-ls-concession-mode", "Bien que, même si, malgré, avoir beau", "Société et institutions", 5, "Choisissez la forme correcte.", [
+    q("Bien qu’il ___ tard, nous continuons la réunion.", "soit", ["est", "sera"], "Bien que + subjonctif."),
+    q("Même s’il ___ tard, nous continuons la réunion.", "est", ["soit", "fût"], "Même si + indicatif."),
+    q("___ l’heure tardive, nous continuons la réunion.", "Malgré", ["Bien que", "Même si"], "Malgré + nom."),
+    q("Nous ___ beau insister, il refuse de signer.", "avons", ["sommes", "faisons"], "Avoir beau + infinitif."),
+    q("Si compétent qu’il ___, il ne peut pas tout faire seul.", "soit", ["est", "sera"], "Si + adjectif + que + subjonctif."),
+    q("___ ses efforts, le résultat reste décevant.", "En dépit de", ["Bien que", "Quoique"], "En dépit de + nom."),
+  ]),
+  c1Q("c1-ls-quoique-quoi-que", "Quoique ou quoi que ? Quel que ou quelque ?", "Vie quotidienne", 5, "Choisissez l’orthographe correcte.", [
+    q("___ tu en penses, la décision est prise.", "Quoi que", ["Quoique", "Quoiques"], "Quoi que = quelle que soit la chose que."),
+    q("___ fatigué, il est venu.", "Quoique", ["Quoi que", "Quoi qu’"], "Quoique = bien que."),
+    q("___ soient vos raisons, vous devez prévenir.", "Quelles que", ["Quelques", "Quel que"], "Quel que + être : accord avec raisons (féminin pluriel)."),
+    q("___ soit le résultat, nous resterons unis.", "Quel que", ["Quelque", "Quelle que"], "Quel que + être : accord avec le résultat (masculin singulier)."),
+    q("___ difficiles que soient les débuts, persévérez.", "Quelque", ["Quels que", "Quelles que"], "Quelque + adjectif = si (adverbe, invariable)."),
+  ]),
+  c1T("c1-ls-concession-transformer", "Exprimer la concession autrement", "Travail", 6, "Complétez la seconde phrase pour qu’elle ait le même sens.", [
+    t("Malgré son expérience, il a échoué. → Bien qu’il ___ de l’expérience, il a échoué.", "ait", "Bien que + subjonctif : ait."),
+    t("Même s’il est riche, il vit simplement. → Tout riche qu’il ___, il vit simplement.", "est", "Tout… que + indicatif (le subjonctif est aussi admis)."),
+    t("Il a beau travailler, il ne progresse pas. → Bien qu’il ___, il ne progresse pas.", "travaille", "Avoir beau + infinitif ↔ bien que + subjonctif."),
+    t("Bien qu’elle soit très douée, elle doute d’elle. → Si ___ qu’elle soit, elle doute d’elle.", "douée", "Si + adjectif + que + subjonctif."),
+    t("Les critiques n’ont pas changé sa position. → En ___ des critiques, il a maintenu sa position.", "dépit", "En dépit de + nom."),
+    t("C’est cher, mais c’est de qualité. → Certes, c’est cher ; il n’en ___ pas moins que c’est de qualité.", "demeure", "Il n’en demeure pas moins que : concession maintenue."),
+  ]),
+  c1Q("c1-ls-concession-registre", "Du registre courant au registre soutenu", "Médias", 5, "Choisissez l’équivalent soutenu.", [
+    q("« C’est cher, mais c’est quand même utile. »", "Bien que coûteux, cet outil n’en est pas moins utile.", ["C’est cher, mais bon, c’est utile.", "Cher ou pas, ça sert."], "Bien que + adjectif ; n’en être pas moins."),
+    q("« J’ai essayé plein de fois, ça ne marche pas. »", "J’ai eu beau multiplier les tentatives, elles sont restées vaines.", ["J’ai essayé à fond, ça marche pas.", "Ça ne marche toujours pas, quoi."], "Avoir beau + lexique soutenu."),
+    q("« Même s’il est ministre, il doit respecter la loi. »", "Tout ministre qu’il est, il doit respecter la loi.", ["Ministre ou pas, il doit la respecter, la loi.", "Même ministre, faut respecter la loi."], "Tout + nom + que."),
+    q("« Peu importe ce qu’il dit, je ne le crois pas. »", "Quoi qu’il dise, je ne le crois pas.", ["Quoiqu’il dise, je le crois pas.", "Qu’il dise quoi, je ne le crois pas."], "Quoi que + subjonctif."),
+    q("« Il y a eu des progrès, mais il reste beaucoup à faire. »", "Si des progrès ont été accomplis, il n’en reste pas moins beaucoup à faire.", ["Il y a eu des progrès, mais bon, faut continuer.", "Progrès, oui, mais non."], "Si concessif + il n’en reste pas moins."),
+  ]),
+  c1CE("c1-ce-concession-tribune", "Tribune : le travail à quatre jours", "Travail", 8, "Lisez la tribune et répondez aux questions.", {
+    titre: "Tribune : la semaine de quatre jours n’est pas une utopie",
+    contenu: "Certes, l’idée de travailler quatre jours au lieu de cinq heurte encore bien des habitudes. Si séduisante qu’elle paraisse aux salariés, elle inquiète légitimement les petites entreprises, qui ont beau être convaincues de ses bienfaits, craignent de ne pas pouvoir assurer la continuité du service. Il n’en demeure pas moins que les expériences menées en Islande, au Royaume-Uni ou en Espagne sont encourageantes : bien que le temps de travail ait diminué, la productivité s’est maintenue et l’absentéisme a reculé. Quelles que soient les réserves exprimées, il serait regrettable de refuser d’expérimenter. Encore faut-il, bien entendu, adapter le dispositif à chaque secteur.",
+  }, [
+    q("Quelle réserve l’auteur reconnaît-il ?", "Les petites entreprises craignent pour la continuité du service.", ["Les salariés refusent la réforme.", "La productivité baisse toujours."], "« elle inquiète légitimement les petites entreprises »."),
+    q("Que montrent les expériences étrangères selon l’auteur ?", "La productivité s’est maintenue et l’absentéisme a reculé.", ["Les salaires ont baissé.", "Le chômage a augmenté."], "« la productivité s’est maintenue et l’absentéisme a reculé »."),
+    q("Quelle est la position de l’auteur ?", "Il faut expérimenter la semaine de quatre jours.", ["Il faut l’interdire.", "Il faut l’imposer partout immédiatement."], "« il serait regrettable de refuser d’expérimenter »."),
+    q("Quelle condition l’auteur ajoute-t-il ?", "Adapter le dispositif à chaque secteur", ["Augmenter les impôts", "Supprimer les congés"], "« Encore faut-il… adapter le dispositif à chaque secteur »."),
+    q("Quel connecteur marque le passage de la concession à la thèse ?", "Il n’en demeure pas moins que", ["Certes", "Bien entendu"], "Après les concessions (certes, si… que, avoir beau), l’auteur affirme sa thèse."),
+  ]),
+
+  // ── Subjonctif passé et ne explétif ──
+  c1T("c1-ls-subj-passe-formes", "Former le subjonctif passé", "Vie quotidienne", 6, "Conjuguez le verbe au subjonctif passé.", [
+    t("Je suis ravie que vous ___ notre invitation. (accepter)", "ayez accepté", "Avoir au subjonctif + participe."),
+    t("Il faut que le rapport ___ avant vendredi. (être terminé : écrivez la forme passive au subjonctif passé)", "ait été terminé", "Passif au subjonctif passé : ait été terminé."),
+    t("Bien qu’elle ___ très tôt, elle a raté son train. (partir)", "soit partie", "Partir : être ; accord au féminin."),
+    t("Je doute qu’ils ___ la consigne. (comprendre)", "aient compris", "Avoir au subjonctif + compris."),
+    t("C’est le meilleur film que j’___ cette année. (voir)", "aie vu", "Après un superlatif, subjonctif possible : que j’aie vu."),
+    t("Nous regrettons que vous ___ attendre si longtemps. (devoir)", "ayez dû", "Avoir au subjonctif + dû."),
+  ]),
+  c1Q("c1-ls-subj-present-passe", "Subjonctif présent ou passé ?", "Travail", 5, "Choisissez la forme qui convient au sens.", [
+    q("Je suis content que tu ___ hier. (l’action est terminée)", "sois venu", ["viennes", "venais"], "Action passée : subjonctif passé."),
+    q("Je suis content que tu ___ demain.", "viennes", ["sois venu", "viendras"], "Action à venir : subjonctif présent."),
+    q("Il faut que tout soit prêt avant que les invités ne ___.", "arrivent", ["soient arrivés", "arriveront"], "Avant que : action postérieure, subjonctif présent."),
+    q("Elle est partie sans que personne s’en ___ compte.", "soit rendu", ["rende", "rendait"], "Action accomplie dans le passé : subjonctif passé. Pas de ne explétif après sans que."),
+    q("Je ne pense pas qu’il ___ la vérité hier.", "ait dit", ["dise", "a dit"], "Opinion négative sur un fait passé : subjonctif passé."),
+  ]),
+  c1Q("c1-ls-ne-expletif", "Le ne explétif", "Vie quotidienne", 5, "Choisissez l’interprétation correcte.", [
+    q("« Je crains qu’il ne pleuve. »", "J’ai peur qu’il pleuve.", ["J’ai peur qu’il ne pleuve pas.", "Je suis sûr qu’il pleuvra."], "Le ne explétif n’a pas de valeur négative."),
+    q("« Partez avant qu’il ne soit trop tard. »", "Partez avant qu’il soit trop tard.", ["Partez quand il n’est pas trop tard.", "Ne partez pas."], "Ne explétif facultatif."),
+    q("« C’est plus simple que je ne le pensais. »", "C’est plus simple que ce que je pensais.", ["Je ne pensais pas que c’était simple.", "C’est moins simple que prévu."], "Ne explétif après un comparatif d’inégalité."),
+    q("« Je crains qu’il ne vienne pas. »", "J’ai peur qu’il ne vienne pas.", ["J’ai peur qu’il vienne.", "Je souhaite qu’il vienne."], "Avec pas, la négation est réelle."),
+    q("Après quelle conjonction n’emploie-t-on pas de ne explétif ?", "sans que", ["avant que", "à moins que"], "Sans que exprime déjà l’absence : pas de ne explétif."),
+  ]),
+  c1T("c1-ls-apres-que", "Après que, avant que", "Société et institutions", 5, "Conjuguez le verbe au mode correct.", [
+    t("Après que le jury ___ délibéré, le président lut le verdict. (avoir, indicatif)", ["eut", "avait"], "Après que + indicatif ; dans un récit au passé simple, passé antérieur : eut délibéré (« avait délibéré » est aussi accepté)."),
+    t("Avant que la loi ne ___ votée, un débat aura lieu. (être)", "soit", "Avant que + subjonctif."),
+    t("Après que vous ___ signé, vous recevrez une copie. (avoir, futur)", "aurez", "Après que + indicatif : futur antérieur (aurez signé)."),
+    t("Nous partirons avant qu’il ___ nuit. (faire)", "fasse", "Avant que + subjonctif."),
+    t("Après que les invités ___ partis, nous rangeâmes la salle. (être, indicatif)", ["furent", "étaient"], "Récit au passé simple : passé antérieur (furent partis) ; « étaient partis » est aussi accepté."),
+  ]),
+  c1CO("c1-co-ceremonie", "Un discours de remise de prix", "Loisirs", 6, "Vous écoutez un extrait de discours (deux écoutes). Répondez aux questions.", {
+    titre: "Discours",
+    contenu: "Mesdames et messieurs, je suis profondément touchée que le jury ait choisi notre documentaire. Je crains toutefois que ce prix ne fasse oublier l’essentiel : sans les habitants du village, qui ont accepté de témoigner, rien n’aurait été possible. Je regrette que certains d’entre eux n’aient pas pu être présents ce soir. Avant que je ne quitte cette scène, permettez-moi de remercier aussi notre monteur, qui a travaillé des nuits entières sans que nous lui ayons jamais entendu formuler une plainte. Le tournage a été plus difficile que nous ne l’avions imaginé, mais c’est ce qui en fait la valeur.",
+  }, [
+    q("Pourquoi l’oratrice est-elle touchée ?", "Le jury a choisi son documentaire.", ["Les habitants sont venus.", "Le monteur a reçu un prix."], "« je suis profondément touchée que le jury ait choisi notre documentaire »."),
+    q("Que craint-elle ?", "Que le prix fasse oublier le rôle des habitants", ["Que le prix ne lui soit pas remis", "Que le film soit critiqué"], "« Je crains… que ce prix ne fasse oublier l’essentiel » : ne explétif."),
+    q("Que regrette-t-elle ?", "L’absence de certains habitants", ["Le choix du jury", "La durée du tournage"], "« Je regrette que certains d’entre eux n’aient pas pu être présents »."),
+    q("Que dit-elle du monteur ?", "Il a travaillé sans jamais se plaindre.", ["Il s’est souvent plaint.", "Il n’a pas terminé le film."], "« sans que nous lui ayons jamais entendu formuler une plainte »."),
+    q("Comment était le tournage ?", "Plus difficile que prévu", ["Plus facile que prévu", "Conforme aux prévisions"], "« plus difficile que nous ne l’avions imaginé »."),
+  ]),
+
+  // ── Accords complexes ──
+  c1Q("c1-ls-accord-impersonnels", "Verbes impersonnels et verbes de mesure", "Vie quotidienne", 5, "Choisissez la forme correcte du participe.", [
+    q("Les orages qu’il y a ___ ont tout détruit.", "eu", ["eus", "eue"], "Il y a : impersonnel, participe invariable."),
+    q("Les efforts qu’il a ___ ont été considérables.", "fallu", ["fallus", "fallues"], "Il faut : impersonnel, invariable."),
+    q("Les 200 euros que ce billet m’a ___ étaient justifiés.", "coûté", ["coûtés", "coûtées"], "Coûter (prix) : pas de COD, invariable."),
+    q("Les efforts que ce concours m’a ___ ont porté leurs fruits.", "coûtés", ["coûté", "coûtées"], "Coûter au sens figuré (exiger) : COD que = les efforts, accord."),
+    q("Les dix ans qu’elle a ___ à Montréal l’ont marquée.", "vécu", ["vécus", "vécues"], "Vivre + durée : invariable."),
+    q("Les dangers qu’il a ___ en montagne l’ont rendu prudent.", "courus", ["couru", "courues"], "Courir un danger : COD, accord."),
+  ]),
+  c1Q("c1-ls-accord-infinitif", "Participe suivi d’un infinitif", "Vie quotidienne", 5, "Choisissez la forme correcte.", [
+    q("La robe qu’elle s’est ___ faire est magnifique.", "fait", ["faite", "faits"], "Fait + infinitif : toujours invariable."),
+    q("Les musiciens que j’ai ___ jouer étaient excellents.", "entendus", ["entendu", "entendues"], "Les musiciens jouent : le COD fait l’action, accord."),
+    q("Les airs que j’ai ___ jouer étaient anciens.", "entendu", ["entendus", "entendues"], "Les airs ne jouent pas, ils sont joués : pas d’accord."),
+    q("Ces livres, je les ai ___ traduire par un professionnel.", "fait", ["faits", "faites"], "Fait + infinitif : invariable."),
+    q("La petite fille que j’ai ___ grandir est devenue médecin.", "vue", ["vu", "vus"], "La petite fille grandit : accord."),
+  ]),
+  c1T("c1-ls-accord-le-en", "L’ neutre et en", "Vie quotidienne", 5, "Écrivez le participe correctement accordé (ou non).", [
+    t("La réunion a été plus longue que je ne l’avais ___. (prévoir)", "prévu", "L’ reprend une proposition (= que la réunion serait longue) : pas d’accord."),
+    t("Des lettres, il en a ___ des centaines. (écrire)", "écrit", "Avec en : pas d’accord."),
+    t("Cette lettre, il l’a ___ en une heure. (écrire)", "écrite", "L’ = cette lettre : accord."),
+    t("Elle est plus compétente qu’on ne l’avait ___. (dire)", "dit", "L’ neutre : invariable."),
+    t("Les fraises ? J’en ai ___ trois kilos. (cueillir)", "cueilli", "Avec en : invariable."),
+  ]),
+  c1T("c1-ls-accord-dictee-c1", "Dictée de niveau C1", "Médias", 7, "Accordez les participes entre parenthèses.", [
+    t("Les difficultés qu’il a ___ surmonter étaient immenses. (falloir)", "fallu", "Impersonnel : invariable."),
+    t("Les mesures que le gouvernement a ___ ont été critiquées. (prendre)", "prises", "Que = les mesures : accord."),
+    t("Les trois heures qu’a ___ le débat ont paru courtes. (durer)", "duré", "Durée : invariable."),
+    t("La maison qu’ils se sont ___ construire est écologique. (faire)", "fait", "Fait + infinitif : invariable."),
+    t("Les témoins que la police a ___ ont confirmé sa version. (interroger)", "interrogés", "Que = les témoins : accord."),
+    t("Elle s’est ___ les mains avant de passer à table. (laver)", "lavé", "Le COD (les mains) est après : pas d’accord."),
+  ]),
+
+  // ── Passé simple ──
+  c1Q("c1-ls-passe-simple-reconnaitre", "Reconnaître le passé simple", "Loisirs", 5, "Donnez l’infinitif du verbe au passé simple.", [
+    q("Il fut", "être", ["faire", "falloir"], "Fut : passé simple de être."),
+    q("Elle eut", "avoir", ["aller", "être"], "Eut : passé simple de avoir."),
+    q("Ils firent", "faire", ["finir", "fuir"], "Firent : passé simple de faire."),
+    q("Il vint", "venir", ["vaincre", "vivre"], "Vint : passé simple de venir."),
+    q("Ils prirent", "prendre", ["prier", "priver"], "Prirent : passé simple de prendre."),
+    q("Elle mit", "mettre", ["mentir", "mener"], "Mit : passé simple de mettre."),
+  ]),
+  c1T("c1-ls-passe-simple-transposer", "Du passé simple au passé composé", "Loisirs", 6, "Transposez le verbe au passé composé (registre courant).", [
+    t("Il ouvrit la porte. → Il ___ la porte.", "a ouvert", "Ouvrit → a ouvert."),
+    t("Elle descendit l’escalier. → Elle ___ l’escalier.", "a descendu", "Descendre + COD : avoir."),
+    t("Ils partirent à l’aube. → Ils ___ à l’aube.", "sont partis", "Partir : être."),
+    t("Je vis une lumière. → J’___ une lumière.", "ai vu", "Vis (voir) → ai vu."),
+    t("Nous fûmes surpris. → Nous ___ surpris.", "avons été", "Fûmes (être) → avons été."),
+    t("Elle sut tout de suite la vérité. → Elle ___ tout de suite la vérité.", "a su", "Sut (savoir) → a su."),
+  ]),
+  c1Q("c1-ls-passe-simple-ou-present", "Il finit : présent ou passé simple ?", "Loisirs", 5, "Choisissez le temps du verbe souligné par le contexte.", [
+    q("« Hier soir, il finit son livre et s’endormit aussitôt. »", "Passé simple", ["Présent", "Imparfait"], "Le contexte (hier soir, s’endormit) indique le passé simple."),
+    q("« Chaque soir, il finit son travail à 19 heures. »", "Présent", ["Passé simple", "Futur"], "Habitude actuelle : présent."),
+    q("« Elle lit le journal tous les matins. »", "Présent", ["Passé simple", "Imparfait"], "Lit : présent (passé simple : elle lut)."),
+    q("« Il prit son manteau et sortit. »", "Passé simple", ["Présent", "Imparfait"], "Prit et sortit : passé simple."),
+    q("« Dès qu’il eut fini, il partit. » Le verbe « eut fini » est au…", "passé antérieur", ["plus-que-parfait", "subjonctif passé"], "Eut (passé simple de avoir) + participe : passé antérieur."),
+  ]),
+  c1CE("c1-ce-nouvelle", "Extrait de nouvelle", "Loisirs", 8, "Lisez l’extrait et répondez aux questions.", {
+    titre: "La lettre",
+    contenu: "Il pleuvait depuis le matin. Marthe attendait le facteur, assise près de la fenêtre, comme chaque jour depuis trois mois. Vers midi, elle entendit enfin le grincement du portail. Elle se leva, traversa le couloir et ouvrit la porte. Le facteur lui tendit une enveloppe bleue. Dès qu’elle eut reconnu l’écriture, ses mains se mirent à trembler. Elle ne l’ouvrit pas tout de suite : elle la posa sur la table, la regarda longtemps, puis, enfin, déchira le papier. Quand elle eut fini sa lecture, elle sourit pour la première fois depuis l’automne.",
+  }, [
+    q("Depuis combien de temps Marthe attend-elle le facteur ?", "Depuis trois mois", ["Depuis le matin", "Depuis un an"], "« comme chaque jour depuis trois mois »."),
+    q("Quel temps sert à décrire le décor ?", "L’imparfait (il pleuvait, elle attendait)", ["Le passé simple", "Le présent"], "L’imparfait pour l’arrière-plan."),
+    q("Pourquoi ses mains tremblent-elles ?", "Elle a reconnu l’écriture.", ["Elle a froid.", "Le facteur l’a effrayée."], "« Dès qu’elle eut reconnu l’écriture, ses mains se mirent à trembler »."),
+    q("Que fait-elle d’abord de la lettre ?", "Elle la pose sur la table et la regarde.", ["Elle la déchire immédiatement.", "Elle la rend au facteur."], "« Elle ne l’ouvrit pas tout de suite : elle la posa sur la table »."),
+    q("Comment se termine l’extrait ?", "Elle sourit pour la première fois depuis l’automne.", ["Elle pleure.", "Elle jette la lettre."], "« elle sourit pour la première fois depuis l’automne »."),
+  ]),
+  c1T("c1-ls-passe-simple-conjuguer", "Conjuguer au passé simple (3e personne)", "Loisirs", 5, "Conjuguez le verbe au passé simple, à la personne indiquée.", [
+    t("Soudain, la foule ___ le silence. (faire, elle)", "fit", "Faire → fit."),
+    t("Les soldats ___ la ville au petit matin. (quitter, ils)", "quittèrent", "Verbes en -er : -èrent."),
+    t("Le roi ___ une décision terrible. (prendre, il)", "prit", "Prendre → prit."),
+    t("Ils ne ___ jamais la vérité. (savoir, ils)", "surent", "Savoir → surent."),
+    t("Elle ___ une longue lettre à son frère. (écrire, elle)", "écrivit", "Écrire → écrivit."),
+  ]),
+
+  // ── Verbes introducteurs ──
+  c1Q("c1-ls-verbes-intro-intention", "Le verbe qui traduit l’intention", "Médias", 5, "Choisissez le verbe introducteur le plus fidèle.", [
+    q("L’auteur écrit : « Il est regrettable que si peu d’élus s’intéressent à ce sujet. »", "L’auteur déplore le désintérêt des élus.", ["L’auteur constate avec joie l’intérêt des élus.", "L’auteur préconise d’élire d’autres personnes."], "Il est regrettable que → déplorer."),
+    q("L’auteur écrit : « Il faudrait créer un fonds national pour la rénovation. »", "L’auteur préconise la création d’un fonds national.", ["L’auteur dénonce la création d’un fonds.", "L’auteur rappelle qu’un fonds existe."], "Il faudrait → préconiser, recommander."),
+    q("L’auteur écrit : « On l’oublie souvent, mais la loi date de 1905. »", "L’auteur rappelle que la loi date de 1905.", ["L’auteur conteste la date de la loi.", "L’auteur s’inquiète de la loi."], "On l’oublie souvent → rappeler."),
+    q("L’auteur écrit : « Il est faux de prétendre que les jeunes ne votent plus. »", "L’auteur réfute l’idée que les jeunes ne votent plus.", ["L’auteur admet que les jeunes ne votent plus.", "L’auteur déplore que les jeunes ne votent plus."], "Il est faux de prétendre → réfuter."),
+    q("L’auteur écrit : « Je le reconnais : cette réforme a eu quelques effets positifs. »", "L’auteur admet que la réforme a eu des effets positifs.", ["L’auteur dénonce la réforme.", "L’auteur préconise la réforme."], "Je le reconnais → admettre, concéder."),
+    q("L’auteur écrit : « Attention : une telle mesure pourrait se retourner contre les plus fragiles. »", "L’auteur met en garde contre les effets de la mesure.", ["L’auteur se félicite de la mesure.", "L’auteur décrit la mesure sans la juger."], "Attention → mettre en garde."),
+  ]),
+  c1T("c1-ls-verbes-intro-construction", "La construction des verbes introducteurs", "Médias", 6, "Complétez avec la préposition ou la conjonction qui convient (que, de, contre, pour, sur).", [
+    t("La sociologue souligne ___ la solitude touche toutes les générations.", "que", "Souligner que + indicatif."),
+    t("Le rapport préconise ___ développer les transports à la demande.", "de", "Préconiser de + infinitif."),
+    t("Les médecins mettent en garde ___ l’usage excessif des écrans.", "contre", "Mettre en garde contre + nom."),
+    t("L’association plaide ___ une meilleure prise en charge des aidants.", "pour", "Plaider pour + nom."),
+    t("Le ministre insiste ___ la nécessité d’agir vite.", "sur", "Insister sur + nom."),
+    t("L’économiste s’interroge ___ l’efficacité de cette mesure.", "sur", "S’interroger sur + nom."),
+  ]),
+  c1CO("c1-co-table-ronde", "Une table ronde sur l’alimentation", "Société et institutions", 7, "Vous écoutez un extrait de table ronde (deux écoutes). Répondez aux questions.", {
+    titre: "Table ronde : manger local, un luxe ?",
+    contenu: "Animateur : Madame Leroy, vous êtes nutritionniste. Manger local, est-ce forcément plus sain ?\nMme Leroy : Je tiens d’abord à rappeler qu’un produit local n’est pas automatiquement biologique. Cela dit, je reconnais que des produits cueillis à maturité ont souvent plus de qualités nutritionnelles.\nAnimateur : Monsieur Bensaïd, vous êtes économiste.\nM. Bensaïd : Je voudrais mettre en garde contre une idée reçue : le local n’est pas toujours plus écologique. Une tomate cultivée sous serre chauffée près de chez soi peut émettre davantage qu’une tomate importée de saison. En revanche, je plaide clairement pour un soutien public aux circuits courts, qui permettent aux agriculteurs de vivre de leur travail.",
+  }, [
+    q("Que rappelle d’abord Mme Leroy ?", "Un produit local n’est pas forcément biologique.", ["Les produits locaux sont toujours plus chers.", "Il faut manger moins de tomates."], "« un produit local n’est pas automatiquement biologique »."),
+    q("Qu’admet Mme Leroy ?", "Les produits cueillis à maturité ont souvent plus de qualités nutritionnelles.", ["Les produits importés sont plus sains.", "La nutrition ne dépend pas des produits."], "« je reconnais que des produits cueillis à maturité ont souvent plus de qualités nutritionnelles »."),
+    q("Contre quelle idée M. Bensaïd met-il en garde ?", "Le local serait toujours plus écologique.", ["Les circuits courts seraient inutiles.", "Les agriculteurs gagneraient trop."], "« le local n’est pas toujours plus écologique »."),
+    q("Quel exemple donne-t-il ?", "Une tomate sous serre chauffée peut émettre plus qu’une tomate importée de saison.", ["Une pomme bio coûte plus cher.", "Le blé local est meilleur."], "Exemple de la tomate sous serre."),
+    q("Pour quoi plaide-t-il ?", "Un soutien public aux circuits courts", ["La suppression des importations", "La baisse des prix agricoles"], "« je plaide clairement pour un soutien public aux circuits courts »."),
+  ]),
+  c1Q("c1-ls-verbes-intro-fidelite", "Rester fidèle au document", "Médias", 5, "Choisissez la reformulation fidèle à la phrase d’origine.", [
+    q("« Plusieurs études suggèrent un lien entre sommeil et réussite scolaire. »", "Selon plusieurs études, le sommeil pourrait influer sur la réussite scolaire.", ["Les études prouvent que le sommeil garantit la réussite.", "Les études dénoncent le manque de sommeil des élèves."], "Suggérer : prudence, pas de preuve."),
+    q("« Le maire envisage de fermer la piscine en hiver. »", "Le maire étudie la possibilité de fermer la piscine en hiver.", ["Le maire a fermé la piscine.", "Le maire refuse de fermer la piscine."], "Envisager : possibilité, pas décision."),
+    q("« Certains parents s’inquiètent du temps d’écran de leurs enfants. »", "Une partie des parents s’inquiète du temps d’écran.", ["Tous les parents interdisent les écrans.", "Les parents ignorent le temps d’écran."], "Certains ≠ tous."),
+    q("« L’auteure ne condamne pas le tourisme, mais elle en souligne les excès. »", "L’auteure pointe les excès du tourisme sans le rejeter.", ["L’auteure dénonce le tourisme.", "L’auteure fait l’éloge du tourisme de masse."], "Nuance : critique partielle."),
+    q("« Le directeur a démenti les rumeurs de fermeture. »", "Le directeur a affirmé que les rumeurs de fermeture étaient fausses.", ["Le directeur a confirmé la fermeture.", "Le directeur a lancé les rumeurs."], "Démentir = déclarer faux."),
+  ]),
+
+  // ── Connecteurs soutenus ──
+  c1Q("c1-ls-or-des-lors", "Or, dès lors, aussi, force est de constater", "Société et institutions", 5, "Choisissez l’articulateur qui convient.", [
+    q("Tous les candidats promettent de baisser les impôts ; ___, aucun n’explique comment.", "or", ["aussi", "dès lors"], "Or introduit un fait qui contredit ou fait avancer le raisonnement."),
+    q("Les ressources en eau diminuent. ___, une gestion plus sobre devient indispensable.", "Dès lors", ["Or", "Certes"], "Dès lors : conséquence logique."),
+    q("La demande est forte. ___ faut-il augmenter l’offre.", "Aussi", ["Or", "Certes"], "Aussi + inversion : c’est pourquoi."),
+    q("___ que les objectifs n’ont pas été atteints.", "Force est de constater", ["Encore faut-il", "Toujours est-il"], "Force est de constater que : il faut bien reconnaître."),
+    q("La mesure est séduisante. ___ qu’elle soit financée.", "Encore faut-il", ["Force est de constater", "Aussi faut-il"], "Encore faut-il que + subjonctif : condition supplémentaire."),
+    q("On ignore pourquoi il est parti ; ___ il n’est jamais revenu.", "toujours est-il qu’", ["or qu’", "aussi qu’"], "Toujours est-il que : en tout cas, le fait certain est que."),
+  ]),
+  c1T("c1-ls-connecteurs-essai", "Un paragraphe d’essai", "Travail", 7, "Complétez avec certes, or, dès lors, il n’en demeure pas moins, aussi ou en somme.", [
+    t("___, le télétravail offre une flexibilité appréciable.", "Certes", "Concession : certes."),
+    t("___ qu’il isole certains salariés.", "Il n’en demeure pas moins", "Concession maintenue, puis objection."),
+    t("Les entreprises cherchent à préserver la cohésion de leurs équipes ; ___, celle-ci repose largement sur les échanges informels.", "or", "Or : élément nouveau qui fait progresser le raisonnement."),
+    t("___, la question n’est pas de supprimer le télétravail, mais de l’encadrer.", "Dès lors", "Conséquence logique."),
+    t("Le dialogue social est essentiel ; ___ convient-il d’associer les salariés aux décisions.", "aussi", "Aussi + inversion : c’est pourquoi."),
+    t("___, le télétravail n’est ni une panacée ni une menace : tout dépend de sa mise en œuvre.", "En somme", "Conclusion."),
+  ]),
+  c1Q("c1-ls-aussi-tete", "Aussi en tête de phrase", "Vie quotidienne", 5, "Choisissez la phrase correcte.", [
+    q("Pour dire « c’est pourquoi nous devons agir » :", "Aussi devons-nous agir.", ["Aussi nous devons agir.", "Aussi, devons-nous agir aussi."], "Aussi en tête : inversion du sujet."),
+    q("Pour dire « également » :", "Nous devons aussi agir.", ["Aussi devons-nous agir.", "Aussi, nous devons agir également aussi."], "Aussi au sens d’également : après le verbe."),
+    q("Pour dire « c’est pourquoi il a démissionné » :", "Aussi a-t-il démissionné.", ["Aussi il a démissionné.", "Aussi a démissionné-t-il."], "Inversion avec -t- euphonique : a-t-il."),
+    q("Pour dire « c’est pourquoi la ville a changé de politique » :", "Aussi la ville a-t-elle changé de politique.", ["Aussi la ville a changé-t-elle de politique.", "Aussi a la ville changé de politique."], "Inversion complexe : nom + pronom repris."),
+    q("« Aussi » en tête de phrase signifie…", "c’est pourquoi", ["de plus", "pourtant"], "Valeur de conséquence."),
+  ]),
+
+  // ── Lexique abstrait ──
+  c1Q("c1-ls-abstrait-sens", "Le sens précis des mots abstraits", "Société et institutions", 5, "Choisissez le mot qui convient.", [
+    q("Le développement rapide d’une activité :", "un essor", ["un déclin", "un clivage"], "L’essor."),
+    q("La reprise d’un phénomène négatif (une maladie, la violence) :", "une recrudescence", ["une prépondérance", "une pérennité"], "Une recrudescence des cas."),
+    q("Ce qu’on peut gagner ou perdre dans une situation :", "un enjeu", ["un engouement", "un levier"], "L’enjeu."),
+    q("Une division profonde entre deux groupes :", "un clivage", ["un essor", "un défi"], "Un clivage politique."),
+    q("Un moyen d’action pour faire changer une situation :", "un levier", ["un frein", "un paradoxe"], "Un levier (≠ un frein)."),
+    q("Un enthousiasme collectif pour quelque chose :", "un engouement", ["une dérive", "une recrudescence"], "L’engouement pour le vélo."),
+  ]),
+  c1Q("c1-ls-abstrait-adjectifs", "Qualifier un phénomène", "Société et institutions", 5, "Choisissez l’adjectif de sens équivalent.", [
+    q("« qui dure longtemps »", "pérenne", ["éphémère", "révolu"], "Pérenne ≠ éphémère."),
+    q("« qu’on ne peut pas éviter »", "inéluctable", ["controversé", "sous-jacent"], "Inéluctable = inévitable."),
+    q("« qui domine, qui a le plus d’importance »", "prépondérant", ["dérisoire", "marginal"], "Un rôle prépondérant."),
+    q("« qui existe sans être visible »", "sous-jacent", ["manifeste", "flagrant"], "Une tension sous-jacente."),
+    q("« qui appartient au passé »", "révolu", ["imminent", "émergent"], "Une époque révolue."),
+    q("« qui fait l’objet de débats »", "controversé", ["consensuel", "unanime"], "Une décision controversée."),
+  ]),
+  c1T("c1-ls-abstrait-phrases", "Analyser un phénomène de société", "Société et institutions", 6, "Complétez avec essor, enjeu, clivage, paradoxe, frein ou dérive.", [
+    t("L’___ des plateformes de livraison a profondément transformé le commerce urbain.", "essor", "Développement rapide."),
+    t("La protection des données personnelles est devenue un ___ démocratique majeur.", "enjeu", "Ce qui est en jeu."),
+    t("Ce débat révèle un ___ entre générations sur la question du travail.", "clivage", "Division profonde."),
+    t("C’est un ___ : nous n’avons jamais été aussi connectés, et pourtant la solitude progresse.", "paradoxe", "Contradiction apparente."),
+    t("Le coût du logement constitue un ___ à la mobilité des jeunes.", "frein", "Obstacle."),
+    t("Certains craignent une ___ sécuritaire de la vidéosurveillance.", "dérive", "Évolution vers un excès."),
+  ]),
+  c1Q("c1-ls-enjeu-defi", "Enjeu ou défi ? Les nuances", "Société et institutions", 5, "Choisissez le mot le plus juste.", [
+    q("Réussir la transition énergétique en dix ans est un véritable ___.", "défi", ["enjeu", "levier"], "Un défi : une difficulté à relever."),
+    q("La santé des générations futures est l’___ principal de ce débat.", "enjeu", ["défi", "frein"], "Un enjeu : ce qui est en jeu."),
+    q("La formation est un ___ essentiel pour lutter contre le chômage.", "levier", ["clivage", "déclin"], "Un levier : un moyen d’action."),
+    q("Le manque de médecins est un ___ au développement des zones rurales.", "frein", ["levier", "essor"], "Un frein : un obstacle."),
+    q("La baisse continue de la natalité marque le ___ démographique du pays.", "déclin", ["essor", "engouement"], "Déclin : diminution progressive."),
+  ]),
+
+  // ── Économie ──
+  c1Q("c1-ls-economie-chiffres", "Commenter des chiffres", "Société et institutions", 5, "Choisissez la formulation correcte.", [
+    q("Le chômage passe de 8 % à 7 % :", "Le taux de chômage recule d’un point.", ["Le taux de chômage recule de 1 %.", "Le chômage grimpe d’un point."], "Écart entre deux taux : un point de pourcentage."),
+    q("Les prix montent très fortement :", "Les prix s’envolent.", ["Les prix stagnent.", "Les prix s’effondrent."], "S’envoler : hausse très forte."),
+    q("Les ventes restent au même niveau, ce qui est décevant :", "Les ventes stagnent.", ["Les ventes s’envolent.", "Les ventes chutent."], "Stagner : rester au même niveau."),
+    q("Le PIB diminue pendant deux trimestres consécutifs :", "Le pays entre en récession.", ["Le pays connaît une forte croissance.", "L’inflation disparaît."], "Récession : baisse de l’activité."),
+    q("Un taux passe de 10 % à 12 % :", "Il augmente de 2 points, soit de 20 %.", ["Il augmente de 2 %.", "Il augmente de 12 points."], "+2 points ; en valeur relative, +20 %."),
+  ]),
+  c1T("c1-ls-economie-lexique", "Le vocabulaire de l’économie", "Société et institutions", 6, "Complétez avec un seul mot.", [
+    t("La hausse générale des prix s’appelle l’___.", "inflation", "L’inflation."),
+    t("Le ___ intérieur brut mesure la richesse produite dans un pays.", "produit", "Le PIB."),
+    t("Après la fermeture de l’usine, de nombreux salariés ont suivi une ___ professionnelle.", "reconversion", "Se reconvertir : changer de métier."),
+    t("L’État a versé une ___ aux entreprises qui embauchent des jeunes.", "subvention", "Aide financière publique."),
+    t("Le remplacement de tâches humaines par des machines s’appelle l’___.", "automatisation", "Automatiser."),
+    t("Les syndicats et le patronat ont repris le ___ social.", "dialogue", "Le dialogue social."),
+  ]),
+  c1CE("c1-ce-note-conjoncture", "Une note de conjoncture", "Société et institutions", 8, "Lisez l’extrait d’une note économique et répondez aux questions.", {
+    titre: "Conjoncture : une reprise fragile",
+    contenu: "Après deux trimestres de recul, l’activité est repartie à la hausse : le PIB a progressé de 0,4 % au printemps. L’inflation, qui avait culminé à 6 % l’an dernier, est retombée à 2,5 %, ce qui soulage le pouvoir d’achat des ménages. Le taux de chômage, en revanche, a légèrement augmenté, passant de 7,1 % à 7,4 %. Les économistes restent prudents : l’investissement des entreprises stagne, et la dette publique limite les marges de manœuvre de l’État. Pour soutenir la reprise, plusieurs experts préconisent de cibler les aides sur la formation et la rénovation énergétique.",
+  }, [
+    q("Que s’est-il passé avant la reprise ?", "Deux trimestres de recul de l’activité", ["Une forte croissance", "Une baisse du chômage"], "« Après deux trimestres de recul »."),
+    q("Comment a évolué l’inflation ?", "Elle est retombée de 6 % à 2,5 %.", ["Elle a augmenté à 6 %.", "Elle est restée stable."], "« qui avait culminé à 6 %… est retombée à 2,5 % »."),
+    q("De combien de points le chômage a-t-il augmenté ?", "0,3 point", ["3 points", "7,4 points"], "De 7,1 % à 7,4 % : +0,3 point."),
+    q("Pourquoi les économistes restent-ils prudents ?", "L’investissement stagne et la dette limite l’action de l’État.", ["L’inflation repart fortement.", "Le PIB recule à nouveau."], "« l’investissement des entreprises stagne, et la dette publique limite les marges de manœuvre »."),
+    q("Que préconisent plusieurs experts ?", "Cibler les aides sur la formation et la rénovation énergétique", ["Augmenter les impôts", "Réduire les salaires"], "« préconisent de cibler les aides sur la formation et la rénovation énergétique »."),
+  ]),
+
+  // ── Phonétique ──
+  c1Q("c1-ls-liaisons-soutenues", "Les liaisons du registre soutenu", "Société et institutions", 5, "Choisissez la réalisation la plus adaptée à un exposé soutenu.", [
+    q("« Nous avons été surpris »", "[nuzavɔ̃zete] (liaison facultative réalisée)", ["[nuzavɔ̃ete], la liaison étant interdite", "[nuavɔ̃ete]"], "En registre soutenu, on réalise la liaison après l’auxiliaire."),
+    q("« dans un premier temps »", "[dɑ̃zœ̃pʁəmjetɑ̃]", ["[dɑ̃œ̃pʁəmjetɑ̃]", "[dɑ̃sœ̃pʁəmjetɑ̃]"], "Liaison après la préposition dans : [z]."),
+    q("« et alors »", "Pas de liaison après « et ».", ["[etalɔʁ]", "Liaison facultative soutenue."], "Liaison toujours interdite après et."),
+    q("« les héros »", "Pas de liaison : h aspiré.", ["[lezeʁo]", "Liaison soutenue."], "Interdite devant h aspiré."),
+    q("« Ils sont arrivés »", "[ilsɔ̃taʁive] en registre soutenu", ["[ilzɔ̃taʁive]", "[ilsɔ̃zaʁive]"], "Liaison facultative en [t] après sont."),
+  ]),
+  c1Q("c1-ls-debit-pauses", "Débit, pauses et mise en valeur", "Société et institutions", 5, "Choisissez la meilleure pratique pour un exposé.", [
+    q("Pour présenter un chiffre important :", "ralentir et marquer une pause avant le chiffre", ["accélérer pour gagner du temps", "le dire plus bas"], "Ralentir sur les informations clés."),
+    q("Avant un articulateur majeur (« Or… ») :", "faire une courte pause", ["l’enchaîner sans pause", "le chuchoter"], "La pause signale une étape du raisonnement."),
+    q("Pour l’ensemble de l’exposé :", "varier le débit selon l’importance des idées", ["garder un débit rapide et constant", "lire un texte rédigé"], "Un débit varié maintient l’attention."),
+    q("Pour insister sur « absolument » :", "accentuer et détacher les syllabes : ab-so-lu-ment", ["le dire très vite", "le supprimer"], "Accent d’insistance."),
+    q("En fin d’exposé :", "faire descendre l’intonation sur la dernière phrase", ["faire monter la voix comme une question", "s’arrêter au milieu d’une phrase"], "Intonation conclusive."),
+  ]),
+  c1CO("c1-co-accents-francophones", "Voix de la francophonie", "Société et institutions", 7, "Vous écoutez trois témoignages (deux écoutes). Répondez aux questions.", {
+    titre: "Trois témoignages sur le français au travail",
+    contenu: "Témoignage 1, Montréal : Ici, au bureau, on fait attention à employer des mots français : on parle de courriel plutôt que d’e-mail, de clavardage plutôt que de chat. Pour nous, la langue, c’est une question d’identité.\nTémoignage 2, Dakar : Dans mon entreprise, le français est la langue de l’écrit et des réunions officielles, mais entre collègues, on passe souvent au wolof. Les deux langues cohabitent très naturellement.\nTémoignage 3, Bruxelles : Nous travaillons en français et en néerlandais. Les réunions sont parfois bilingues : chacun parle sa langue et comprend celle de l’autre. Ça demande de l’attention, mais ça fonctionne.",
+  }, [
+    q("Que dit-on à Montréal pour « e-mail » ?", "Courriel", ["Message", "Lettre électronique"], "« on parle de courriel plutôt que d’e-mail »."),
+    q("Pour la personne de Montréal, la langue est…", "une question d’identité", ["un simple outil", "un obstacle au travail"], "« la langue, c’est une question d’identité »."),
+    q("À Dakar, quand parle-t-on wolof au travail ?", "Entre collègues, de façon informelle", ["Dans les réunions officielles", "Pour écrire les rapports"], "« entre collègues, on passe souvent au wolof »."),
+    q("Comment se passent les réunions bilingues à Bruxelles ?", "Chacun parle sa langue et comprend celle de l’autre.", ["Tout le monde parle anglais.", "Il y a toujours un interprète."], "« chacun parle sa langue et comprend celle de l’autre »."),
+    q("Quel point commun ont les trois témoignages ?", "Le français coexiste avec d’autres langues ou les influences.", ["Le français est interdit au travail.", "Personne ne parle français au travail."], "Chaque témoignage décrit une cohabitation de langues."),
+  ]),
+  c1Q("c1-ls-oral-authentique", "Comprendre l’oral authentique", "Médias", 5, "Choisissez la forme standard de ce que vous entendez.", [
+    q("« Ben, j’sais pas, faut voir. »", "Eh bien, je ne sais pas, il faut voir.", ["Bien, je sais, il faut voir.", "Ben, je sais tout, il faut voir."], "Formes réduites de l’oral spontané."),
+    q("« Y a pas d’souci. »", "Il n’y a pas de souci.", ["Il y a un souci.", "Il n’y a plus de soucis du tout."], "Y a = il y a ; ne omis."),
+    q("« Ch’uis pas sûr qu’ça marche. »", "Je ne suis pas sûr que ça marche.", ["Je suis sûr que ça marche.", "Je ne sais pas si ça marche."], "Ch’uis = je suis ; ne omis."),
+    q("« T’as vu l’heure ? »", "Tu as vu l’heure ?", ["Tu avais vu l’heure ?", "Ta vue l’heure ?"], "T’as = tu as."),
+    q("« On s’en fiche, en fait. » (familier)", "Cela n’a pas d’importance, en réalité.", ["C’est très important.", "On s’en souvient."], "S’en ficher (familier) = ne pas s’en soucier."),
+  ]),
+];
+
 /** Activités nouvelles de ce fichier (marquées « nouveau · à relire » dans le cahier de relecture). */
-export const ACTIVITES_PROGRAMME: Activite[] = [...PROGRAMME_A1, ...PROGRAMME_A2, ...PROGRAMME_B1, ...PROGRAMME_B2];
+export const ACTIVITES_PROGRAMME: Activite[] = [...PROGRAMME_A1, ...PROGRAMME_A2, ...PROGRAMME_B1, ...PROGRAMME_B2, ...PROGRAMME_C1];
 export const NOUVEAUTES_PROGRAMME = new Set(ACTIVITES_PROGRAMME.map((a) => a.id));
 
 /** Activités (nouvelles ou déjà existantes) rattachées à chaque fiche du programme. */
@@ -2660,5 +3063,19 @@ export const LIENS_PROGRAMME: Record<string, string[]> = {
   "b2-phonetique": ["b2-ls-er-e-ez", "b2-ls-homophones-b2", "b2-ls-homophones-varies", "b2-ls-prosodie", "b2-co-expose-structure", "voltaire-ls-homophones", "b2-co-debat", "b2-co-salaires-sport", "b2-po-expose", "b2-co-dictee-accords"],
   "b2-comprendre-documents": ["b2-co-debat", "b2-co-habitat-partage", "b2-co-transports-gratuits", "b2-co-mode-jetable", "b2-co-teleconsultation", "b2-co-verification-information", "b2-ce-ia-emploi", "b2-ce-droit-deconnexion", "b2-ce-jeunes-lecture", "b2-ce-louer-plutot-acheter", "b2-ce-tribune-notes", "b2-ce-bibliotheques"],
   "b2-reussir-ecrit": ["b2-pe-lettre-maire", "b2-pe-article-cours-en-ligne", "b2-pe-forum-deserts-medicaux", "b2-pe-lettre-direction-lycee", "b2-pe-article-transports-gratuits", "b2-pe-essai-ia-ecole", "b2-pe-reclamation-banque", "b2-pe-article-mode-jetable", "b2-pe-courrier-langues", "b2-pe-lettre-candidature-echange", "b2-ls-articuler-paragraphe"],
+  // C1
+  "c1-mise-en-relief": ["c1-ls-relief-cest", "c1-ls-relief-accord", "c1-ls-ce-qui-cest", "c1-ls-dislocation", "c1-ce-relief-editorial", "b1-ls-ce-qui-ce-que", "c1-ls-nom-lourdeur", "c1-po-expose", "c1-pe-essai", "c1-ls-essai-precision"],
+  "c1-hypothese-soutenue": ["c1-ls-hyp-mode", "c1-ls-hyp-reformuler", "c1-ls-hyp-sens", "c1-ls-hyp-inversion", "c1-co-scenarios-climat", "b2-ls-hyp-autres", "b2-ls-hyp-meme-si", "b2-ls-hyp-mixte", "c1-po-sobriete", "c1-pe-essai-temps-libre"],
+  "c1-concession-soutenue": ["c1-ls-concession-mode", "c1-ls-quoique-quoi-que", "c1-ls-concession-transformer", "c1-ls-concession-registre", "c1-ce-concession-tribune", "c1-ls-essai-concession", "c1-ce-meritocratie", "c1-pe-essai-merite", "c1-po-plateformes", "c1-ls-connecteurs-essai"],
+  "c1-subjonctif-passe": ["c1-ls-subj-passe-formes", "c1-ls-subj-present-passe", "c1-ls-ne-expletif", "c1-ls-apres-que", "c1-co-ceremonie", "b2-ls-subj-conjonctions-mode", "b2-ls-subj-correcte", "c1-ls-concession-mode", "c1-ls-hyp-mode", "c1-pe-essai-langues"],
+  "c1-accord-participe-complexe": ["c1-ls-accord-impersonnels", "c1-ls-accord-infinitif", "c1-ls-accord-le-en", "c1-ls-accord-dictee-c1", "voltaire-ls-accords", "b2-ls-accord-pieges", "b2-ls-accord-faire-laisser", "b2-ls-accord-texte", "b2-co-dictee-accords", "c1-ls-ppr-passe"],
+  "c1-passe-simple": ["c1-ls-passe-simple-reconnaitre", "c1-ls-passe-simple-transposer", "c1-ls-passe-simple-ou-present", "c1-ce-nouvelle", "c1-ls-passe-simple-conjuguer", "c1-ls-apres-que", "c1-ce-temps-libre", "c1-co-tourisme-memoire", "c1-ce-ruralite", "c1-ls-accord-dictee-c1"],
+  "c1-verbes-introducteurs": ["c1-ls-verbes-intro-intention", "c1-ls-verbes-intro-construction", "c1-co-table-ronde", "c1-ls-verbes-intro-fidelite", "c1-ls-synthese-verbes", "c1-ls-synthese-objectivite", "c1-ls-synthese-reformuler", "c1-pe-synthese-sobriete", "c1-pe-synthese-donnees", "c1-ce-science-participative"],
+  "c1-connecteurs-soutenus": ["c1-ls-or-des-lors", "c1-ls-connecteurs-essai", "c1-ls-aussi-tete", "lexique-c1-connecteurs", "lexique-sens-c1-connecteurs", "lexique-phrases-c1-connecteurs", "c1-ls-essai-connecteurs", "c1-ls-essai-plan", "c1-pe-essai-patrimoine", "c1-ce-solidarite-generations"],
+  "c1-lexique-abstrait": ["c1-ls-abstrait-sens", "c1-ls-abstrait-adjectifs", "c1-ls-abstrait-phrases", "c1-ls-enjeu-defi", "c1-ls-nom-adjectifs", "c1-ls-nom-titres", "c1-ce-attention", "c1-ce-sobriete", "lexique-c1-sciences", "lexique-sens-c1-sciences"],
+  "c1-lexique-economie": ["c1-ls-economie-chiffres", "c1-ls-economie-lexique", "c1-ce-note-conjoncture", "lexique-c1-economie", "lexique-sens-c1-economie", "lexique-phrases-c1-economie", "c1-co-uberisation", "c1-ce-sens-travail", "c1-co-flashs-info", "c1-po-plateformes"],
+  "c1-phonetique": ["c1-ls-liaisons-soutenues", "c1-ls-debit-pauses", "c1-co-accents-francophones", "c1-ls-oral-authentique", "c1-co-multilinguisme", "c1-co-patrimoine", "c1-co-solitude", "c1-po-bilinguisme", "c1-po-generations", "c1-co-table-ronde"],
+  "c1-prise-de-notes": ["c1-co-conference", "c1-co-solitude", "c1-co-biodiversite", "c1-co-uberisation", "c1-co-placebo", "c1-co-patrimoine", "c1-co-flashs-info", "c1-co-ia-justice", "c1-co-tourisme-memoire", "c1-co-multilinguisme", "c1-co-scenarios-climat"],
+  "c1-comprendre-ecrit": ["c1-ce-attention", "c1-ce-sens-travail", "c1-ce-sobriete", "c1-ce-meritocratie", "c1-ce-traduction-automatique", "c1-ce-temps-libre", "c1-ce-science-participative", "c1-ce-ruralite", "c1-ce-solidarite-generations", "c1-ce-donnees-sante", "c1-ce-nouvelle"],
   "a1-remplir-formulaire": ["a1-pe-fiche-cuisine", "a1-pe-fiche-transport", "a1-pe-fiche-association", "a1-pe-fiche-location-vacances", "a1-pe-fiche-concours", "a1-pe-fiche-salle-sport", "a1-ls-formulaire-rubriques", "a1-pe-fiche-mediatheque", "a1-pe-fiche-hotel", "a1-pe-fiche-cours", "a1-ls-date"],
 };

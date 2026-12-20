@@ -209,3 +209,10 @@ récentement
 Diaz         # nom de personnage (programme B2)
 ayes         # forme fautive proposée comme piège (subjonctif)
 é-c-r-i-t-e-s  # mot épelé dans une dictée commentée
+Bensaïd      # nom de personnage (programme C1)
+Ch'uis       # français parlé transcrit (oral authentique, C1)
+qu'ça
+ab-so-lu-ment  # accent d’insistance syllabé
+Quoiques     # formes fautives proposées comme pièges (C1)
+fallues
+fallus
