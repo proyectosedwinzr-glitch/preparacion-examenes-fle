@@ -206,3 +206,6 @@ récentement
 élégemment
 énormalement
 énormement
+Diaz         # nom de personnage (programme B2)
+ayes         # forme fautive proposée comme piège (subjonctif)
+é-c-r-i-t-e-s  # mot épelé dans une dictée commentée

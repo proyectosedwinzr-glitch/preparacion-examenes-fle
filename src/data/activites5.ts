@@ -2039,8 +2039,553 @@ export const PROGRAMME_B1: Activite[] = [
   ]),
 ];
 
+// ─────────────────────────── B2 ───────────────────────────
+const B2 = "B2" as const;
+export const PROGRAMME_B2: Activite[] = [
+  // ── Passif ──
+  lsT(B2, "b2-ls-passif-former", "Mettre la phrase au passif", "Société et institutions", 6, "Complétez la phrase passive avec le verbe être conjugué et le participe passé accordé.", [
+    t("Le Parlement a adopté la loi. → La loi ___ par le Parlement.", "a été adoptée", "Passé composé passif : a été + participe accordé avec la loi."),
+    t("Les pompiers évacuent les habitants. → Les habitants ___ par les pompiers.", "sont évacués", "Présent passif : sont + évacués (masculin pluriel)."),
+    t("Un architecte japonais construira le musée. → Le musée ___ par un architecte japonais.", "sera construit", "Futur passif : sera construit."),
+    t("La police avait arrêté les suspects. → Les suspects ___ par la police.", "avaient été arrêtés", "Plus-que-parfait passif : avaient été arrêtés."),
+    t("Tous les collègues apprécient Mme Diaz. → Mme Diaz ___ de tous ses collègues.", "est appréciée", "Verbe de sentiment : agent introduit par de ; accord au féminin."),
+    t("On a annulé les vols. → Les vols ___.", "ont été annulés", "Agent inconnu (on) : il disparaît au passif."),
+  ]),
+  lsQ(B2, "b2-ls-passif-par-de", "Par ou de ?", "Société et institutions", 5, "Choisissez la préposition qui introduit le complément d’agent.", [
+    q("Le village est entouré ___ forêts.", "de", ["par", "avec"], "Verbe de description d’un état : de."),
+    q("Le tableau a été volé ___ deux hommes masqués.", "par", ["de", "pour"], "Action concrète : par."),
+    q("Cette chanteuse est aimée ___ toutes les générations.", "de", ["par", "pour"], "Verbe de sentiment : de (par est aussi possible, plus rare)."),
+    q("Le pont a été détruit ___ la tempête.", "par", ["de", "avec"], "Action : par."),
+    q("La salle était décorée ___ ballons.", "de", ["par", "pour"], "État, description : de."),
+  ]),
+  lsQ(B2, "b2-ls-passif-possible", "Peut-on mettre la phrase au passif ?", "Vie quotidienne", 5, "Choisissez la réponse correcte.", [
+    q("« Le directeur a téléphoné aux clients. »", "Non : téléphoner à n’a pas de COD.", ["Oui : « Les clients ont été téléphonés. »", "Oui : « Il a été téléphoné les clients. »"], "Seuls les verbes avec un COD se mettent au passif."),
+    q("« Le jury a récompensé deux films. »", "Oui : « Deux films ont été récompensés par le jury. »", ["Non : récompenser n’a pas de COD.", "Oui : « Deux films ont récompensé le jury. »"], "Récompenser quelque chose : COD."),
+    q("« Elle obéit à ses parents. »", "Non : obéir à n’a pas de COD.", ["Oui : « Ses parents sont obéis. »", "Oui : « Elle est obéie de ses parents. »"], "Obéir à : complément indirect."),
+    q("« La neige a bloqué les routes. »", "Oui : « Les routes ont été bloquées par la neige. »", ["Non : la neige ne peut pas être agent.", "Oui : « Les routes ont bloqué la neige. »"], "Bloquer quelque chose : COD."),
+    q("« Il est parti tôt. »", "Non : partir est intransitif.", ["Oui : « Tôt a été parti. »", "Oui : « Il a été parti tôt. »"], "Pas de COD : pas de passif."),
+  ]),
+  lsQ(B2, "b2-ls-passif-alternatives", "On, se faire, forme pronominale", "Vie quotidienne", 5, "Choisissez la phrase de même sens.", [
+    q("« Ce plat doit être mangé chaud. »", "Ce plat se mange chaud.", ["Ce plat se fait manger chaud.", "On se mange ce plat chaud."], "Forme pronominale à sens passif."),
+    q("« Son portefeuille a été volé dans le métro. » (il en est victime)", "Il s’est fait voler son portefeuille dans le métro.", ["Il a fait voler son portefeuille dans le métro.", "Il s’est volé son portefeuille dans le métro."], "Se faire + infinitif : on subit l’action."),
+    q("« La route a été réparée. » (agent inconnu)", "On a réparé la route.", ["La route s’est fait réparer elle-même.", "Il a réparé la route."], "On remplace un agent indéterminé."),
+    q("« Le français est parlé dans de nombreux pays. »", "Le français se parle dans de nombreux pays.", ["Le français se fait parler dans de nombreux pays.", "On se parle le français dans de nombreux pays."], "Forme pronominale à sens passif."),
+    q("« Elle a été opérée hier. » (sujet qui demande l’opération)", "Elle s’est fait opérer hier.", ["Elle a fait opérer hier.", "Elle s’est opérée hier."], "Se faire opérer : quelqu’un l’a opérée."),
+  ]),
+  lsT(B2, "b2-ls-passif-presse", "Des titres de presse", "Médias", 6, "Transformez le titre en phrase passive en complétant avec le participe passé accordé.", [
+    t("« Un nouveau vaccin approuvé par l’Agence européenne » → Un nouveau vaccin a été ___ par l’Agence européenne.", "approuvé", "Accord avec vaccin (masculin singulier)."),
+    t("« Trois randonneurs retrouvés sains et saufs » → Trois randonneurs ont été ___ sains et saufs.", "retrouvés", "Accord au masculin pluriel."),
+    t("« La grève reconduite jusqu’à vendredi » → La grève a été ___ jusqu’à vendredi.", "reconduite", "Accord au féminin singulier."),
+    t("« Des œuvres d’art saisies à la frontière » → Des œuvres d’art ont été ___ à la frontière.", "saisies", "Saisir → saisi ; accord au féminin pluriel : saisies."),
+    t("« Le festival menacé par le manque de bénévoles » → Le festival est ___ par le manque de bénévoles.", "menacé", "Présent passif."),
+    t("« Les résultats seront publiés lundi » → Les résultats ___ publiés lundi.", "seront", "Futur passif : seront publiés."),
+  ]),
+  co(B2, "b2-co-flash-info", "Flash d’information", "Médias", 6, "Vous écoutez un flash d’information à la radio (deux écoutes). Répondez aux questions.", {
+    titre: "Flash de 8 heures",
+    contenu: "Bonjour, voici les titres. À Marseille, un incendie s’est déclaré cette nuit dans un entrepôt du port : le feu a été maîtrisé vers 4 heures par une centaine de pompiers, et aucune victime n’est à déplorer. En politique, le projet de loi sur le logement a été adopté hier soir par l’Assemblée nationale ; il sera examiné par le Sénat le mois prochain. Enfin, bonne nouvelle pour les amateurs d’art : un tableau du peintre régional Émile Garnier, volé il y a dix ans, a été retrouvé chez un collectionneur privé en Belgique. Il sera exposé à nouveau au musée dès le printemps.",
+  }, [
+    q("Qu’est-ce qui a brûlé à Marseille ?", "Un entrepôt du port", ["Un musée", "Un immeuble d’habitation"], "« un incendie s’est déclaré cette nuit dans un entrepôt du port »."),
+    q("Qui a maîtrisé le feu ?", "Une centaine de pompiers", ["Les habitants", "La police"], "« le feu a été maîtrisé… par une centaine de pompiers »."),
+    q("Où en est le projet de loi sur le logement ?", "Il a été adopté par l’Assemblée et sera examiné par le Sénat.", ["Il a été rejeté par le Sénat.", "Il est déjà appliqué."], "« adopté hier soir par l’Assemblée nationale ; il sera examiné par le Sénat »."),
+    q("Où le tableau a-t-il été retrouvé ?", "Chez un collectionneur privé en Belgique", ["Dans un entrepôt de Marseille", "Dans un musée parisien"], "« retrouvé chez un collectionneur privé en Belgique »."),
+    q("Quand le tableau sera-t-il exposé ?", "Au printemps", ["Le mois prochain", "Dans dix ans"], "« Il sera exposé à nouveau au musée dès le printemps »."),
+  ]),
+
+  // ── Connecteurs logiques ──
+  lsQ(B2, "b2-ls-cause-avancee", "Exprimer la cause avec nuance", "Société et institutions", 5, "Choisissez le connecteur qui convient.", [
+    q("___ moyens, l’association a dû fermer.", "Faute de", ["Grâce à", "À force de"], "Faute de = parce qu’il manque."),
+    q("___ s’entraîner, elle est devenue championne.", "À force de", ["Faute de", "Sous prétexte de"], "À force de + infinitif : cause répétée."),
+    q("Il n’est pas venu, ___ il était malade. (je n’y crois pas)", "sous prétexte qu’", ["étant donné qu’", "d’autant plus qu’"], "Sous prétexte que : cause contestée par le locuteur."),
+    q("___ les délais sont courts, nous devons commencer tout de suite.", "Étant donné que", ["Faute de", "D’où"], "Étant donné que + indicatif : cause admise."),
+    q("Je suis contente, ___ c’est une surprise.", "d’autant plus que", ["faute de", "sous prétexte que"], "D’autant plus que : cause qui renforce."),
+    q("___ la grève des transports, le concert est reporté.", "En raison de", ["Étant donné que", "Vu qu’"], "En raison de + nom."),
+  ]),
+  lsQ(B2, "b2-ls-consequence-avancee", "Exprimer la conséquence avec nuance", "Société et institutions", 5, "Choisissez le connecteur qui convient.", [
+    q("Les loyers ont augmenté de 20 %, ___ la colère des locataires.", "d’où", ["si bien que", "de sorte que"], "D’où + nom."),
+    q("Il a beaucoup plu, ___ la rivière a débordé.", "si bien que", ["d’où", "faute de"], "Si bien que + indicatif."),
+    q("Le dossier était incomplet ; ___, il a été refusé.", "par conséquent", ["d’où", "à force de"], "Par conséquent : conséquence, registre formel."),
+    q("Il était épuisé ___ il s’est endormi en réunion.", "au point qu’", ["d’où", "faute qu’"], "Au point que : conséquence d’une intensité."),
+    q("Les inscriptions sont nombreuses. C’est la raison pour ___ nous ouvrons un second groupe.", "laquelle", ["lequel", "quoi"], "La raison pour laquelle."),
+  ]),
+  lsQ(B2, "b2-ls-but-crainte", "Le but et la crainte", "Travail", 5, "Choisissez la forme correcte.", [
+    q("Je vous écris ___ obtenir un rendez-vous.", "en vue d’", ["de peur d’", "de sorte qu’"], "En vue de + infinitif : but."),
+    q("Il a pris un parapluie ___ être mouillé.", "de peur d’", ["en vue d’", "afin qu’"], "De peur de + infinitif : but négatif (éviter quelque chose)."),
+    q("Parlez lentement de sorte que tout le monde ___.", "comprenne", ["comprend", "comprendra"], "De sorte que + subjonctif : but."),
+    q("Il a parlé lentement, de sorte que tout le monde ___.", "a compris", ["ait compris", "comprenne"], "De sorte que + indicatif : conséquence réelle."),
+    q("Nous fermons la porte de crainte que le chat ne ___.", "sorte", ["sort", "sortira"], "De crainte que + subjonctif (ne explétif possible)."),
+    q("Organisez la salle de façon à ce que chacun ___ voir l’écran.", "puisse", ["peut", "pourra"], "De façon à ce que + subjonctif."),
+  ]),
+  lsT(B2, "b2-ls-connecteurs-texte", "Un projet controversé", "Société et institutions", 7, "Complétez avec étant donné que, faute de, d’où, si bien que, afin que ou de peur que.", [
+    t("___ la circulation augmente chaque année, la mairie veut créer un tramway.", "Étant donné que", "Cause admise de tous : étant donné que."),
+    t("Le premier projet avait échoué ___ financement.", "faute de", "Faute de + nom : parce qu’il manquait."),
+    t("Les travaux dureront trois ans, ___ l’inquiétude des commerçants.", "d’où", "D’où + nom : conséquence."),
+    t("La mairie organise des réunions ___ les habitants puissent donner leur avis.", "afin que", "But, sujets différents : afin que + subjonctif."),
+    t("Certains commerçants protestent ___ leur chiffre d’affaires baisse.", "de peur que", "Crainte : de peur que + subjonctif."),
+    t("Le débat est vif, ___ le vote a été reporté.", "si bien que", "Conséquence : si bien que + indicatif."),
+  ]),
+  ce(B2, "b2-ce-semaine-scolaire", "Faut-il raccourcir les vacances d’été ?", "Société et institutions", 8, "Lisez la tribune et répondez aux questions.", {
+    titre: "Tribune : repenser le calendrier scolaire",
+    contenu: "Avec près de deux mois de vacances l’été, les élèves français connaissent l’une des plus longues coupures estivales d’Europe. Étant donné que les journées de classe sont, elles, parmi les plus chargées, de nombreux chronobiologistes plaident pour un rééquilibrage. Faute d’activités pendant l’été, les enfants des familles modestes perdent une partie de leurs acquis, d’où un creusement des inégalités à la rentrée. Certes, le tourisme dépend en partie des vacances scolaires, et les professionnels du secteur s’inquiètent. Mais faut-il organiser l’école en fonction de l’économie touristique ? Il serait temps de réduire les vacances d’été de deux semaines afin que les journées soient allégées tout au long de l’année.",
+  }, [
+    q("Quelle particularité française l’auteur souligne-t-il ?", "Des vacances d’été très longues et des journées de classe chargées", ["Des vacances courtes et des journées légères", "Une semaine de quatre jours"], "« l’une des plus longues coupures estivales… les journées de classe sont… parmi les plus chargées »."),
+    q("Quelle conséquence l’auteur attribue-t-il aux longues vacances ?", "Un creusement des inégalités", ["Une baisse du tourisme", "Une meilleure santé des enfants"], "« d’où un creusement des inégalités à la rentrée »."),
+    q("Quelle objection l’auteur reconnaît-il ?", "Le tourisme dépend en partie des vacances scolaires.", ["Les enseignants refusent tout changement.", "Les parents préfèrent les longues vacances."], "« Certes, le tourisme dépend en partie des vacances scolaires »."),
+    q("Quelle est la position de l’auteur ?", "Il faut réduire les vacances d’été de deux semaines.", ["Il faut allonger les vacances d’été.", "Il faut supprimer les vacances d’hiver."], "« Il serait temps de réduire les vacances d’été de deux semaines »."),
+    q("Dans quel but l’auteur propose-t-il cette réforme ?", "Pour alléger les journées de classe", ["Pour aider le secteur touristique", "Pour réduire le nombre d’enseignants"], "« afin que les journées soient allégées »."),
+  ]),
+
+  // ── Futur antérieur ──
+  lsT(B2, "b2-ls-futur-anterieur-formes", "Former le futur antérieur", "Travail", 6, "Conjuguez le verbe au futur antérieur.", [
+    t("Quand tu ___ ton rapport, envoie-le-moi. (terminer)", "auras terminé", "Avoir au futur + participe."),
+    t("Dès que nous ___, nous vous appellerons. (arriver)", "serons arrivés", "Arriver : être ; accord avec nous."),
+    t("Une fois qu’elle ___ sa décision, elle nous la communiquera. (prendre)", "aura pris", "Prendre → pris."),
+    t("D’ici à 2030, la ville ___ 5 000 logements. (construire)", "aura construit", "Action achevée avant un moment futur."),
+    t("Lorsque les invités ___, nous rangerons la salle. (partir)", "seront partis", "Partir : être, masculin pluriel."),
+    t("Je te prêterai ce livre quand je l’___. (lire)", "aurai lu", "Lire → lu."),
+  ]),
+  lsQ(B2, "b2-ls-futur-anterieur-emploi", "Futur simple ou futur antérieur ?", "Vie quotidienne", 5, "Choisissez la forme correcte.", [
+    q("Je t’appellerai dès que j’___ les résultats.", "aurai reçu", ["ai reçu", "recevais"], "Action future antérieure à « je t’appellerai »."),
+    q("Quand il ___ à Paris, il cherchera un appartement.", "sera arrivé", ["est arrivé", "arrivait"], "Antériorité dans le futur."),
+    q("Demain à midi, nous ___ notre examen. (il sera terminé)", "aurons passé", ["passerons", "avons passé"], "Action terminée avant un moment futur."),
+    q("Le colis n’est pas arrivé ? Le livreur ___ d’adresse.", "se sera trompé", ["se trompera", "se trompait"], "Supposition sur le passé : futur antérieur."),
+    q("Quand vous ___ le formulaire, déposez-le à l’accueil.", "aurez rempli", ["remplissez", "avez rempli"], "Après quand, pour une action future antérieure."),
+  ]),
+  lsT(B2, "b2-ls-futur-anterieur-projet", "Le calendrier du projet", "Travail", 6, "Complétez le courriel de la cheffe de projet avec le futur antérieur.", [
+    t("Dès que le client ___ le devis, nous lancerons la production. (signer)", "aura signé", "Antériorité dans le futur."),
+    t("Une fois que l’équipe ___ les maquettes, nous les présenterons en réunion. (finaliser)", "aura finalisé", "Équipe : sujet singulier."),
+    t("D’ici à fin mars, nous ___ tous les tests. (effectuer)", "aurons effectué", "Moment futur précis : d’ici à fin mars."),
+    t("Lorsque les fournisseurs ___ le matériel, l’installation pourra commencer. (livrer)", "auront livré", "Fournisseurs : pluriel."),
+    t("Quand vous ___ le compte rendu, merci de le diffuser. (rédiger)", "aurez rédigé", "Vous : aurez rédigé."),
+    t("Si tout va bien, le site ___ en ligne avant l’été. (être mis)", "aura été mis", "Futur antérieur passif : aura été mis."),
+  ]),
+  lsQ(B2, "b2-ls-futur-anterieur-supposition", "Une supposition sur le passé", "Vie quotidienne", 5, "Choisissez l’interprétation correcte.", [
+    q("« Marie n’est pas encore là ? Elle aura raté son train. »", "Marie a probablement raté son train.", ["Marie ratera son train demain.", "Marie ne rate jamais son train."], "Futur antérieur de supposition."),
+    q("« Il aura oublié notre rendez-vous. »", "Il l’a sans doute oublié.", ["Il l’oubliera dans le futur.", "Il n’a pas de rendez-vous."], "Supposition sur un fait passé."),
+    q("« Tu auras mal compris. »", "Tu as probablement mal compris.", ["Tu comprendras mal plus tard.", "Tu comprends mal en général."], "Supposition, souvent pour atténuer un reproche."),
+    q("« Ils se seront perdus. »", "Ils se sont probablement perdus.", ["Ils vont se perdre.", "Ils ne se perdent jamais."], "Supposition."),
+    q("Pour exprimer la même idée autrement :", "Il a dû oublier.", ["Il doit oublier.", "Il devra oublier."], "Devoir au passé composé exprime aussi la probabilité."),
+  ]),
+  co(B2, "b2-co-ville-2035", "La ville en 2035", "Ville et quartier", 6, "Vous écoutez une interview d’une urbaniste (deux écoutes). Répondez aux questions.", {
+    titre: "Interview",
+    contenu: "Journaliste : À quoi ressemblera notre ville en 2035 ?\nUrbaniste : D’ici là, nous aurons transformé la moitié des parkings du centre en espaces verts. Le tramway aura été prolongé jusqu’aux quartiers nord, si bien que la plupart des habitants seront à moins de dix minutes d’une station.\nJournaliste : Et les logements ?\nUrbaniste : Une fois que les anciennes usines auront été réhabilitées, nous y créerons 3 000 logements, dont un tiers à loyer modéré.\nJournaliste : Ce calendrier est-il réaliste ?\nUrbaniste : Il est ambitieux. Si les financements de l’État arrivent à temps, nous aurons tenu nos engagements. Sinon, certains projets seront décalés.",
+  }, [
+    q("Que deviendra la moitié des parkings du centre ?", "Des espaces verts", ["Des logements", "Des stations de tramway"], "« nous aurons transformé la moitié des parkings du centre en espaces verts »."),
+    q("Quelle conséquence aura le prolongement du tramway ?", "La plupart des habitants seront près d’une station.", ["Le centre sera fermé aux bus.", "Les quartiers nord seront détruits."], "« si bien que la plupart des habitants seront à moins de dix minutes d’une station »."),
+    q("Où seront créés les logements ?", "Dans les anciennes usines réhabilitées", ["Sur les anciens parkings", "Dans le centre historique"], "« Une fois que les anciennes usines auront été réhabilitées »."),
+    q("Quelle part des logements sera à loyer modéré ?", "Un tiers", ["La moitié", "Un quart"], "« dont un tiers à loyer modéré »."),
+    q("De quoi dépend le respect du calendrier ?", "Des financements de l’État", ["Du vote des habitants", "De la météo"], "« Si les financements de l’État arrivent à temps »."),
+  ]),
+
+  // ── Conditionnel passé ──
+  lsT(B2, "b2-ls-cond-passe-formes", "Former le conditionnel passé", "Vie quotidienne", 6, "Conjuguez le verbe au conditionnel passé.", [
+    t("J’___ venir, mais j’avais trop de travail. (aimer)", "aurais aimé", "Avoir au conditionnel + aimé."),
+    t("Tu ___ me prévenir ! (devoir)", "aurais dû", "Reproche : tu aurais dû."),
+    t("Avec un peu de chance, nous ___ le train. (prendre)", "aurions pris", "Hypothèse non réalisée."),
+    t("Sans ton aide, elle ___ en retard. (arriver)", "serait arrivée", "Hypothèse non réalisée ; arriver : être, accord au féminin."),
+    t("Vous ___ nous demander l’autorisation. (pouvoir)", "auriez pu", "Reproche : vous auriez pu."),
+    t("Ils ___ en avance s’ils avaient su. (partir)", "seraient partis", "Si + plus-que-parfait → conditionnel passé."),
+  ]),
+  lsQ(B2, "b2-ls-cond-passe-emplois", "Regret, reproche ou information non confirmée ?", "Médias", 5, "Identifiez la valeur du conditionnel passé.", [
+    q("« J’aurais voulu être musicien. »", "Un regret", ["Un reproche", "Une information non confirmée"], "Le locuteur regrette quelque chose."),
+    q("« Tu aurais pu ranger ta chambre ! »", "Un reproche", ["Un regret", "Une hypothèse sur le futur"], "Pouvoir au conditionnel passé adressé à quelqu’un : reproche."),
+    q("« Selon des témoins, le conducteur aurait perdu le contrôle de son véhicule. »", "Une information non confirmée", ["Un regret", "Un reproche"], "Conditionnel journalistique."),
+    q("« Si tu m’avais écouté, tu n’aurais pas raté ton avion. »", "Une hypothèse sur le passé", ["Une information non confirmée", "Une promesse"], "Si + plus-que-parfait : hypothèse non réalisée."),
+    q("« Nous aurions dû réserver plus tôt. »", "Un regret", ["Une information non confirmée", "Un ordre"], "Devoir au conditionnel passé à la 1re personne : regret."),
+  ]),
+  lsT(B2, "b2-ls-cond-passe-journal", "Le conditionnel journalistique", "Médias", 5, "Réécrivez l’information comme non confirmée : complétez avec le verbe au conditionnel passé.", [
+    t("Le ministre a démissionné. → Selon nos sources, le ministre ___.", "aurait démissionné", "Information non vérifiée : conditionnel passé."),
+    t("Les voleurs sont entrés par le toit. → Les voleurs ___ par le toit.", "seraient entrés", "Être au conditionnel + entrés."),
+    t("L’entreprise a licencié 200 salariés. → L’entreprise ___ 200 salariés.", "aurait licencié", "Avoir au conditionnel + licencié."),
+    t("Un accord a été trouvé dans la nuit. → Un accord ___ trouvé dans la nuit.", "aurait été", "Passif au conditionnel passé : aurait été trouvé."),
+    t("La chanteuse s’est mariée en secret. → La chanteuse ___ en secret.", "se serait mariée", "Pronominal : se serait mariée."),
+  ]),
+
+  // ── Relatifs composés ──
+  lsT(B2, "b2-ls-lequel", "Préposition + lequel", "Travail", 6, "Complétez avec lequel, laquelle, lesquels ou lesquelles.", [
+    t("Voici le bureau dans ___ vous travaillerez.", "lequel", "Bureau, masculin singulier."),
+    t("C’est une entreprise pour ___ j’ai beaucoup d’estime.", "laquelle", "Entreprise, féminin singulier."),
+    t("Les raisons pour ___ il a démissionné restent floues.", "lesquelles", "Raisons, féminin pluriel."),
+    t("Ce sont des outils sans ___ nous ne pourrions pas travailler.", "lesquels", "Outils, masculin pluriel."),
+    t("La table sur ___ j’ai posé mes clés a disparu !", "laquelle", "Table, féminin singulier."),
+    t("Les dossiers parmi ___ vous devez choisir sont sur votre bureau.", "lesquels", "Dossiers, masculin pluriel."),
+  ]),
+  lsQ(B2, "b2-ls-auquel-duquel", "Auquel, à laquelle, duquel", "Société et institutions", 5, "Choisissez le relatif qui convient.", [
+    q("Le projet ___ je pense est très ambitieux. (penser à)", "auquel", ["duquel", "dont"], "Penser à + le projet → auquel."),
+    q("La réunion ___ j’ai participé a duré trois heures. (participer à)", "à laquelle", ["auquel", "de laquelle"], "Participer à + la réunion → à laquelle."),
+    q("Le parc près ___ j’habite est magnifique. (près de)", "duquel", ["dont", "auquel"], "Locution près de → duquel."),
+    q("Les associations ___ vous pouvez vous adresser sont listées ici. (s’adresser à)", "auxquelles", ["auxquels", "desquelles"], "À + les associations (féminin pluriel) → auxquelles."),
+    q("La rivière au bord ___ nous avons pique-niqué était glacée. (au bord de)", "de laquelle", ["dont", "à laquelle"], "Locution au bord de → de laquelle."),
+    q("Les problèmes ___ nous sommes confrontés sont nombreux. (être confronté à)", "auxquels", ["desquels", "dont"], "Confronté à + les problèmes → auxquels."),
+  ]),
+  lsQ(B2, "b2-ls-dont-ou-duquel", "Dont ou duquel ?", "Vie quotidienne", 5, "Choisissez le relatif correct.", [
+    q("Le livre ___ je t’ai parlé est épuisé. (parler de)", "dont", ["duquel", "auquel"], "De directement après le verbe : dont."),
+    q("L’immeuble en face ___ je travaille va être rénové. (en face de)", "duquel", ["dont", "lequel"], "Locution en face de : duquel."),
+    q("C’est un résultat ___ nous sommes fiers. (être fier de)", "dont", ["duquel", "auquel"], "Fier de : dont."),
+    q("La guerre au cours de ___ il est né a marqué son œuvre.", "laquelle", ["dont", "qui"], "Locution au cours de + la guerre : au cours de laquelle."),
+    q("Voici l’outil ___ j’ai besoin. (avoir besoin de)", "dont", ["duquel", "lequel"], "Avoir besoin de : dont."),
+  ]),
+  lsQ(B2, "b2-ls-qui-ou-lequel", "Avec qui ou avec lequel ?", "Travail", 5, "Choisissez la forme la plus naturelle.", [
+    q("La collègue ___ je partage mon bureau est très sympathique.", "avec qui", ["avec que", "avec dont"], "Pour une personne après une préposition, on préfère qui (avec laquelle est possible)."),
+    q("Le stylo ___ j’écris ne marche plus.", "avec lequel", ["avec qui", "dont"], "Pour une chose : lequel."),
+    q("Les amis ___ j’ai voyagé habitent à Lyon.", "avec qui", ["avec lesquelles", "que"], "Personnes : avec qui (ou avec lesquels)."),
+    q("L’ordinateur ___ je travaille est récent.", "sur lequel", ["sur qui", "sur que"], "Chose : sur lequel."),
+    q("Le candidat ___ j’ai voté a été élu.", "pour qui", ["pour que", "dont"], "Personne : pour qui (ou pour lequel)."),
+  ]),
+  lsT(B2, "b2-ls-relatifs-composes-texte", "Présenter son association", "Société et institutions", 7, "Complétez avec un pronom relatif (qui, que, dont, où, lequel, auquel, duquel… sous la forme correcte).", [
+    t("Notre association, ___ j’ai fondée en 2019, aide les jeunes à trouver un emploi.", "que", "COD : que."),
+    t("Le local dans ___ nous accueillons le public se trouve rue Victor-Hugo.", "lequel", "Dans + le local : lequel."),
+    t("Les entreprises avec ___ nous travaillons sont surtout des PME.", "lesquelles", "Avec + les entreprises : lesquelles."),
+    t("Le programme ___ vous pouvez participer dure six mois.", "auquel", "Participer à + le programme : auquel."),
+    t("Les bénévoles, ___ l’aide est précieuse, sont une trentaine.", "dont", "L’aide des bénévoles : dont."),
+    t("La mairie, à côté de ___ se trouve notre second local, nous soutient.", "laquelle", "À côté de + la mairie : de laquelle → « à côté de laquelle »."),
+  ]),
+  lsQ(B2, "b2-ls-relatifs-composes-correcte", "Quelle phrase est correcte ? (relatifs composés)", "Vie quotidienne", 5, "Choisissez la phrase correcte.", [
+    q("Le sujet…", "C’est un sujet auquel je réfléchis depuis longtemps.", ["C’est un sujet dont je réfléchis depuis longtemps.", "C’est un sujet que je réfléchis depuis longtemps."], "Réfléchir à : auquel."),
+    q("Les amis…", "Ce sont des amis sur qui je peux compter.", ["Ce sont des amis que je peux compter sur.", "Ce sont des amis dont je peux compter."], "Compter sur quelqu’un : sur qui."),
+    q("La ville…", "C’est la ville dans laquelle j’ai grandi.", ["C’est la ville dans lequel j’ai grandi.", "C’est la ville dont j’ai grandi."], "Dans + la ville : dans laquelle (ou où)."),
+    q("Les difficultés…", "Les difficultés auxquelles nous faisons face sont réelles.", ["Les difficultés auxquels nous faisons face sont réelles.", "Les difficultés desquelles nous faisons face sont réelles."], "Faire face à + difficultés (féminin pluriel) : auxquelles."),
+    q("Le lac…", "Nous avons dîné au bord du lac près duquel se trouve l’hôtel.", ["…au bord du lac près dont se trouve l’hôtel.", "…au bord du lac près auquel se trouve l’hôtel."], "Près de + le lac : près duquel."),
+  ]),
+
+  // ── Accord du participe passé ──
+  lsT(B2, "b2-ls-accord-avoir", "Accorder ou non ?", "Vie quotidienne", 6, "Écrivez le participe passé correctement accordé.", [
+    t("Les fleurs que tu m’as ___ sont magnifiques. (offrir)", "offertes", "COD que (= les fleurs) avant : accord au féminin pluriel."),
+    t("Nous avons ___ une nouvelle voiture. (acheter)", "acheté", "COD après le verbe : pas d’accord."),
+    t("Cette chanson, je l’ai ___ cent fois. (écouter)", "écoutée", "COD l’ (= cette chanson) avant : accord au féminin."),
+    t("Des erreurs ? J’en ai ___ plusieurs. (faire)", "fait", "Avec en, pas d’accord."),
+    t("Quelles villes avez-vous ___ ? (visiter)", "visitées", "COD quelles villes avant : accord."),
+    t("Mes parents, je leur ai ___ hier. (téléphoner)", "téléphoné", "Leur est un COI : pas d’accord."),
+  ]),
+  lsQ(B2, "b2-ls-accord-etre-avoir", "Être ou avoir : quel accord ?", "Voyages", 5, "Choisissez la forme correcte.", [
+    q("Elles ___ à Lyon hier soir.", "sont arrivées", ["ont arrivées", "sont arrivé"], "Être : accord avec le sujet."),
+    q("Elles ___ leurs valises à la consigne.", "ont laissé", ["ont laissées", "sont laissées"], "Avoir, COD après : pas d’accord."),
+    q("Les valises qu’elles ___ à la consigne ont disparu.", "ont laissées", ["ont laissé", "sont laissées"], "COD que avant : accord."),
+    q("Ma sœur ___ en Espagne cet été.", "est partie", ["a partie", "est parti"], "Être : accord avec ma sœur."),
+    q("Les photos ? Nous les ___ à toute la famille.", "avons envoyées", ["avons envoyé", "sommes envoyées"], "COD les avant : accord."),
+  ]),
+  lsQ(B2, "b2-ls-accord-pieges", "Les pièges de l’accord", "Vie quotidienne", 5, "Choisissez la phrase correctement écrite.", [
+    q("Les efforts…", "Les efforts qu’il a fournis ont payé.", ["Les efforts qu’il a fourni ont payé.", "Les efforts qu’il a fournie ont payé."], "Que = les efforts, avant : fournis."),
+    q("La décision…", "La décision qu’ils ont prise est courageuse.", ["La décision qu’ils ont pris est courageuse.", "La décision qu’ils ont prises est courageuse."], "Que = la décision (féminin singulier) : prise."),
+    q("Les heures…", "Les trois heures qu’a duré le film m’ont paru longues.", ["Les trois heures qu’a durées le film m’ont paru longues.", "Les trois heures qu’a duré le film m’ont parues longues."], "Durer n’a pas de COD (que est un complément de durée) : pas d’accord. Paraître se conjugue avec avoir sans COD : paru."),
+    q("Les lettres…", "Combien de lettres as-tu écrites ?", ["Combien de lettres as-tu écrit ?", "Combien de lettres as-tu écrits ?"], "COD combien de lettres avant : écrites."),
+    q("Les enfants…", "Les enfants ont mangé les gâteaux que j’avais préparés.", ["Les enfants ont mangés les gâteaux que j’avais préparé.", "Les enfants ont mangé les gâteaux que j’avais préparé."], "Mangé : COD après ; préparés : COD que avant."),
+  ]),
+  lsT(B2, "b2-ls-accord-texte", "Un courriel de remerciement", "Travail", 6, "Accordez les participes passés entre parenthèses.", [
+    t("Merci pour les documents que vous m’avez ___. (envoyer)", "envoyés", "Que = les documents, avant : envoyés."),
+    t("Je les ai ___ avec attention. (lire)", "lus", "Les = les documents : lus."),
+    t("Les remarques que votre équipe a ___ sont très utiles. (formuler)", "formulées", "Que = les remarques : formulées."),
+    t("Nous avons ___ plusieurs modifications. (apporter)", "apporté", "COD après : pas d’accord."),
+    t("La version finale, je l’ai ___ ce matin à la direction. (transmettre)", "transmise", "L’ = la version : transmise."),
+    t("Des questions ? Mes collègues en ont ___ quelques-unes. (poser)", "posé", "Avec en : pas d’accord."),
+  ]),
+  lsQ(B2, "b2-ls-accord-faire-laisser", "Fait, laissé + infinitif", "Vie quotidienne", 5, "Choisissez la forme correcte.", [
+    q("La maison qu’ils ont ___ construire est très moderne.", "fait", ["faite", "faits"], "Fait suivi d’un infinitif ne s’accorde jamais."),
+    q("Ces maisons, ils les ont ___ repeindre l’an dernier.", "fait", ["faites", "faits"], "Fait suivi d’un infinitif reste invariable (laissé + infinitif aussi, selon les rectifications de 1990)."),
+    q("Elle s’est ___ couper les cheveux.", "fait", ["faite", "faits"], "Se faire + infinitif : fait reste invariable."),
+    q("Ces chansons, je les ai ___ chanter par ma grand-mère.", "entendu", ["entendues", "entendus"], "Les chansons ne chantent pas : elles sont chantées. Le COD n’est pas le sujet de l’infinitif : pas d’accord."),
+    q("La chanteuse que j’ai ___ chanter était excellente.", "entendue", ["entendu", "entendus"], "La chanteuse chante (elle fait l’action de l’infinitif) : accord."),
+  ]),
+  co(B2, "b2-co-dictee-accords", "Dictée commentée", "Vie quotidienne", 6, "Vous écoutez un professeur qui corrige une phrase de dictée (deux écoutes). Répondez aux questions.", {
+    titre: "Correction de dictée",
+    contenu: "Professeure : Bien, reprenons la phrase : « Les lettres que ma grand-mère avait écrites pendant la guerre, nous les avons retrouvées dans le grenier. » Beaucoup d’entre vous ont écrit « écrit » sans accord. Or, le complément d’objet direct, c’est « que », qui remplace « les lettres » : il est placé avant l’auxiliaire avoir, donc on accorde : é-c-r-i-t-e-s. Même chose pour « retrouvées » : le pronom « les », c’est encore les lettres. En revanche, dans « nous avons fouillé le grenier », pas d’accord : le complément est après le verbe.",
+  }, [
+    q("Quelle erreur beaucoup d’élèves ont-ils faite ?", "Ils n’ont pas accordé « écrit ».", ["Ils ont oublié l’accent de « grenier ».", "Ils ont accordé « fouillé »."], "« Beaucoup d’entre vous ont écrit “écrit” sans accord »."),
+    q("Que remplace « que » dans la phrase ?", "Les lettres", ["La grand-mère", "Le grenier"], "« que, qui remplace “les lettres” »."),
+    q("Pourquoi accorde-t-on « retrouvées » ?", "Parce que « les » (= les lettres) est placé avant le verbe.", ["Parce que le sujet est « nous ».", "Parce que le verbe se conjugue avec être."], "« le pronom “les”, c’est encore les lettres »."),
+    q("Pourquoi n’accorde-t-on pas « fouillé » ?", "Le complément est placé après le verbe.", ["Il n’y a pas de complément.", "Grenier est féminin."], "« pas d’accord : le complément est après le verbe »."),
+  ]),
+
+  // ── Articuler un texte ──
+  lsQ(B2, "b2-ls-articulateurs-fonction", "La fonction des articulateurs", "Société et institutions", 5, "Quelle est la fonction de l’articulateur souligné par le contexte ?", [
+    q("« Le projet est coûteux. En outre, il prendra du retard. »", "Ajouter un argument", ["Opposer", "Conclure"], "En outre = de plus."),
+    q("« Le télétravail réduit les trajets ; il peut, en revanche, isoler les salariés. »", "Opposer", ["Illustrer", "Ajouter"], "En revanche marque une opposition."),
+    q("« Certains pays ont réduit leurs émissions ; c’est notamment le cas de la Suède. »", "Illustrer", ["Conclure", "Opposer"], "Notamment introduit un exemple."),
+    q("« Le budget est insuffisant ; autrement dit, le projet est compromis. »", "Reformuler", ["Ajouter", "Ordonner"], "Autrement dit = en d’autres termes."),
+    q("« En définitive, la mesure présente plus d’avantages que d’inconvénients. »", "Conclure", ["Opposer", "Illustrer"], "En définitive : conclusion."),
+    q("« Il a raison : en effet, les chiffres le confirment. »", "Justifier", ["Corriger une idée reçue", "Opposer"], "En effet confirme et justifie ce qui précède."),
+  ]),
+  lsT(B2, "b2-ls-articuler-paragraphe", "Un paragraphe argumentatif", "Travail", 7, "Complétez avec d’une part, d’autre part, en outre, par exemple, toutefois ou en définitive.", [
+    t("Le télétravail présente plusieurs avantages. ___, il réduit les temps de transport ;", ["D’une part", "Tout d’abord"], "Premier élément d’une série de deux : d’une part."),
+    t("___, il permet de mieux concilier vie familiale et vie professionnelle.", "d’autre part", "Second élément : d’autre part (sans majuscule après le point-virgule)."),
+    t("___, il diminue les dépenses de bureaux pour les entreprises.", ["En outre", "De plus", "Par ailleurs"], "Ajout d’un argument supplémentaire."),
+    t("___, une entreprise lyonnaise a réduit ses locaux de 30 % grâce au télétravail.", ["Par exemple", "Ainsi"], "Illustration par un exemple."),
+    t("___, le télétravail peut isoler certains salariés.", ["Toutefois", "Cependant", "Néanmoins"], "Concession, opposition."),
+    t("___, il doit rester un choix et non une obligation.", ["En définitive", "En conclusion"], "Conclusion."),
+  ]),
+  lsQ(B2, "b2-ls-en-effet-en-fait", "En effet ou en fait ?", "Vie quotidienne", 5, "Choisissez le connecteur qui convient.", [
+    q("Il était très fatigué ; ___, il avait travaillé toute la nuit.", "en effet", ["en fait", "pourtant"], "En effet justifie ce qui précède."),
+    q("On pense souvent que les chats sont indépendants ; ___, ils sont très attachés à leur maître.", "en fait", ["en effet", "de plus"], "En fait corrige une idée reçue."),
+    q("Je croyais qu’il était espagnol ; ___, il est mexicain.", "en fait", ["en effet", "d’ailleurs"], "En fait : correction."),
+    q("La réunion a été annulée ; ___, la moitié de l’équipe était malade.", "en effet", ["en fait", "toutefois"], "En effet : explication qui confirme."),
+    q("Je pensais rester une semaine ; ___, je suis resté un mois.", "en fait", ["en effet", "de surcroît"], "En fait : ce qui s’est réellement passé, contrairement à ce qui était prévu."),
+  ]),
+  lsT(B2, "b2-ls-reformuler", "Reformuler une idée", "Société et institutions", 6, "Complétez la reformulation avec un seul mot.", [
+    t("La mesure est onéreuse, c’est-à-___ qu’elle coûte cher.", "dire", "C’est-à-dire : reformulation."),
+    t("Le taux d’abstention a été de 60 % ; autrement ___, plus de la moitié des électeurs n’ont pas voté.", "dit", "Autrement dit."),
+    t("En d’autres ___, le projet est abandonné.", "termes", "En d’autres termes."),
+    t("Le magasin ouvrira ses portes en janvier, ___ plus précisément le 15.", "ou", "Ou plus précisément : correction précise."),
+    t("Il s’agit, en ___ mot, d’un échec.", "un", "En un mot : résumé."),
+    t("___, la réforme ne satisfait personne. (résumé familier, à l’oral)", "Bref", "Bref : résumé, plutôt à l’oral."),
+  ]),
+
+  // ── Certitude et doute ──
+  lsQ(B2, "b2-ls-certitude-mode", "Indicatif ou subjonctif selon la certitude", "Société et institutions", 5, "Choisissez la forme correcte.", [
+    q("Il est certain que les prix ___.", "augmenteront", ["augmentent-ils", "augmentassent"], "Certitude : indicatif."),
+    q("Il est possible que les prix ___.", "augmentent", ["augmenteront", "augmentaient"], "Possibilité : subjonctif (que les prix augmentent)."),
+    q("Je doute que cette solution ___ efficace.", "soit", ["est", "sera"], "Doute : subjonctif."),
+    q("Il me semble que tu ___ raison.", "as", ["aies", "ayes"], "Il me semble que : indicatif."),
+    q("Il semble que la situation ___ s’améliorer.", "puisse", ["peut", "pourra"], "Il semble que : subjonctif (sans pronom personnel)."),
+    q("Je ne pense pas qu’il ___ la vérité.", "dise", ["dit", "dira"], "Opinion à la forme négative : subjonctif."),
+  ]),
+  lsQ(B2, "b2-ls-degres-certitude", "Du plus certain au moins certain", "Société et institutions", 5, "Choisissez la phrase qui exprime le degré de certitude demandé.", [
+    q("Certitude totale :", "Il est indéniable que le climat se réchauffe.", ["Il se peut que le climat se réchauffe.", "Je doute que le climat se réchauffe."], "Indéniable : impossible à nier."),
+    q("Probabilité :", "Le train arrivera sans doute en retard.", ["Le train arrivera sans aucun doute en retard.", "Je doute que le train arrive en retard."], "Sans doute = probablement."),
+    q("Simple possibilité :", "Il se peut qu’il pleuve demain.", ["Il est certain qu’il pleuvra demain.", "Il est évident qu’il pleuvra demain."], "Il se peut que : possibilité."),
+    q("Doute fort :", "Il est peu probable qu’ils gagnent le match.", ["Il est probable qu’ils gagneront le match.", "Ils gagneront certainement le match."], "Peu probable : doute."),
+    q("Modération :", "Dans une certaine mesure, cette critique est fondée.", ["Cette critique est absolument fondée.", "Cette critique est totalement absurde."], "Dans une certaine mesure : nuance."),
+  ]),
+  lsT(B2, "b2-ls-nuancer-debat", "Nuancer dans un débat", "Société et institutions", 6, "Complétez avec un seul mot pour nuancer l’opinion.", [
+    t("Je suis ___ convaincue que cette réforme est nécessaire. (certitude)", "intimement", "Intimement convaincu : certitude profonde."),
+    t("Il n’est pas ___ que cette mesure suffise.", "certain", "Il n’est pas certain que + subjonctif."),
+    t("___ une certaine mesure, je partage votre avis.", "Dans", "Dans une certaine mesure."),
+    t("Je ne ___ pas que ce soit la meilleure solution.", ["pense", "crois"], "Je ne pense pas que + subjonctif."),
+    t("Il se ___ que les chiffres soient sous-estimés.", "peut", "Il se peut que + subjonctif."),
+    t("Cette idée est ___ partie juste.", "en", "En partie : nuance."),
+  ]),
+  co(B2, "b2-co-debat-nuances", "Débat : les trottinettes en ville", "Ville et quartier", 6, "Vous écoutez un débat à la radio (deux écoutes). Répondez aux questions.", {
+    titre: "Débat",
+    contenu: "Animatrice : Faut-il interdire les trottinettes électriques en libre-service ?\nAdjoint au maire : Il est indéniable qu’elles posent des problèmes de sécurité. Je ne suis pas sûr cependant qu’une interdiction totale soit la bonne réponse.\nReprésentante des piétons : Pour notre part, nous sommes convaincus qu’elles n’ont pas leur place sur les trottoirs. Il est probable que les accidents augmenteront si rien ne change.\nAdjoint au maire : Dans une certaine mesure, je vous rejoins. Il se peut qu’une limitation de vitesse et des zones de stationnement obligatoires suffisent.\nReprésentante des piétons : Je doute que les utilisateurs respectent ces règles sans contrôles réguliers.",
+  }, [
+    q("Sur quel point l’adjoint au maire est-il certain ?", "Les trottinettes posent des problèmes de sécurité.", ["Il faut les interdire totalement.", "Les piétons exagèrent."], "« Il est indéniable qu’elles posent des problèmes de sécurité »."),
+    q("Quelle est sa position sur l’interdiction ?", "Il doute qu’elle soit la bonne solution.", ["Il y est totalement favorable.", "Il n’a pas d’avis."], "« Je ne suis pas sûr cependant qu’une interdiction totale soit la bonne réponse »."),
+    q("De quoi la représentante des piétons est-elle convaincue ?", "Les trottinettes n’ont pas leur place sur les trottoirs.", ["Les trottinettes sont indispensables.", "Il faut plus de stationnements."], "« nous sommes convaincus qu’elles n’ont pas leur place sur les trottoirs »."),
+    q("Que propose l’adjoint ?", "Une limitation de vitesse et des zones de stationnement", ["Une interdiction immédiate", "Des trottinettes gratuites"], "« une limitation de vitesse et des zones de stationnement obligatoires »."),
+    q("De quoi doute la représentante des piétons ?", "Que les utilisateurs respectent les règles sans contrôles", ["Que les accidents existent", "Que la mairie agisse"], "« Je doute que les utilisateurs respectent ces règles sans contrôles réguliers »."),
+  ]),
+  lsQ(B2, "b2-ls-sembler", "Il semble que ou il me semble que ?", "Vie quotidienne", 5, "Choisissez la forme correcte.", [
+    q("Il me semble que tu ___ fatigué.", "es", ["sois", "serais été"], "Il me semble que : indicatif (une opinion personnelle assez sûre)."),
+    q("Il semble que le projet ___ abandonné.", "soit", ["est", "sera"], "Il semble que : subjonctif (apparence, incertitude)."),
+    q("Je me doute qu’il ___ en retard : il est toujours en retard.", "sera", ["soit", "fût"], "Se douter que (soupçonner, deviner) : indicatif."),
+    q("Je doute qu’il ___ à l’heure.", "arrive", ["arrivera", "arrivait"], "Douter que : subjonctif."),
+    q("Penses-tu qu’il ___ raison ? (doute)", "ait", ["a", "aura"], "Question avec inversion exprimant le doute : subjonctif possible."),
+  ]),
+
+  // ── Société et institutions ──
+  lsQ(B2, "b2-ls-societe-lexique", "La vie publique", "Société et institutions", 5, "Choisissez le mot qui convient.", [
+    q("Le fait de ne pas aller voter s’appelle…", "l’abstention", ["l’adhésion", "la cotisation"], "Le taux d’abstention."),
+    q("Un texte proposé par le gouvernement au Parlement est…", "un projet de loi", ["une proposition d’embauche", "un décret de naissance"], "Projet de loi (proposé par le gouvernement) ; proposition de loi (par des parlementaires)."),
+    q("En France, le Parlement est composé de l’Assemblée nationale et…", "du Sénat", ["du Conseil des ministres", "de la mairie"], "Le Sénat et l’Assemblée nationale."),
+    q("Ce qu’on peut acheter avec ses revenus, c’est…", "le pouvoir d’achat", ["le prix d’achat", "le droit d’achat"], "Le pouvoir d’achat."),
+    q("Une situation instable de l’emploi ou du logement est…", "la précarité", ["la prospérité", "la pérennité"], "Précarité ≠ stabilité."),
+    q("Une consultation où tous les citoyens votent oui ou non à une question est…", "un référendum", ["un sondage", "une pétition"], "Le référendum."),
+  ]),
+  lsT(B2, "b2-ls-commenter-mesure", "Commenter une réforme", "Société et institutions", 6, "Complétez avec un seul mot.", [
+    t("Cette réforme ___ à réduire le coût des logements.", "vise", "Viser à + infinitif : avoir pour objectif."),
+    t("Elle ___ un vif débat dans l’opinion publique.", "suscite", "Susciter un débat."),
+    t("Ses partisans font ___ qu’elle protège les locataires.", "valoir", "Faire valoir que : mettre en avant."),
+    t("Ses opposants ___ une atteinte au droit de propriété.", "dénoncent", "Dénoncer : critiquer publiquement."),
+    t("La loi a été ___ par l’Assemblée nationale en première lecture.", "adoptée", "Une loi est adoptée (votée)."),
+    t("Le taux de ___ aux dernières élections a été de 48 %.", "participation", "Le taux de participation (≠ abstention)."),
+  ]),
+  ce(B2, "b2-ce-budget-participatif", "Le budget participatif", "Société et institutions", 8, "Lisez l’article et répondez aux questions.", {
+    titre: "Quand les habitants décident de l’argent public",
+    contenu: "Depuis cinq ans, la ville consacre 5 % de son budget d’investissement à des projets proposés et votés par les habitants. Le principe est simple : chacun peut déposer une idée, les services municipaux vérifient sa faisabilité, puis les habitants de plus de seize ans votent. Jardins partagés, pistes cyclables, boîtes à livres : plus de 200 projets ont été réalisés. Les partisans du dispositif font valoir qu’il rapproche les citoyens de leurs élus. Ses détracteurs, eux, dénoncent une participation faible – à peine 8 % des habitants votent – et des projets souvent portés par les quartiers les plus favorisés. La municipalité envisage désormais d’organiser des ateliers dans les quartiers populaires afin d’élargir la participation.",
+  }, [
+    q("Quelle part du budget d’investissement est concernée ?", "5 %", ["8 %", "16 %"], "« 5 % de son budget d’investissement »."),
+    q("Qui peut voter ?", "Les habitants de plus de seize ans", ["Seulement les électeurs majeurs", "Les élus municipaux"], "« les habitants de plus de seize ans votent »."),
+    q("Quel argument avancent les partisans ?", "Le dispositif rapproche les citoyens de leurs élus.", ["Il permet de réduire les impôts.", "Il remplace les élections municipales."], "« il rapproche les citoyens de leurs élus »."),
+    q("Que critiquent les détracteurs ?", "La faible participation et la surreprésentation des quartiers favorisés", ["Le coût des boîtes à livres", "Le nombre trop élevé de projets"], "« une participation faible… des projets souvent portés par les quartiers les plus favorisés »."),
+    q("Que prévoit la municipalité ?", "Des ateliers dans les quartiers populaires", ["La suppression du dispositif", "Le vote obligatoire"], "« organiser des ateliers dans les quartiers populaires »."),
+  ]),
+
+  // ── Sciences et technologies ──
+  lsQ(B2, "b2-ls-sciences-lexique", "Le lexique de la science", "Sciences et technologies", 5, "Choisissez le mot qui convient.", [
+    q("Une explication provisoire qu’on va tester est…", "une hypothèse", ["une conclusion", "une preuve"], "On formule une hypothèse, puis on la vérifie."),
+    q("Tester un nouveau médicament sur des volontaires, c’est réaliser…", "un essai clinique", ["un dépistage", "un diagnostic"], "Essai clinique."),
+    q("L’inégalité d’accès aux outils numériques s’appelle…", "la fracture numérique", ["la dématérialisation", "la cybersécurité"], "La fracture numérique."),
+    q("Deux phénomènes qui varient ensemble présentent…", "une corrélation", ["une causalité certaine", "une contradiction"], "Corrélation ≠ causalité."),
+    q("Remplacer les documents papier par des fichiers numériques, c’est…", "la dématérialisation", ["la numérotation", "la miniaturisation"], "Dématérialiser une démarche."),
+    q("Un effet indésirable d’un traitement est…", "un effet secondaire", ["un effet placebo", "un effet de serre"], "Effet secondaire."),
+  ]),
+  lsQ(B2, "b2-ls-prudence-scientifique", "Présenter des résultats avec prudence", "Sciences et technologies", 5, "Choisissez la formulation la plus prudente et la plus juste.", [
+    q("Une seule étude, sur 50 personnes, observe un lien entre café et mémoire :", "Les résultats suggèrent un lien, qui reste à confirmer.", ["Les scientifiques ont prouvé que le café améliore la mémoire.", "Le café guérit les troubles de la mémoire."], "Une petite étude ne permet pas de conclure."),
+    q("Les ventes de glaces et les noyades augmentent ensemble en été :", "Il s’agit d’une corrélation, pas d’une causalité.", ["Les glaces provoquent les noyades.", "Les noyades font vendre des glaces."], "Un troisième facteur (la chaleur) explique les deux."),
+    q("Une méta-analyse de 200 études conclut à l’efficacité d’un vaccin :", "Les données montrent de façon solide l’efficacité du vaccin.", ["Personne ne sait si le vaccin fonctionne.", "Un chercheur pense peut-être que le vaccin fonctionne."], "Un grand nombre d’études concordantes : conclusion solide."),
+    q("Un article dit : « Selon une étude non publiée… »", "L’information doit être prise avec précaution.", ["L’information est forcément vraie.", "L’information est forcément fausse."], "Une étude non publiée n’a pas été évaluée par d’autres chercheurs."),
+    q("Pour introduire un résultat :", "L’étude montre que…", ["L’étude croit que…", "L’étude espère que…"], "Une étude montre, indique, révèle, suggère."),
+  ]),
+  ce(B2, "b2-ce-ia-medecine", "L’intelligence artificielle à l’hôpital", "Sciences et technologies", 8, "Lisez l’article et répondez aux questions.", {
+    titre: "Diagnostic : l’IA, nouvelle alliée des radiologues ?",
+    contenu: "Dans plusieurs hôpitaux, des algorithmes analysent désormais les radiographies pour repérer d’éventuelles fractures ou tumeurs. Selon une étude menée sur 40 000 examens, le logiciel détecterait certaines anomalies aussi bien qu’un radiologue expérimenté, et plus rapidement. Les médecins interrogés insistent toutefois sur un point : l’outil ne remplace pas leur jugement. Il signale les images suspectes, mais c’est le praticien qui pose le diagnostic et l’explique au patient. Des questions demeurent : qui est responsable en cas d’erreur ? Comment protéger les données de santé utilisées pour entraîner ces systèmes ? Pour l’instant, aucune réglementation spécifique ne répond entièrement à ces interrogations.",
+  }, [
+    q("Que font les algorithmes décrits ?", "Ils analysent des radiographies pour repérer des anomalies.", ["Ils opèrent les patients.", "Ils remplacent les radiologues."], "« des algorithmes analysent désormais les radiographies »."),
+    q("Pourquoi l’auteur emploie-t-il le conditionnel « détecterait » ?", "Pour présenter un résultat d’étude avec prudence", ["Pour exprimer un souhait", "Pour donner un ordre"], "Conditionnel de l’information rapportée."),
+    q("Sur quel point les médecins insistent-ils ?", "L’outil ne remplace pas leur jugement.", ["L’outil est inutile.", "L’outil est plus fiable qu’eux."], "« l’outil ne remplace pas leur jugement »."),
+    q("Qui pose le diagnostic ?", "Le praticien", ["L’algorithme", "Le patient"], "« c’est le praticien qui pose le diagnostic »."),
+    q("Quelle question reste sans réponse complète ?", "La responsabilité en cas d’erreur et la protection des données", ["Le prix des radiographies", "La formation des patients"], "« qui est responsable en cas d’erreur ? Comment protéger les données de santé… ? »"),
+  ]),
+
+  // ── Expressions idiomatiques ──
+  lsQ(B2, "b2-ls-idiomes-sens", "Que signifie l’expression ?", "Vie quotidienne", 5, "Choisissez le sens de l’expression.", [
+    q("« Il m’a posé un lapin. »", "Il n’est pas venu au rendez-vous.", ["Il m’a offert un animal.", "Il m’a posé une question difficile."], "Poser un lapin : ne pas venir."),
+    q("« J’ai du pain sur la planche. »", "J’ai beaucoup de travail.", ["Je fais de la pâtisserie.", "J’ai trop mangé."], "Avoir du pain sur la planche : beaucoup de travail."),
+    q("« Ça coûte les yeux de la tête. »", "C’est très cher.", ["C’est dangereux pour la vue.", "C’est gratuit."], "Coûter les yeux de la tête : très cher."),
+    q("« Elle a le cafard. »", "Elle est triste, déprimée.", ["Elle a un insecte chez elle.", "Elle est très en colère."], "Avoir le cafard : avoir des idées noires."),
+    q("« Ce n’est pas la mer à boire. »", "Ce n’est pas si difficile.", ["Il ne faut pas boire l’eau de mer.", "C’est impossible."], "Ce n’est pas la mer à boire : ce n’est pas insurmontable."),
+    q("« Il est tombé dans les pommes. »", "Il s’est évanoui.", ["Il a glissé au marché.", "Il est tombé amoureux."], "Tomber dans les pommes : s’évanouir."),
+  ]),
+  lsT(B2, "b2-ls-idiomes-completer", "Compléter l’expression", "Vie quotidienne", 6, "Complétez l’expression avec le mot qui manque.", [
+    t("Il a mis les ___ dans le plat en parlant de son divorce au mariage de sa sœur.", "pieds", "Mettre les pieds dans le plat : aborder maladroitement un sujet délicat."),
+    t("J’ai un ___ dans la gorge : je ne peux pas parler.", "chat", "Avoir un chat dans la gorge : être enroué."),
+    t("Il raconte des ___ : ne le crois pas !", "salades", "Raconter des salades : mentir."),
+    t("Ne t’inquiète pas, ce n’est pas grave : ne fais pas tout un ___ !", "fromage", "En faire tout un fromage : exagérer l’importance de quelque chose."),
+    t("Il a le ___ long : il connaît beaucoup de gens influents.", "bras", "Avoir le bras long : avoir de l’influence."),
+    t("Je vais lui dire ses quatre ___ : il exagère !", "vérités", "Dire ses quatre vérités à quelqu’un : lui dire franchement ce qu’on pense."),
+  ]),
+  lsQ(B2, "b2-ls-idiomes-situation", "Quelle expression pour cette situation ?", "Vie quotidienne", 5, "Choisissez l’expression qui convient à la situation.", [
+    q("Votre ami vous dit qu’il a gagné au loto, mais c’est faux.", "Il me mène en bateau.", ["Il a le bras long.", "Il a du pain sur la planche."], "Mener quelqu’un en bateau : le tromper."),
+    q("Vous n’avez pas dormi de la nuit.", "J’ai passé une nuit blanche.", ["J’ai eu une nuit noire.", "J’ai dormi comme un loir."], "Passer une nuit blanche : ne pas dormir."),
+    q("Vous êtes très surpris par une nouvelle.", "Je n’en reviens pas !", ["J’ai le cafard.", "Je jette l’éponge."], "Ne pas en revenir : être très étonné."),
+    q("Votre collègue abandonne un projet trop difficile.", "Il jette l’éponge.", ["Il prend la mouche.", "Il met la main à la pâte."], "Jeter l’éponge : abandonner."),
+    q("Votre voisin se vexe pour un rien.", "Il prend la mouche.", ["Il casse les pieds.", "Il donne sa langue au chat."], "Prendre la mouche : se fâcher pour peu de chose."),
+    q("Vous ne trouvez pas la réponse à une devinette.", "Je donne ma langue au chat.", ["Je mets les pieds dans le plat.", "Je tombe des nues."], "Donner sa langue au chat : renoncer à deviner."),
+  ]),
+  lsQ(B2, "b2-ls-idiomes-registre", "Expression imagée ou registre soutenu ?", "Travail", 5, "Dans une lettre formelle, choisissez la formulation la plus adaptée.", [
+    q("Au lieu de « Ce produit coûte les yeux de la tête » :", "Ce produit est particulièrement onéreux.", ["Ce produit est hyper cher.", "Ce produit, c’est le coup de bambou."], "Registre soutenu : onéreux."),
+    q("Au lieu de « Votre technicien m’a posé un lapin » :", "Votre technicien ne s’est pas présenté au rendez-vous convenu.", ["Votre technicien m’a lâché.", "Votre technicien n’est jamais venu, c’est nul."], "Formulation factuelle et neutre."),
+    q("Au lieu de « On a du pain sur la planche » :", "La charge de travail est importante.", ["On est débordés à mort.", "On est charrette."], "Registre professionnel."),
+    q("Au lieu de « J’en ai ras le bol » :", "Je ne peux plus accepter cette situation.", ["J’en ai marre.", "Ça me saoule."], "Expression de l’exaspération en registre soutenu."),
+    q("Au lieu de « Il a jeté l’éponge » :", "Il a renoncé à poursuivre le projet.", ["Il a tout lâché.", "Il a laissé tomber."], "Registre neutre : renoncer."),
+  ]),
+  co(B2, "b2-co-expressions-chronique", "Chronique : d’où viennent nos expressions ?", "Vie quotidienne", 6, "Vous écoutez une chronique à la radio (deux écoutes). Répondez aux questions.", {
+    titre: "Chronique « Les mots ont une histoire »",
+    contenu: "Aujourd’hui, parlons de l’expression « poser un lapin ». Au XIXe siècle, le mot « lapin » désignait, en argot, une chose qu’on ne paie pas. « Poser un lapin » signifiait alors partir sans payer une femme avec qui on avait rendez-vous. Le sens s’est ensuite élargi : aujourd’hui, poser un lapin, c’est simplement ne pas venir à un rendez-vous. Autre expression, « tomber dans les pommes » : l’origine est discutée. Selon une hypothèse, il s’agirait d’une déformation de « être dans les pâmes », du verbe se pâmer, qui signifiait s’évanouir. Comme souvent, les linguistes restent prudents : plusieurs explications coexistent.",
+  }, [
+    q("Au XIXe siècle, que désignait « lapin » en argot ?", "Une chose qu’on ne paie pas", ["Un rendez-vous amoureux", "Un animal de compagnie"], "« le mot “lapin” désignait, en argot, une chose qu’on ne paie pas »."),
+    q("Que signifie aujourd’hui « poser un lapin » ?", "Ne pas venir à un rendez-vous", ["Partir sans payer", "Offrir un cadeau"], "« ne pas venir à un rendez-vous »."),
+    q("Selon l’hypothèse citée, « tomber dans les pommes » viendrait…", "d’une déformation de « être dans les pâmes »", ["d’une chute dans un verger", "d’une recette de cuisine"], "« une déformation de “être dans les pâmes” »."),
+    q("Que signifiait « se pâmer » ?", "S’évanouir", ["Se promener", "Se fâcher"], "« se pâmer, qui signifiait s’évanouir »."),
+    q("Quelle est l’attitude des linguistes sur ces origines ?", "Ils restent prudents.", ["Ils sont tous d’accord.", "Ils refusent d’en parler."], "« les linguistes restent prudents : plusieurs explications coexistent »."),
+  ]),
+  lsT(B2, "b2-ls-idiomes-corps", "Les expressions avec le corps", "Vie quotidienne", 5, "Complétez avec une partie du corps.", [
+    t("Il ne faut pas se fier aux apparences : il a le cœur sur la ___. (il est généreux)", "main", "Avoir le cœur sur la main : être généreux."),
+    t("Ce bruit me casse les ___ ! (familier : m’agace)", "oreilles", "Casser les oreilles : faire trop de bruit."),
+    t("Elle a pris ses jambes à son ___ et elle a couru jusqu’à la gare.", "cou", "Prendre ses jambes à son cou : partir en courant."),
+    t("Je n’ai pas fermé l’___ de la nuit.", "œil", "Ne pas fermer l’œil : ne pas dormir."),
+    t("Il a un poil dans la ___ : il ne fait jamais rien. (familier)", "main", "Avoir un poil dans la main : être paresseux."),
+  ]),
+  lsQ(B2, "b2-ls-idiomes-animaux", "Les expressions avec des animaux", "Vie quotidienne", 5, "Choisissez le sens de l’expression.", [
+    q("« Il fait un froid de canard. »", "Il fait très froid.", ["Il fait doux.", "Il pleut beaucoup."], "Un froid de canard : un froid intense."),
+    q("« Quand les poules auront des dents. »", "Jamais", ["Bientôt", "Au printemps"], "Une chose impossible : jamais."),
+    q("« Être myope comme une taupe. »", "Voir très mal", ["Être très curieux", "Travailler sous terre"], "La taupe passe pour voir très mal."),
+    q("« Avoir une faim de loup. »", "Avoir très faim", ["Être agressif", "Manger lentement"], "Une faim intense."),
+    q("« Revenons à nos moutons. »", "Revenons à notre sujet.", ["Rentrons à la ferme.", "Comptons pour nous endormir."], "Reprendre le sujet principal."),
+  ]),
+
+  // ── Verbes et prépositions ──
+  lsT(B2, "b2-ls-a-ou-de", "À ou de ?", "Vie quotidienne", 6, "Complétez avec à ou de (contracté si nécessaire : au, aux, du, des).", [
+    t("Elle s’intéresse beaucoup ___ l’histoire de l’art.", "à", "S’intéresser à."),
+    t("J’ai besoin ___ ton aide.", "de", "Avoir besoin de."),
+    t("Nous avons renoncé ___ voyage en Asie.", "au", "Renoncer à + le voyage = au voyage."),
+    t("Tu te souviens ___ premier jour de classe ?", "du", "Se souvenir de + le = du."),
+    t("Il hésite ___ accepter ce poste.", "à", "Hésiter à + infinitif."),
+    t("Elle a décidé ___ changer de métier.", "de", "Décider de + infinitif."),
+  ]),
+  lsQ(B2, "b2-ls-penser-manquer", "Penser à / de, manquer à / de", "Famille", 5, "Choisissez la phrase qui exprime le sens indiqué.", [
+    q("Je regrette l’absence de ma sœur.", "Ma sœur me manque.", ["Je manque à ma sœur.", "Je manque de ma sœur."], "Manquer à : la personne absente est sujet."),
+    q("Mon opinion sur ce film t’intéresse.", "Qu’est-ce que tu penses de ce film ?", ["À quoi tu penses de ce film ?", "Qu’est-ce que tu penses à ce film ?"], "Penser de : avoir une opinion."),
+    q("Ce film occupe mon esprit.", "Je pense souvent à ce film.", ["Je pense souvent de ce film.", "Je pense souvent ce film."], "Penser à : avoir à l’esprit."),
+    q("Il n’a pas assez de patience.", "Il manque de patience.", ["La patience lui manque de.", "Il manque à la patience."], "Manquer de : ne pas avoir assez."),
+    q("Mes enfants regrettent mon absence.", "Je manque à mes enfants.", ["Mes enfants me manquent.", "Je manque de mes enfants."], "Je suis absent : je manque à mes enfants."),
+  ]),
+  lsQ(B2, "b2-ls-adjectifs-prepositions", "Les adjectifs et leur préposition", "Travail", 5, "Choisissez la préposition qui convient.", [
+    q("Il est capable ___ résoudre ce problème.", "de", ["à", "pour"], "Capable de."),
+    q("Nous sommes prêts ___ partir.", "à", ["de", "pour de"], "Prêt à."),
+    q("Elle est fière ___ ses enfants.", "de", ["à", "pour"], "Fier de."),
+    q("La commission est favorable ___ ce projet.", "à", ["de", "pour"], "Favorable à."),
+    q("Je suis conscient ___ difficultés.", "des", ["aux", "pour les"], "Conscient de + les = des."),
+    q("Il est habitué ___ travailler la nuit.", "à", ["de", "pour"], "Habitué à."),
+  ]),
+  lsT(B2, "b2-ls-verbes-infinitif", "Verbe + à / de + infinitif", "Travail", 6, "Complétez avec à ou de.", [
+    t("J’ai réussi ___ convaincre mon directeur.", "à", "Réussir à."),
+    t("Il a refusé ___ signer le contrat.", "de", "Refuser de."),
+    t("Nous commençons ___ comprendre le problème.", "à", "Commencer à."),
+    t("N’oublie pas ___ fermer la porte.", "de", "Oublier de."),
+    t("Elle l’a invité ___ dîner.", "à", "Inviter quelqu’un à."),
+    t("Le bruit m’empêche ___ dormir.", "de", "Empêcher quelqu’un de."),
+  ]),
+  lsQ(B2, "b2-ls-prepositions-correcte", "Quelle phrase est correcte ? (prépositions)", "Société et institutions", 5, "Choisissez la phrase correcte.", [
+    q("Participer :", "Nous participons à la manifestation.", ["Nous participons de la manifestation.", "Nous participons la manifestation."], "Participer à."),
+    q("Dépendre :", "Le résultat dépend de vous.", ["Le résultat dépend à vous.", "Le résultat dépend vous."], "Dépendre de."),
+    q("Se méfier :", "Méfiez-vous des fausses informations.", ["Méfiez-vous aux fausses informations.", "Méfiez-vous les fausses informations."], "Se méfier de."),
+    q("S’habituer :", "Je me suis habitué au climat.", ["Je me suis habitué du climat.", "Je me suis habitué le climat."], "S’habituer à."),
+    q("Se rendre compte :", "Il s’est rendu compte de son erreur.", ["Il s’est rendu compte à son erreur.", "Il s’est rendu compte son erreur."], "Se rendre compte de."),
+  ]),
+  lsT(B2, "b2-ls-prepositions-pronoms", "Y, en, à lui, de lui", "Vie quotidienne", 6, "Remplacez le complément par y, en, à lui / à elle / à eux ou de lui / d’elle / d’eux.", [
+    t("Je pense à mon examen. → J’___ pense.", "y", "Penser à + chose → y."),
+    t("Je pense à ma grand-mère. → Je pense à ___.", "elle", "Penser à + personne → à elle."),
+    t("Il se souvient de ce voyage. → Il s’___ souvient.", "en", "Se souvenir de + chose → en."),
+    t("Il se souvient de ses professeurs. → Il se souvient d’___.", "eux", "Se souvenir de + personnes → d’eux."),
+    t("Nous nous intéressons à la politique. → Nous nous ___ intéressons.", "y", "S’intéresser à + chose → y."),
+    t("Elle a besoin de son frère. → Elle a besoin de ___.", "lui", "Avoir besoin de + personne → de lui."),
+  ]),
+  co(B2, "b2-co-interview-sportive", "Interview d’une sportive", "Loisirs", 6, "Vous écoutez l’interview d’une athlète (deux écoutes). Répondez aux questions.", {
+    titre: "Interview",
+    contenu: "Journaliste : Vous avez renoncé aux Jeux olympiques l’an dernier. Pourquoi ?\nAthlète : Je souffrais d’une blessure au genou. J’ai hésité longtemps à me faire opérer, mais j’ai fini par accepter.\nJournaliste : Votre famille vous a soutenue ?\nAthlète : Énormément. Je pense souvent à mes parents, qui m’ont appris à ne jamais abandonner. Et ma fille me manque terriblement pendant les compétitions.\nJournaliste : Vous vous sentez prête à reprendre ?\nAthlète : Oui. Je me suis habituée à un nouveau rythme d’entraînement, et je suis consciente de mes limites. Mon objectif, c’est de participer aux championnats d’Europe en août.",
+  }, [
+    q("À quoi l’athlète a-t-elle renoncé ?", "Aux Jeux olympiques", ["Aux championnats d’Europe", "À sa carrière"], "« Vous avez renoncé aux Jeux olympiques »."),
+    q("Pourquoi a-t-elle hésité ?", "Elle n’était pas sûre de vouloir se faire opérer.", ["Elle ne voulait pas quitter sa famille.", "Elle n’aimait pas son entraîneur."], "« J’ai hésité longtemps à me faire opérer »."),
+    q("Qui lui manque pendant les compétitions ?", "Sa fille", ["Ses parents", "Son entraîneur"], "« ma fille me manque terriblement »."),
+    q("Qu’ont appris ses parents à l’athlète ?", "À ne jamais abandonner", ["À courir vite", "À se reposer"], "« qui m’ont appris à ne jamais abandonner »."),
+    q("Quel est son objectif ?", "Participer aux championnats d’Europe", ["Gagner les Jeux olympiques", "Devenir entraîneuse"], "« participer aux championnats d’Europe en août »."),
+  ]),
+
+  // ── Phonétique ──
+  lsQ(B2, "b2-ls-er-e-ez", "-er, -é, -ez, -ait : choisir la bonne terminaison", "Vie quotidienne", 5, "Choisissez la forme correcte.", [
+    q("Il faut ___ avant de partir. (manger)", "manger", ["mangé", "mangez"], "Après il faut : infinitif (il faut vendre)."),
+    q("Nous avons ___ au restaurant. (manger)", "mangé", ["manger", "mangeait"], "Après avoir : participe passé (nous avons vendu)."),
+    q("Vous ___ trop vite ! (manger, présent)", "mangez", ["mangé", "manger"], "Vous + présent : -ez."),
+    q("Avant, il ___ à la cantine. (manger, imparfait)", "mangeait", ["mangé", "manger"], "Habitude passée : imparfait."),
+    q("Elle est venue pour ___ avec nous. (déjeuner)", "déjeuner", ["déjeuné", "déjeunait"], "Après pour : infinitif (pour vendre)."),
+    q("Le repas ___ par les élèves était délicieux. (préparer)", "préparé", ["préparer", "préparez"], "Participe employé comme adjectif (le repas vendu)."),
+  ]),
+  lsT(B2, "b2-ls-homophones-b2", "Ces, ses, c’est, s’est", "Vie quotidienne", 6, "Complétez avec ces, ses, c’est ou s’est.", [
+    t("___ ici que nous nous sommes rencontrés.", "C’est", "C’est = cela est."),
+    t("Elle ___ trompée de route.", "s’est", "Verbe pronominal au passé composé : s’est trompée."),
+    t("___ livres sont à moi : ne les prends pas.", "Ces", "Ces = ceux-là (démonstratif)."),
+    t("Il a oublié ___ clés chez lui.", "ses", "Ses = les siennes (possessif)."),
+    t("___ une excellente idée !", "C’est", "C’est + nom."),
+    t("Le directeur ___ excusé pour le retard.", "s’est", "S’excuser au passé composé."),
+  ]),
+  lsQ(B2, "b2-ls-homophones-varies", "Peu, peut, peux ; quel, qu’elle ; sans, s’en", "Vie quotidienne", 5, "Choisissez la forme correcte.", [
+    q("Il ___ venir demain.", "peut", ["peu", "peux"], "Peut = pouvait (verbe pouvoir, 3e personne)."),
+    q("Il a ___ d’amis dans cette ville.", "peu", ["peut", "peux"], "Peu = pas beaucoup."),
+    q("___ belle journée !", "Quelle", ["Qu’elle", "Quel"], "Quelle (exclamation) + nom féminin."),
+    q("Je crois ___ a raison.", "qu’elle", ["quelle", "qu’elles a"], "Qu’elle = que + elle."),
+    q("Il est parti ___ dire au revoir.", "sans", ["s’en", "c’en"], "Sans = préposition (absence)."),
+    q("Elle ___ souvient très bien.", "s’en", ["sans", "c’en"], "Se souvenir de → s’en souvenir."),
+  ]),
+  lsQ(B2, "b2-ls-prosodie", "Les pauses et l’intonation d’un exposé", "Société et institutions", 5, "Choisissez la réponse correcte.", [
+    q("Dans une énumération (« la pollution, le bruit et les embouteillages »), la voix…", "monte sur chaque élément et descend sur le dernier", ["descend sur chaque élément", "reste plate du début à la fin"], "Montée = « ce n’est pas fini » ; descente = fin."),
+    q("En français, l’accent tombe généralement…", "sur la dernière syllabe du groupe rythmique", ["sur la première syllabe de chaque mot", "sur le mot le plus long"], "Accent final de groupe."),
+    q("Pour signaler une articulation (« Ensuite… »), il est utile de…", "faire une courte pause après le connecteur", ["parler plus vite", "baisser la voix jusqu’au chuchotement"], "La pause aide l’auditeur à suivre le plan."),
+    q("Pour insister sur un mot important, on peut…", "accentuer sa première syllabe et ralentir", ["le répéter cinq fois", "le prononcer plus bas"], "Accent d’insistance."),
+    q("Une voix qui descend en fin de phrase indique…", "que l’idée est terminée", ["une question", "une hésitation"], "Intonation conclusive."),
+  ]),
+  co(B2, "b2-co-expose-structure", "Un exposé bien structuré", "Société et institutions", 6, "Vous écoutez le début d’un exposé (deux écoutes). Répondez aux questions.", {
+    titre: "Exposé : faut-il interdire les voitures en centre-ville ?",
+    contenu: "Le document que j’ai tiré traite d’une question qui divise de nombreuses villes : faut-il interdire les voitures en centre-ville ? Je vais d’abord présenter les arguments en faveur de cette mesure, puis les difficultés qu’elle soulève, avant de donner mon opinion. Premièrement, réduire la circulation améliore la qualité de l’air : à Pontevedra, en Espagne, les émissions ont fortement baissé. Deuxièmement, les rues piétonnes favorisent le commerce de proximité. Cependant, cette mesure pose problème aux personnes âgées et aux artisans, qui ont besoin d’un véhicule. C’est pourquoi je pense qu’il faut l’accompagner d’exceptions et de transports en commun efficaces.",
+  }, [
+    q("Quelle est la question traitée par l’exposé ?", "Faut-il interdire les voitures en centre-ville ?", ["Faut-il construire plus de parkings ?", "Faut-il développer le vélo électrique ?"], "« faut-il interdire les voitures en centre-ville ? »"),
+    q("Combien de parties l’orateur annonce-t-il ?", "Trois : les arguments pour, les difficultés, son opinion", ["Deux : les avantages et la conclusion", "Une seule"], "« d’abord… puis… avant de donner mon opinion »."),
+    q("Quel exemple l’orateur donne-t-il ?", "Pontevedra, en Espagne", ["Paris", "Amsterdam"], "« à Pontevedra, en Espagne »."),
+    q("Pour qui la mesure pose-t-elle problème ?", "Les personnes âgées et les artisans", ["Les touristes", "Les cyclistes"], "« aux personnes âgées et aux artisans »."),
+    q("Quelle est l’opinion de l’orateur ?", "Il faut accompagner la mesure d’exceptions et de transports efficaces.", ["Il faut renoncer à la mesure.", "Il faut l’appliquer sans exception."], "« il faut l’accompagner d’exceptions et de transports en commun efficaces »."),
+  ]),
+];
+
 /** Activités nouvelles de ce fichier (marquées « nouveau · à relire » dans le cahier de relecture). */
-export const ACTIVITES_PROGRAMME: Activite[] = [...PROGRAMME_A1, ...PROGRAMME_A2, ...PROGRAMME_B1];
+export const ACTIVITES_PROGRAMME: Activite[] = [...PROGRAMME_A1, ...PROGRAMME_A2, ...PROGRAMME_B1, ...PROGRAMME_B2];
 export const NOUVEAUTES_PROGRAMME = new Set(ACTIVITES_PROGRAMME.map((a) => a.id));
 
 /** Activités (nouvelles ou déjà existantes) rattachées à chaque fiche du programme. */
@@ -2099,5 +2644,21 @@ export const LIENS_PROGRAMME: Record<string, string[]> = {
   "b1-phonetique": ["b1-ls-oral-familier", "b1-ls-e-caduc", "b1-ls-liaisons-b1", "b1-ls-intonation", "b1-co-francais-parle", "b1-co-velo-ville", "b1-co-langues-enfants", "b1-co-entretien-embauche", "b1-co-sommeil", "b1-co-recit-adverbes"],
   "b1-comprendre-documents": ["b1-co-radio", "b1-co-etudier-etranger", "b1-co-colocation-intergenerationnelle", "b1-co-gaspillage", "b1-co-annonce-musee", "b1-co-repair-cafe", "b1-ce-train-nuit", "b1-ce-choisir-formation", "b1-ce-semaine-quatre-jours", "b1-ce-courrier-lecteurs", "b1-ce-tourisme-masse"],
   "b1-reussir-oral": ["b1-po-entretien-projets", "b1-po-entretien-loisirs", "b1-po-interaction-colocataire", "b1-po-interaction-agence", "b1-po-interaction-ami-projet", "b1-po-interaction-chauffage", "b1-po-interaction-vacances", "b1-po-point-de-vue", "b1-po-point-de-vue-teletravail", "b1-po-point-de-vue-benevolat", "b1-po-point-de-vue-uniforme"],
+  // B2
+  "b2-passif": ["b2-ls-passif-former", "b2-ls-passif-par-de", "b2-ls-passif-possible", "b2-ls-passif-alternatives", "b2-ls-passif-presse", "b2-co-flash-info", "b2-ls-accord-etre-avoir", "b2-ls-cond-passe-journal", "b2-co-verification-information", "b2-ce-sobriete-numerique"],
+  "b2-connecteurs-logiques": ["b2-ls-cause-avancee", "b2-ls-consequence-avancee", "b2-ls-but-crainte", "b2-ls-connecteurs-texte", "b2-ce-semaine-scolaire", "b2-ls-subj-conjonctions", "b2-ls-subj-conjonctions-mode", "b2-ce-deserts-medicaux", "b2-pe-article-transports-gratuits", "b2-ce-ville-quart-heure"],
+  "b2-futur-anterieur": ["b2-ls-futur-anterieur-formes", "b2-ls-futur-anterieur-emploi", "b2-ls-futur-anterieur-projet", "b2-ls-futur-anterieur-supposition", "b2-co-ville-2035", "b2-ce-ville-quart-heure", "b2-co-agriculture-urbaine", "b2-ls-hyp-reelle", "b2-po-vols-courts", "b2-pe-lettre-candidature-echange"],
+  "b2-conditionnel-passe": ["b2-ls-cond-passe-formes", "b2-ls-cond-passe-emplois", "b2-ls-cond-passe-journal", "b2-ls-hyp-passe", "b2-ls-hyp-regrets", "b2-ls-hyp-mixte", "b2-ls-hyp-trois-types", "b2-ls-hyp-correcte", "b2-co-flash-info", "b2-ce-ia-medecine"],
+  "b2-relatifs-composes": ["b2-ls-lequel", "b2-ls-auquel-duquel", "b2-ls-dont-ou-duquel", "b2-ls-qui-ou-lequel", "b2-ls-relatifs-composes-texte", "b2-ls-relatifs-composes-correcte", "b2-ls-consequence-avancee", "b1-ls-dont", "b1-ls-relatifs-correcte", "b2-pe-lettre-candidature-echange"],
+  "b2-accord-participe": ["b2-ls-accord-avoir", "b2-ls-accord-etre-avoir", "b2-ls-accord-pieges", "b2-ls-accord-texte", "b2-ls-accord-faire-laisser", "b2-co-dictee-accords", "b2-ls-passif-former", "b2-ls-passif-presse", "b1-ls-doubles-passe", "voltaire-ls-homophones"],
+  "b2-articuler-texte": ["b2-ls-articulateurs-fonction", "b2-ls-articuler-paragraphe", "b2-ls-en-effet-en-fait", "b2-ls-reformuler", "b2-co-expose-structure", "b2-pe-essai-ia-ecole", "b2-pe-article-cours-en-ligne", "b2-pe-courrier-langues", "b2-ce-tribune-notes", "lexique-b2-argumenter"],
+  "b2-certitude-doute": ["b2-ls-certitude-mode", "b2-ls-degres-certitude", "b2-ls-nuancer-debat", "b2-co-debat-nuances", "b2-ls-sembler", "b2-ls-subj-ou-indic", "b2-ls-subj-correcte", "b2-ls-prudence-scientifique", "b2-co-transports-gratuits", "b2-po-publicite"],
+  "b2-societe": ["b2-ls-societe-lexique", "b2-ls-commenter-mesure", "b2-ce-budget-participatif", "b2-ce-gratuite-musees", "b2-ce-deserts-medicaux", "b2-ce-droit-deconnexion", "b2-co-langues-regionales", "b2-pe-lettre-maire", "lexique-b2-argumenter", "lexique-sens-b2-argumenter", "b2-ce-semaine-scolaire"],
+  "b2-sciences-technologies": ["b2-ls-sciences-lexique", "b2-ls-prudence-scientifique", "b2-ce-ia-medecine", "lexique-b2-numerique", "lexique-sens-b2-numerique", "lexique-phrases-b2-numerique", "b2-co-memoire-apprentissage", "b2-co-teleconsultation", "b2-ce-sobriete-numerique", "b2-ce-ia-emploi", "b2-po-code-ecole"],
+  "b2-expressions-idiomatiques": ["b2-ls-idiomes-sens", "b2-ls-idiomes-completer", "b2-ls-idiomes-situation", "b2-ls-idiomes-registre", "b2-co-expressions-chronique", "b2-ls-idiomes-corps", "b2-ls-idiomes-animaux", "c2-ls-idiomes-sens", "c2-ls-idiomes-contexte", "b2-pe-reclamation-banque"],
+  "b2-verbes-prepositions": ["b2-ls-a-ou-de", "b2-ls-penser-manquer", "b2-ls-adjectifs-prepositions", "b2-ls-verbes-infinitif", "b2-ls-prepositions-correcte", "b2-ls-prepositions-pronoms", "b2-co-interview-sportive", "b2-ls-auquel-duquel", "b2-ls-subj-infinitif", "a2-ls-penser-a"],
+  "b2-phonetique": ["b2-ls-er-e-ez", "b2-ls-homophones-b2", "b2-ls-homophones-varies", "b2-ls-prosodie", "b2-co-expose-structure", "voltaire-ls-homophones", "b2-co-debat", "b2-co-salaires-sport", "b2-po-expose", "b2-co-dictee-accords"],
+  "b2-comprendre-documents": ["b2-co-debat", "b2-co-habitat-partage", "b2-co-transports-gratuits", "b2-co-mode-jetable", "b2-co-teleconsultation", "b2-co-verification-information", "b2-ce-ia-emploi", "b2-ce-droit-deconnexion", "b2-ce-jeunes-lecture", "b2-ce-louer-plutot-acheter", "b2-ce-tribune-notes", "b2-ce-bibliotheques"],
+  "b2-reussir-ecrit": ["b2-pe-lettre-maire", "b2-pe-article-cours-en-ligne", "b2-pe-forum-deserts-medicaux", "b2-pe-lettre-direction-lycee", "b2-pe-article-transports-gratuits", "b2-pe-essai-ia-ecole", "b2-pe-reclamation-banque", "b2-pe-article-mode-jetable", "b2-pe-courrier-langues", "b2-pe-lettre-candidature-echange", "b2-ls-articuler-paragraphe"],
   "a1-remplir-formulaire": ["a1-pe-fiche-cuisine", "a1-pe-fiche-transport", "a1-pe-fiche-association", "a1-pe-fiche-location-vacances", "a1-pe-fiche-concours", "a1-pe-fiche-salle-sport", "a1-ls-formulaire-rubriques", "a1-pe-fiche-mediatheque", "a1-pe-fiche-hotel", "a1-pe-fiche-cours", "a1-ls-date"],
 };
