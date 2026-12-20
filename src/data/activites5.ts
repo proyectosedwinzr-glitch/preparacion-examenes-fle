@@ -2987,8 +2987,345 @@ export const PROGRAMME_C1: Activite[] = [
   ]),
 ];
 
+// ─────────────────────────── C2 ───────────────────────────
+const C2 = "C2" as const;
+const EXC2: ExamId[] = ["dalf", "tcf"];
+const EXV: ExamId[] = ["dalf", "voltaire"];
+const c2Q = (id: string, titre: string, theme: string, duree: number, consigne: string, items: Item[], examens: ExamId[] = EXC2): Activite => ({ ...lsQ(C2, id, titre, theme, duree, consigne, items), examens });
+const c2T = (id: string, titre: string, theme: string, duree: number, consigne: string, phrases: Phrase[], examens: ExamId[] = EXC2): Activite => ({ ...lsT(C2, id, titre, theme, duree, consigne, phrases), examens });
+const c2CO = (id: string, titre: string, theme: string, duree: number, consigne: string, support: { titre: string; contenu: string }, items: Item[]): Activite => ({ ...co(C2, id, titre, theme, duree, consigne, support, items), examens: EXC2 });
+const c2CE = (id: string, titre: string, theme: string, duree: number, consigne: string, support: { titre: string; contenu: string }, items: Item[]): Activite => ({ ...ce(C2, id, titre, theme, duree, consigne, support, items), examens: EXC2 });
+export const PROGRAMME_C2: Activite[] = [
+  // ── Subjonctif imparfait ──
+  c2Q("c2-ls-subj-imp-reconnaitre", "Reconnaître le subjonctif imparfait", "Littérature et arts", 6, "Répondez aux questions sur les formes verbales.", [
+    q("« Bien qu’il fût fatigué, il continua sa route. » Quelle est la forme fût ?", "Un subjonctif imparfait", ["Un passé simple de l’indicatif", "Un conditionnel présent"], "Bien que se construit avec le subjonctif ; l’accent circonflexe distingue le subjonctif imparfait (fût) du passé simple (fut)."),
+    q("« Il fut surpris par la nouvelle. » Quelle est la forme fut ?", "Un passé simple de l’indicatif", ["Un subjonctif imparfait", "Un imparfait de l’indicatif"], "Proposition principale, sans accent : passé simple de être."),
+    q("« Il eût fallu partir plus tôt. » Que signifie cette phrase ?", "Il aurait fallu partir plus tôt.", ["Il avait fallu partir plus tôt.", "Il fallut partir plus tôt."], "Le subjonctif plus-que-parfait a ici la valeur d’un conditionnel passé (on l’appelle conditionnel passé deuxième forme)."),
+    q("Quelle est la forme de faire au subjonctif imparfait, à la 3e personne du singulier ?", "qu’il fît", ["qu’il fit", "qu’il fasse"], "Tu fis → qu’il fît, avec accent. Fit est un passé simple ; fasse, un subjonctif présent."),
+    q("Quelle est la forme de venir au subjonctif imparfait, à la 3e personne du singulier ?", "qu’il vînt", ["qu’il vint", "qu’il vienne"], "Tu vins → qu’il vînt. Vint est un passé simple ; vienne, un subjonctif présent."),
+    q("« Je doutais qu’elle eût compris. » Quel rapport de temps exprime eût compris ?", "Une action antérieure à « je doutais »", ["Une action simultanée à « je doutais »", "Une action postérieure à « je doutais »"], "Le subjonctif plus-que-parfait marque l’antériorité par rapport à un verbe principal au passé."),
+  ]),
+  c2Q("c2-ls-subj-imp-moderniser", "Du subjonctif imparfait au français d’aujourd’hui", "Littérature et arts", 6, "Choisissez la transposition correcte en français courant.", [
+    q("« Il fallait qu’il partît. »", "Il fallait qu’il parte.", ["Il fallait qu’il partait.", "Il fallait qu’il partira."], "Dans la langue courante, on emploie le subjonctif présent après un verbe principal au passé."),
+    q("« Je craignais qu’elle ne fût déjà partie. »", "Je craignais qu’elle ne soit déjà partie.", ["Je craignais qu’elle était déjà partie.", "Je craignais qu’elle ne serait déjà partie."], "Le subjonctif plus-que-parfait devient un subjonctif passé ; le ne explétif peut rester après craindre."),
+    q("« Quoiqu’il eût raison, personne ne l’écouta. »", "Bien qu’il ait raison, personne ne l’a écouté.", ["Bien qu’il avait raison, personne ne l’a écouté.", "Bien qu’il aurait raison, personne ne l’a écouté."], "Eût est ici le subjonctif imparfait de avoir (simultanéité) : il devient ait. Bien que exige le subjonctif."),
+    q("« S’il l’eût su, il fût venu. »", "S’il l’avait su, il serait venu.", ["S’il l’aurait su, il serait venu.", "S’il le savait, il viendrait."], "Conditionnel passé deuxième forme : si + plus-que-parfait de l’indicatif, puis conditionnel passé. Jamais de conditionnel après si."),
+    q("« Ils attendirent que la pluie cessât. »", "Ils ont attendu que la pluie cesse.", ["Ils ont attendu que la pluie cessait.", "Ils ont attendu que la pluie cessera."], "Attendre que + subjonctif ; cessât devient cesse."),
+  ]),
+  c2T("c2-ls-subj-imp-figees", "Fût-ce, qu’à cela ne tienne : les tournures figées", "Littérature et arts", 6, "Complétez avec la forme qui convient.", [
+    t("Ne ___-ce que pour une heure, passez nous voir.", "fût", "Ne fût-ce que = ne serait-ce que (subjonctif imparfait figé)."),
+    t("Elle tiendra sa promesse, ___-ce au prix d’une nuit blanche.", "fût", "Fût-ce = même si c’est (concession, registre soutenu)."),
+    t("La salle est prise ? Qu’à cela ne ___ : nous nous réunirons ailleurs.", "tienne", "Qu’à cela ne tienne : peu importe (subjonctif présent figé)."),
+    t("Il faut terminer ce dossier coûte que ___.", "coûte", "Coûte que coûte : à tout prix."),
+    t("Il eût été préférable que la décision ___ prise plus tôt.", ["fût", "soit"], "Registre littéraire : fût (subjonctif imparfait) ; langue courante : soit."),
+    t("Elle attendit qu’il ___ parti pour ouvrir la lettre.", ["fût", "soit"], "Registre littéraire : qu’il fût parti (subjonctif plus-que-parfait) ; langue courante : qu’il soit parti (subjonctif passé)."),
+  ]),
+  c2CE("c2-ce-subj-imp-recit", "Un récit à la manière classique", "Littérature et arts", 8, "Lisez ce récit écrit dans une langue classique, puis répondez aux questions.", {
+    titre: "La lettre",
+    contenu: "Quoique la nuit fût tombée depuis longtemps, Hélène ne pouvait se résoudre à monter dans sa chambre. Elle attendait que la maison fût tout à fait silencieuse pour relire la lettre arrivée le matin. Il eût été plus sage de la brûler sans l’ouvrir ; mais il eût fallu, pour cela, qu’elle fût moins curieuse, ou moins malheureuse. Son père eût voulu qu’elle épousât le notaire ; elle avait feint d’y consentir, afin qu’on la laissât en paix. Lorsque enfin elle déplia la feuille, elle s’aperçut qu’on en avait déchiré la signature.",
+  }, [
+    q("Pourquoi Hélène attend-elle avant de relire la lettre ?", "Elle veut que toute la maison soit silencieuse.", ["Elle attend le retour de son père.", "Elle n’a pas encore reçu la lettre."], "« Elle attendait que la maison fût tout à fait silencieuse »."),
+    q("Que signifie « Il eût été plus sage de la brûler » ?", "Il aurait été plus sage de la brûler.", ["Il avait été sage de la brûler.", "Elle a brûlé la lettre."], "Eût été : subjonctif plus-que-parfait à valeur de conditionnel passé."),
+    q("Pourquoi n’a-t-elle pas brûlé la lettre ?", "Elle était trop curieuse ou trop malheureuse.", ["Son père le lui avait interdit.", "Le notaire voulait la lire."], "« il eût fallu… qu’elle fût moins curieuse, ou moins malheureuse »."),
+    q("Que souhaitait son père ?", "Qu’elle épouse le notaire", ["Qu’elle quitte la maison", "Qu’elle écrive au notaire"], "« Son père eût voulu qu’elle épousât le notaire » : épousât est un subjonctif imparfait."),
+    q("Pourquoi Hélène a-t-elle fait semblant d’accepter ?", "Pour qu’on la laisse tranquille", ["Parce qu’elle aimait le notaire", "Pour obtenir de l’argent"], "« afin qu’on la laissât en paix »."),
+    q("Que découvre-t-elle à la fin ?", "La signature a été arrachée.", ["La lettre est vide.", "La lettre vient de son père."], "« on en avait déchiré la signature »."),
+  ]),
+
+  // ── Style ──
+  c2Q("c2-ls-inversion-soutenue", "L’inversion du sujet en registre soutenu", "Méthode", 6, "Choisissez la phrase correcte en registre soutenu.", [
+    q("Avec peut-être en tête de phrase :", "Peut-être faudrait-il revoir le calendrier.", ["Peut-être il faudrait-il revoir le calendrier.", "Peut-être faudrait il revoir le calendrier."], "Peut-être en tête de phrase entraîne l’inversion du sujet, avec un trait d’union entre le verbe et le pronom."),
+    q("Avec à peine… que :", "À peine était-il arrivé qu’on l’appela au téléphone.", ["À peine il était arrivé quand on l’appela au téléphone.", "À peine était-il arrivé alors on l’appela au téléphone."], "À peine en tête : inversion, puis que (et non quand ou alors)."),
+    q("Avec aussi au sens de « c’est pourquoi » :", "Le budget est limité ; aussi devons-nous faire des choix.", ["Le budget est limité ; aussi nous devons-nous faire des choix.", "Le budget est limité ; aussi devons nous faire des choix."], "Aussi (= c’est pourquoi) en tête : inversion avec trait d’union ; on ne répète pas le pronom."),
+    q("Dans « Sans doute a-t-il raison », pourquoi écrit-on -t- ?", "Pour éviter la rencontre de deux voyelles (a / il)", ["Parce que le verbe est au passé", "Parce que sans doute exige toujours un t"], "C’est le t euphonique, placé entre deux voyelles : a-t-il, va-t-elle, parle-t-on."),
+    q("Quelle phrase emploie l’inversion dans une relative pour équilibrer la phrase ?", "Voici la maison qu’a construite mon grand-père.", ["Voici la maison que mon grand-père il a construite.", "Voici la maison qu’a construit-il mon grand-père."], "Le sujet long est placé après le verbe ; le participe s’accorde avec que (la maison), COD placé avant."),
+    q("Avec ainsi en tête de phrase :", "Ainsi s’achève une époque.", ["Ainsi s’achève-t-elle une époque.", "Ainsi une époque s’achève-t-elle elle."], "Avec un sujet nom, l’inversion simple est possible : ainsi s’achève une époque."),
+  ]),
+  c2Q("c2-ls-procedes-style", "Nommer le procédé de style", "Méthode", 6, "Quel procédé l’auteur emploie-t-il ?", [
+    q("« Les uns s’indignent, d’autres se taisent, la plupart oublient. »", "Un rythme ternaire", ["Une phrase nominale", "Une inversion du sujet"], "Trois propositions de construction semblable : rythme ternaire."),
+    q("« Une réforme ? Plutôt un aveu d’impuissance. »", "Des phrases nominales", ["Un rythme ternaire", "Une inversion du sujet"], "Aucune des deux phrases n’a de verbe conjugué."),
+    q("« Aux uns la gloire, aux autres l’oubli. »", "Une ellipse du verbe dans un parallélisme", ["Une inversion du sujet", "Une gradation"], "Le verbe (revient, est promis…) est sous-entendu ; les deux membres sont construits de la même façon."),
+    q("« Le projet promettait des emplois, des logements, des parcs. Il n’a rien tenu. »", "Une chute : une phrase brève après une énumération", ["Une phrase nominale", "Une inversion du sujet"], "La phrase courte, après la longue, crée un effet de rupture."),
+    q("« Lire, comprendre, agir : telle est notre mission. »", "Une énumération en gradation", ["Une phrase interrogative", "Une litote"], "Trois infinitifs, du plus simple au plus engageant."),
+  ]),
+  c2Q("c2-ls-reecrire-style", "Réécrire avec élégance", "Méthode", 6, "Choisissez la meilleure réécriture.", [
+    q("« Il y a des gens qui partent et il y a d’autres gens qui restent. »", "Les uns partent, les autres restent.", ["Il y en a qui partent et il y en a qui restent.", "Des gens partent et d’autres gens restent aussi."], "L’ellipse et le parallélisme rendent la phrase plus dense."),
+    q("« Il était à peine sorti. À ce moment-là, l’orage éclata. »", "À peine était-il sorti que l’orage éclata.", ["À peine sorti, l’orage éclata.", "Il était à peine sorti, l’orage il éclata."], "« À peine sorti, l’orage éclata » est fautif : le participe se rapporterait à l’orage, qui n’est pas sorti."),
+    q("Titre de presse pour : « Le gouvernement a décidé de reporter la réforme. »", "Report de la réforme", ["Reporter la réforme", "La réforme, reportée par le gouvernement qui l’a décidé"], "Le titre de presse privilégie la phrase nominale, brève et sans verbe."),
+    q("« C’est un problème qui est grave et qui est urgent. »", "C’est un problème grave et urgent.", ["C’est un problème qui est grave, qui est urgent.", "C’est un problème qui est grave et urgent qu’il est."], "Les relatives inutiles alourdissent la phrase : on garde les deux adjectifs."),
+    q("« Il est possible que le directeur ait raison. »", "Peut-être le directeur a-t-il raison.", ["Peut-être le directeur il a raison.", "Peut-être a le directeur raison."], "Avec un sujet nom, peut-être entraîne une inversion complexe : le nom, puis le verbe et le pronom de reprise."),
+  ]),
+  c2CE("c2-ce-style-chronique", "Une chronique au style travaillé", "Société", 8, "Lisez cette chronique, puis répondez aux questions.", {
+    titre: "Chronique",
+    contenu: "Une réunion. Puis une autre. Puis une troisième, pour préparer les deux premières. Ainsi va la vie de bureau, où l’on parle beaucoup du travail et où l’on en fait de moins en moins. Peut-être faudrait-il s’en inquiéter ; sans doute est-il plus confortable d’en rire. Les uns prennent des notes, les autres consultent leur téléphone, tous approuvent. Et lorsque, à dix-huit heures, la salle se vide enfin, une question demeure, que personne n’a osé poser : de quoi avons-nous parlé ?",
+  }, [
+    q("Quel est l’effet des trois premières phrases ?", "Elles imitent, par leur brièveté, la succession sans fin des réunions.", ["Elles présentent des chiffres précis.", "Elles introduisent un dialogue."], "Trois phrases nominales brèves : le rythme mime l’accumulation."),
+    q("Quel procédé reconnaît-on dans « Peut-être faudrait-il s’en inquiéter » ?", "Une inversion du sujet après peut-être", ["Une phrase nominale", "Une comparaison"], "Peut-être en tête de phrase entraîne l’inversion : faudrait-il."),
+    q("« Les uns prennent des notes, les autres consultent leur téléphone, tous approuvent. » Quel est l’effet ?", "Un rythme ternaire qui se termine sur une conclusion ironique", ["Une définition du travail", "Une critique des téléphones uniquement"], "Trois propositions ; la dernière (tous approuvent) révèle que personne n’écoute vraiment."),
+    q("Quel est le ton général de la chronique ?", "Ironique", ["Tragique", "Purement informatif"], "L’auteur se moque de l’inefficacité des réunions."),
+    q("Quel est l’effet de la question finale ?", "Une chute qui souligne l’inutilité de la journée", ["Une vraie demande d’information au lecteur", "Le résumé d’une réunion précise"], "La question rhétorique conclut sur l’absurdité de ces réunions."),
+  ]),
+
+  // ── Figures de style ──
+  c2Q("c2-ls-figures-distinguer", "Litote, euphémisme, oxymore, chiasme…", "Littérature et arts", 6, "Nommez la figure de style.", [
+    q("« Va, je ne te hais point. » (Corneille, Le Cid)", "Une litote", ["Un euphémisme", "Une hyperbole"], "Chimène dit moins (je ne te hais point) pour faire entendre plus (je t’aime)."),
+    q("« Il nous a quittés la semaine dernière. » (= il est mort)", "Un euphémisme", ["Une litote", "Une antithèse"], "L’euphémisme adoucit une réalité pénible."),
+    q("« Cette obscure clarté qui tombe des étoiles » (Corneille, Le Cid)", "Un oxymore", ["Une antithèse", "Une comparaison"], "Deux termes contradictoires sont unis dans le même groupe nominal : obscure clarté."),
+    q("« Il faut manger pour vivre et non pas vivre pour manger. » (Molière, L’Avare)", "Un chiasme", ["Une anaphore", "Une litote"], "Structure croisée : manger / vivre, vivre / manger."),
+    q("« Ma jeunesse ne fut qu’un ténébreux orage » (Baudelaire)", "Une métaphore", ["Une comparaison", "Un euphémisme"], "La jeunesse est assimilée à un orage sans outil de comparaison."),
+    q("« Je vous l’ai répété mille fois ! »", "Une hyperbole", ["Une litote", "Un oxymore"], "L’exagération (mille fois) marque l’agacement."),
+  ]),
+  c2CE("c2-ce-figures-discours", "Les figures dans un discours", "Société", 8, "Lisez cet extrait de discours, puis répondez aux questions.", {
+    titre: "Discours d’inauguration",
+    contenu: "Cette bibliothèque n’est pas un simple bâtiment. C’est un port : on y arrive chargé de questions, on en repart avec des réponses, et souvent avec de nouvelles questions. Ici, l’enfant qui ne lisait pas découvrira les histoires ; ici, l’étudiant trouvera le calme ; ici, celui qui est seul trouvera de la compagnie. On nous a dit que le projet coûterait trop cher. Je ne dirai pas qu’il fut bon marché. Mais je sais ce que coûte l’ignorance, et ce prix-là, aucune ville ne peut le payer.",
+  }, [
+    q("Quelle figure reconnaît-on dans « C’est un port » ?", "Une métaphore", ["Une comparaison", "Une litote"], "La bibliothèque est assimilée à un port, sans outil de comparaison."),
+    q("Quel est l’effet de la répétition de « ici » ?", "Une anaphore qui martèle l’utilité du lieu pour chacun", ["Une hésitation de l’orateur", "Une erreur de style"], "L’anaphore insiste et donne un rythme oratoire."),
+    q("« Je ne dirai pas qu’il fut bon marché » est…", "une litote : l’orateur reconnaît que le projet a coûté cher.", ["une hyperbole : le projet était gratuit.", "un oxymore : le projet était cher et bon marché."], "Il dit moins pour faire entendre : il a coûté cher."),
+    q("Comment l’orateur répond-il à la critique sur le coût ?", "Il oppose le coût du projet à celui de l’ignorance.", ["Il nie que le projet ait coûté de l’argent.", "Il promet de réduire le budget."], "« je sais ce que coûte l’ignorance » : argument par comparaison des coûts."),
+    q("Quelle est la fonction principale du discours ?", "Persuader l’auditoire de la valeur du projet", ["Informer sur les horaires", "Raconter l’histoire de la ville"], "Figures et rythme servent à emporter l’adhésion."),
+  ]),
+  c2CO("c2-co-figures-plaidoyer", "Un plaidoyer à l’oral", "Société", 7, "Vous écoutez un extrait de plaidoyer (deux écoutes). Répondez aux questions.", {
+    titre: "Plaidoyer",
+    contenu: "On vous dira que la rivière est un détail. Un détail de quatre-vingts kilomètres, qui nourrit trois villages et des milliers d’oiseaux. On vous dira que l’usine apportera des emplois ; elle en apportera, c’est vrai. Mais combien en détruira-t-elle chez les pêcheurs, les maraîchers, les guides ? Mesdames et messieurs les élus, vous ne votez pas ce soir pour ou contre une usine : vous choisissez entre un profit rapide et une richesse durable. Je ne vous demande pas d’être audacieux. Je vous demande seulement d’être prudents.",
+  }, [
+    q("Comment l’oratrice reprend-elle l’expression « un détail » ?", "Avec ironie, en montrant l’importance de la rivière", ["Pour approuver ses adversaires", "Pour changer de sujet"], "« Un détail de quatre-vingts kilomètres » : la reprise ironique retourne l’argument adverse."),
+    q("Quel argument adverse concède-t-elle ?", "L’usine créera des emplois.", ["La rivière est polluée.", "Les oiseaux ont disparu."], "« elle en apportera, c’est vrai » : concession."),
+    q("Quelle est la fonction de la question « combien en détruira-t-elle… ? »", "C’est une question rhétorique qui suggère des pertes d’emplois.", ["Elle demande un chiffre précis aux élus.", "Elle montre que l’oratrice hésite."], "La question n’attend pas de réponse : elle affirme indirectement."),
+    q("Quelle opposition structure la fin du discours ?", "Profit rapide / richesse durable", ["Villes / campagnes", "Jeunes / anciens"], "Antithèse : profit rapide contre richesse durable."),
+    q("Quel effet produit la dernière phrase ?", "Une demande modeste en apparence, difficile à refuser", ["Une menace adressée aux élus", "Un aveu de défaite"], "« Je vous demande seulement d’être prudents » : la retenue rend l’appel plus convaincant."),
+  ]),
+
+  // ── Expressions et références culturelles ──
+  c2Q("c2-ls-references-culturelles", "Rubicon, Damoclès, Sisyphe : les références", "Culture", 6, "Choisissez le sens de l’expression.", [
+    q("« Le président a franchi le Rubicon. »", "Il a pris une décision sur laquelle il ne pourra pas revenir.", ["Il a voyagé en Italie.", "Il a renoncé à son projet."], "César, en franchissant le Rubicon, a engagé une guerre civile : décision irréversible."),
+    q("« Cette dette est une épée de Damoclès. »", "C’est une menace qui pèse en permanence.", ["C’est une arme efficace.", "C’est un avantage caché."], "Damoclès dînait sous une épée suspendue à un crin de cheval."),
+    q("« En quittant ce poste pour celui-là, il est tombé de Charybde en Scylla. »", "Il a échappé à une difficulté pour tomber dans une pire.", ["Il a trouvé une meilleure situation.", "Il a fait un long voyage en mer."], "Charybde et Scylla : deux dangers du détroit de Messine dans l’Odyssée."),
+    q("« Trier ces archives, c’est un travail de Sisyphe. »", "Une tâche sans fin, toujours à recommencer", ["Un travail très bien payé", "Une tâche rapide et facile"], "Sisyphe est condamné à pousser éternellement un rocher qui retombe."),
+    q("« Cette victoire à la Pyrrhus a ruiné le club. »", "Une victoire obtenue à un prix trop élevé", ["Une victoire facile", "Une victoire contestée par l’arbitre"], "Le roi Pyrrhus gagna contre Rome au prix de pertes énormes."),
+    q("« La réforme a ouvert la boîte de Pandore. »", "Elle a déclenché une série de problèmes imprévus.", ["Elle a apporté des solutions.", "Elle a révélé un secret heureux."], "Pandore ouvre la boîte d’où s’échappent tous les maux."),
+  ]),
+  c2T("c2-ls-proverbes-completer", "Compléter les proverbes", "Culture", 5, "Complétez le proverbe avec le mot qui convient.", [
+    t("Pierre qui roule n’amasse pas ___.", "mousse", "On ne s’enrichit pas en changeant sans cesse de situation."),
+    t("L’habit ne fait pas le ___.", "moine", "Il ne faut pas juger sur l’apparence."),
+    t("Il ne faut pas vendre la peau de l’___ avant de l’avoir tué.", "ours", "Il ne faut pas compter sur un succès qui n’est pas encore acquis."),
+    t("Qui sème le vent récolte la ___.", "tempête", "Qui provoque des troubles en subit des conséquences plus graves."),
+    t("Chat échaudé craint l’eau ___.", "froide", "Après une mauvaise expérience, on se méfie même de ce qui est sans danger."),
+    t("Les chiens aboient, la caravane ___.", "passe", "On poursuit son chemin sans se soucier des critiques."),
+  ]),
+  c2Q("c2-ls-proverbes-detournes", "Les proverbes détournés par la presse", "Médias", 6, "Retrouvez le proverbe d’origine de ce titre de presse.", [
+    q("« Qui sème la dette récolte l’austérité »", "Qui sème le vent récolte la tempête.", ["Qui va à la chasse perd sa place.", "Qui vole un œuf vole un bœuf."], "La structure qui sème… récolte… est conservée."),
+    q("« L’appétit vient en pédalant » (article sur le cyclotourisme)", "L’appétit vient en mangeant.", ["Petit à petit, l’oiseau fait son nid.", "Rien ne sert de courir, il faut partir à point."], "Le gérondif final est remplacé."),
+    q("« Paris ne s’est pas vidé en un jour » (article sur l’exode urbain)", "Paris ne s’est pas fait en un jour.", ["Tous les chemins mènent à Rome.", "Paris vaut bien une messe."], "Le proverbe dit que les grandes choses prennent du temps."),
+    q("« Un clic vaut mieux que deux tu l’auras » (article sur le commerce en ligne)", "Un tiens vaut mieux que deux tu l’auras.", ["Mieux vaut tard que jamais.", "Un de perdu, dix de retrouvés."], "Un tiens (ce qu’on possède) vaut mieux qu’une promesse."),
+    q("« Tout vient à point à qui sait voter » (article électoral)", "Tout vient à point à qui sait attendre.", ["Qui ne dit mot consent.", "Il faut battre le fer pendant qu’il est chaud."], "Le dernier mot du proverbe est remplacé."),
+  ]),
+  c2CO("c2-co-chronique-expressions", "Chronique : un budget sous tension", "Économie", 7, "Vous écoutez une chronique économique (deux écoutes). Répondez aux questions.", {
+    titre: "Chronique",
+    contenu: "La mairie a voulu croire qu’on pouvait vendre la peau de l’ours avant de l’avoir tué : elle a dépensé l’argent d’une subvention qui n’est jamais arrivée. Résultat, la dette est devenue une épée de Damoclès au-dessus de chaque projet. Pour en sortir, le maire a choisi d’augmenter les impôts locaux. Il est ainsi tombé de Charybde en Scylla : les finances respirent un peu, mais les habitants grondent. Rien n’est encore joué ; toutefois, réduire la dette ressemblera longtemps à un travail de Sisyphe.",
+  }, [
+    q("Quelle erreur la mairie a-t-elle commise ?", "Elle a dépensé une subvention avant de l’avoir reçue.", ["Elle a refusé une subvention.", "Elle a vendu un bâtiment."], "« vendre la peau de l’ours avant de l’avoir tué » : compter sur un gain non acquis."),
+    q("Que signifie « la dette est devenue une épée de Damoclès » ?", "Elle menace en permanence les projets de la ville.", ["Elle a été remboursée.", "Elle finance de nouveaux projets."], "Une épée de Damoclès est une menace constante."),
+    q("Pourquoi le chroniqueur dit-il que le maire est tombé de Charybde en Scylla ?", "Pour régler un problème financier, il en a créé un autre avec les habitants.", ["Parce qu’il a quitté la mairie.", "Parce qu’il a réussi à tout régler."], "La hausse des impôts soulage les finances mais provoque le mécontentement."),
+    q("Comment le chroniqueur voit-il l’avenir ?", "Réduire la dette sera long et difficile.", ["La dette disparaîtra rapidement.", "La ville va recevoir la subvention."], "« un travail de Sisyphe » : une tâche sans fin."),
+  ]),
+
+  // ── Nuances lexicales ──
+  c2Q("c2-ls-nuances-intensite", "Le mot juste : intensité et connotation", "Société", 6, "Choisissez le mot qui convient le mieux au contexte.", [
+    q("Il refuse de payer le moindre café à ses amis : il est vraiment ___.", "avare", ["économe", "prudent"], "Économe est positif (il gère bien) ; avare est péjoratif."),
+    q("Le témoin, saisi d’___, ne put prononcer un mot devant la scène.", "effroi", ["souci", "ennui"], "Effroi : peur intense ; souci et ennui sont beaucoup plus faibles."),
+    q("Le certificat indique que le patient est ___ le 3 mars.", "décédé", ["crevé", "disparu"], "Registre administratif : décéder. Crever est vulgaire ; disparu est un euphémisme ambigu."),
+    q("Ses partisans saluent une réforme audacieuse ; ses adversaires la jugent ___.", "téméraire", ["courageuse", "prudente"], "Téméraire : audacieux jusqu’à l’imprudence, donc péjoratif."),
+    q("Je me ___ cette soirée comme si c’était hier.", "rappelle", ["souviens", "souviens à"], "Se rappeler quelque chose (sans préposition) ; se souvenir de quelque chose."),
+    q("Elle est d’une nature ___ : elle pose des questions sur tout et adore apprendre.", "curieuse", ["indiscrète", "fouineuse"], "Curieux est ici positif ; indiscret et fouineur sont péjoratifs."),
+  ]),
+  c2T("c2-ls-collocations", "Les collocations : le bon verbe", "Méthode", 6, "Complétez avec le verbe qui s’emploie habituellement avec ce nom (au participe passé).", [
+    t("La chercheuse a ___ une hypothèse audacieuse.", ["émis", "formulé"], "On émet ou on formule une hypothèse."),
+    t("Après le cambriolage, il a ___ plainte au commissariat.", "porté", "Porter plainte."),
+    t("Le comptable a ___ une grave erreur de calcul.", ["commis", "fait"], "Commettre une erreur (soutenu) ; faire une erreur est courant."),
+    t("Les candidats doivent avoir ___ toutes les conditions requises.", "rempli", "Remplir une condition."),
+    t("Le conseil a ___ une décision difficile.", "pris", "Prendre une décision."),
+    t("Les deux armées ont ___ bataille près du fleuve.", "livré", "Livrer bataille."),
+  ]),
+  c2CE("c2-ce-nuances-portrait", "Deux portraits du même homme", "Médias", 8, "Lisez ces deux portraits publiés par deux journaux différents, puis répondez aux questions.", {
+    titre: "Portraits",
+    contenu: "Journal A : « Économe des deniers publics, le maire défend une gestion rigoureuse. Ferme dans ses choix, il a mené une réforme ambitieuse, saluée par les milieux économiques. »\n\nJournal B : « Pingre jusqu’à l’absurde, le maire impose une austérité aveugle. Autoritaire, il a mené une réforme téméraire, applaudie par ses amis du patronat. »",
+  }, [
+    q("Les deux journaux décrivent-ils des faits différents ?", "Non : ils décrivent les mêmes faits avec des mots de connotation opposée.", ["Oui : ils parlent de deux maires différents.", "Oui : seul le journal A parle de la réforme."], "Économe / pingre, ferme / autoritaire, ambitieuse / téméraire : même réalité, jugements opposés."),
+    q("Quel mot du journal B correspond à « économe » dans le journal A ?", "pingre", ["aveugle", "autoritaire"], "Pingre : avare, très péjoratif."),
+    q("Quelle nuance « applaudie par ses amis du patronat » ajoute-t-elle ?", "Elle suggère une complicité entre le maire et les entreprises.", ["Elle signale une approbation générale.", "Elle est neutre."], "« ses amis » insinue un favoritisme, alors que « saluée par les milieux économiques » reste neutre."),
+    q("Quelle est l’orientation du journal A ?", "Favorable au maire", ["Hostile au maire", "Strictement neutre"], "Rigoureuse, ferme, ambitieuse : connotations positives."),
+    q("Que montre cette comparaison ?", "Le choix des mots oriente le jugement du lecteur.", ["Les journaux mentent toujours.", "Les synonymes ont exactement le même sens."], "C’est l’objectif de la fiche : il n’y a presque pas de synonymes parfaits."),
+  ]),
+
+  // ── Orthographe experte ──
+  c2T("c2-ls-tout-meme-quelque", "Tout, même, quelque : accorder ou non", "Méthode", 6, "Complétez avec la forme correcte de tout, même ou quelque.", [
+    t("Elle était ___ heureuse de le revoir.", "tout", "Adverbe (= tout à fait) devant un adjectif féminin commençant par un h muet : invariable."),
+    t("Elle est rentrée ___ contente de son voyage.", "toute", "Devant un adjectif féminin commençant par une consonne, l’adverbe tout s’accorde."),
+    t("Le soir de la première, ___ deux cents spectateurs ont quitté la salle.", "quelque", "Quelque devant un nombre signifie environ : il est invariable."),
+    t("Nous avons passé ___ heures à chercher la solution.", "quelques", "Devant un nom, quelque est un déterminant et s’accorde."),
+    t("Tout le monde a applaudi, ___ les plus sceptiques.", "même", "Même = aussi, jusqu’à : adverbe invariable."),
+    t("Ce sont les ___ arguments que l’an dernier.", "mêmes", "Même adjectif (= identiques) s’accorde avec le nom."),
+  ], EXV),
+  c2T("c2-ls-composes-nombres", "Noms composés et nombres", "Méthode", 6, "Écrivez le mot ou le nombre correctement.", [
+    t("Le chef a préparé des ___ gratinés. (chou-fleur)", "choux-fleurs", "Deux noms : les deux prennent la marque du pluriel."),
+    t("Mes deux ___ habitent en Bretagne. (grand-mère)", ["grands-mères", "grand-mères"], "Adjectif + nom : les deux s’accordent ; la graphie grand-mères est aussi admise."),
+    t("Nous avons vu trois ___ après l’orage. (arc-en-ciel)", "arcs-en-ciel", "Seul le premier nom varie : des arcs (qui sont) en ciel."),
+    t("La salle compte ___ places. (80)", ["quatre-vingts"], "Vingt multiplié et en fin de nombre prend un s."),
+    t("Ouvrez votre livre à la page ___. (200)", ["deux cent", "deux-cent"], "Employé comme numéro (la page deux cent), cent ne prend pas de s."),
+    t("La maison a coûté deux cent ___ euros. (200 000)", "mille", "Mille est toujours invariable."),
+  ], EXV),
+  c2Q("c2-ls-orthographe-experte", "Quelle phrase est correcte ?", "Méthode", 6, "Choisissez la phrase correctement écrite.", [
+    q("Nombre :", "Quatre-vingt-deux personnes étaient présentes.", ["Quatre-vingts-deux personnes étaient présentes.", "Quatre-vingt deux personnes étaient présentes."], "Vingt n’a pas de s s’il est suivi d’un autre nombre ; trait d’union entre les dizaines et les unités."),
+    q("Tout devant h aspiré :", "Elle est toute honteuse de son erreur.", ["Elle est tout honteuse de son erreur.", "Elle est tous honteuse de son erreur."], "Honteux commence par un h aspiré : l’adverbe tout s’accorde."),
+    q("Quelque… que + adjectif :", "Quelque habiles qu’ils soient, ils échoueront.", ["Quelques habiles qu’ils soient, ils échoueront.", "Quels que habiles qu’ils soient, ils échoueront."], "Devant un adjectif, quelque est adverbe (= si) : invariable."),
+    q("Quel que + être :", "Quelles que soient vos raisons, la décision est prise.", ["Quelques soient vos raisons, la décision est prise.", "Quel que soient vos raisons, la décision est prise."], "Quel que s’écrit en deux mots devant être et s’accorde avec le sujet (vos raisons)."),
+    q("Nom composé verbe + nom :", "Des sèche-cheveux ont été installés dans les chambres.", ["Des sèches-cheveux ont été installés dans les chambres.", "Des sèche-cheveu ont été installés dans les chambres."], "Le verbe ne varie jamais ; le nom prend un s au pluriel."),
+    q("Même :", "Les mêmes erreurs reviennent, même chez les meilleurs.", ["Les même erreurs reviennent, mêmes chez les meilleurs.", "Les mêmes erreurs reviennent, mêmes chez les meilleurs."], "Adjectif (les mêmes erreurs) : accord ; adverbe (même chez) : invariable."),
+  ], EXV),
+
+  // ── Rhétorique ──
+  c2Q("c2-ls-types-arguments", "Reconnaître le type d’argument", "Société", 6, "De quel type d’argument s’agit-il ?", [
+    q("« Comme l’a montré l’Institut national de la statistique, le chômage des jeunes a baissé. »", "Un argument d’autorité", ["Un argument par analogie", "Un argument ad hominem"], "On s’appuie sur une source reconnue."),
+    q("« Une ville sans parcs, c’est un corps sans poumons. »", "Un argument par analogie", ["Un argument d’autorité", "Un argument par l’exemple"], "On compare deux réalités pour transférer une conclusion."),
+    q("« À Copenhague, près de la moitié des trajets vers le travail ou l’école se font à vélo : c’est donc possible. »", "Un argument par l’exemple", ["Un argument ad hominem", "Un faux dilemme"], "Un cas concret sert de preuve."),
+    q("« Si nous ne formons pas les enseignants, la réforme échouera et ce sont les élèves qui en paieront le prix. »", "Un argument par les conséquences", ["Un argument d’autorité", "Une analogie"], "On montre les effets d’une décision."),
+    q("« Il roule en grosse voiture : comment pourrait-il parler d’écologie ? »", "Un argument ad hominem", ["Un argument par l’exemple", "Un argument d’autorité"], "On attaque la personne plutôt que ses idées."),
+  ]),
+  c2Q("c2-ls-sophismes", "Démasquer les sophismes", "Société", 6, "Quel raisonnement fallacieux reconnaissez-vous ?", [
+    q("« Soit vous soutenez cette loi, soit vous êtes du côté des délinquants. »", "Un faux dilemme", ["Une généralisation abusive", "Une pente glissante"], "On réduit le choix à deux options alors qu’il en existe d’autres."),
+    q("« Mon voisin a eu un accident à vélo : le vélo est dangereux. »", "Une généralisation abusive", ["Un faux dilemme", "Un homme de paille"], "Un seul cas ne permet pas une conclusion générale."),
+    q("« Si on autorise les trottinettes sur ce trottoir, demain ce seront les motos, puis les voitures. »", "Une pente glissante", ["Un argument d’autorité", "Une généralisation abusive"], "On annonce une suite de conséquences extrêmes sans la démontrer."),
+    q("« Mes adversaires veulent supprimer toutes les voitures. » (Ils proposent une zone piétonne.)", "Un homme de paille", ["Un faux dilemme", "Un argument par l’exemple"], "On déforme la thèse adverse pour la réfuter facilement."),
+    q("« Ce traitement est naturel, donc il est sans danger. »", "Un appel à la nature", ["Un argument par l’exemple", "Une pente glissante"], "Ce qui est naturel n’est pas forcément inoffensif."),
+  ]),
+  c2T("c2-ls-concession-refutation", "Concéder, puis réfuter", "Société", 6, "Complétez avec certes, or, encore, objectera ou force.", [
+    t("___, la mesure a un coût ; mais l’inaction coûterait davantage.", "certes", "Certes introduit la concession, suivie de mais."),
+    t("Tous les hommes sont mortels ; ___ Socrate est un homme : il est donc mortel.", "or", "Or introduit un élément nouveau dans un raisonnement."),
+    t("On ___ que la gratuité est impossible à financer.", "objectera", "On objectera que… : on présente l’argument adverse avant de le réfuter."),
+    t("La réforme serait utile ; ___ faudrait-il en avoir les moyens.", "encore", "Encore faudrait-il… (avec inversion) : réserve qui limite l’argument."),
+    t("___ est de constater que les résultats ne sont pas au rendez-vous.", "force", "Force est de constater : on est obligé de reconnaître."),
+  ]),
+  c2CE("c2-ce-tribune-rhetorique", "Analyser une tribune", "Société", 9, "Lisez cette tribune, puis répondez aux questions.", {
+    titre: "Tribune : faut-il interdire les écrans avant six ans ?",
+    contenu: "Les partisans de l’interdiction ont raison sur un point : les écrans prennent une place excessive dans la vie des tout-petits, et plusieurs études sérieuses le confirment. Mais faut-il pour autant légiférer ? On nous présente un choix simple : interdire ou laisser faire. C’est oublier une troisième voie, celle de l’accompagnement des parents. Une loi ne franchira jamais la porte des salons ; des professionnels de la petite enfance, eux, le peuvent. Certains répondent que l’information ne suffit pas. Encore faudrait-il l’avoir essayée sérieusement : à ce jour, aucune campagne nationale n’a été menée.",
+  }, [
+    q("Que concède l’auteur aux partisans de l’interdiction ?", "Les écrans occupent une place excessive chez les jeunes enfants.", ["Une loi serait efficace.", "Les parents sont indifférents."], "« ont raison sur un point »."),
+    q("Quel sophisme l’auteur dénonce-t-il ?", "Un faux dilemme : interdire ou laisser faire", ["Une généralisation abusive", "Un argument ad hominem"], "Il rappelle qu’il existe une troisième voie."),
+    q("Quelle figure reconnaît-on dans « Une loi ne franchira jamais la porte des salons » ?", "Une personnification", ["Une litote", "Un oxymore"], "La loi est présentée comme un être qui franchit une porte."),
+    q("Comment l’auteur réfute-t-il l’argument « l’information ne suffit pas » ?", "Il montre qu’on ne l’a jamais vraiment essayée.", ["Il cite une étude contraire.", "Il attaque ceux qui le disent."], "« Encore faudrait-il l’avoir essayée sérieusement »."),
+    q("Quelle est la thèse de l’auteur ?", "Il faut accompagner les parents plutôt que légiférer.", ["Il faut interdire les écrans.", "Les écrans sont sans danger."], "La troisième voie : l’accompagnement des parents."),
+  ]),
+
+  // ── Implicite ──
+  c2Q("c2-ls-presupposes", "Présupposés et sous-entendus", "Société", 6, "Qu’est-ce que l’énoncé présuppose ou sous-entend ?", [
+    q("« Il a arrêté de fumer. »", "Il fumait auparavant.", ["Il n’a jamais fumé.", "Il va recommencer."], "Présupposé : arrêter implique que l’action avait lieu avant."),
+    q("« Même Paul a réussi l’examen. »", "On ne s’attendait pas à ce que Paul réussisse.", ["Paul est le meilleur élève.", "Paul a réussi le premier."], "Même marque un fait inattendu."),
+    q("« Il a enfin rendu son rapport. »", "Il était en retard.", ["Il a rendu un excellent rapport.", "Il a rendu le rapport en avance."], "Enfin sous-entend une attente."),
+    q("« Pourquoi le ministre a-t-il menti ? »", "Le ministre a menti.", ["Le ministre a peut-être menti.", "Le ministre n’a pas menti."], "La question pose le mensonge comme acquis : c’est un présupposé."),
+    q("« Le soi-disant expert a encore parlé. »", "L’auteur conteste la compétence de cette personne.", ["L’auteur admire cette personne.", "L’expert parle rarement."], "Soi-disant marque la distance critique."),
+    q("Un invité regarde sa montre : « Il est déjà minuit… »", "Il est peut-être temps de partir.", ["La montre est en avance.", "Il veut connaître l’heure exacte."], "Sous-entendu : il dépend du contexte et peut être nié."),
+  ]),
+  c2Q("c2-ls-ironie", "Reconnaître l’ironie", "Médias", 6, "Que veut réellement dire le locuteur ?", [
+    q("Devant un plat brûlé : « Bravo, c’est cuit à point ! »", "Le plat est raté.", ["Le plat est parfaitement cuit.", "Il aime la viande bien cuite."], "Antiphrase : on dit le contraire de ce qu’on pense."),
+    q("« Merveilleux : encore une réunion pour fixer la date de la prochaine réunion. »", "Ces réunions sont inutiles.", ["Il adore les réunions.", "La date est importante."], "Le décalage entre « merveilleux » et la situation révèle l’ironie."),
+    q("Un journal titre : « Cette “réforme” ne changera rien. »", "L’auteur doute que ce soit une vraie réforme.", ["L’auteur cite un titre officiel avec respect.", "L’auteur annonce une bonne nouvelle."], "Les guillemets marquent la distance critique."),
+    q("« Le ministre, qui découvre visiblement le dossier, s’est montré rassurant. »", "Le ministre connaît mal le dossier.", ["Le ministre est un spécialiste du dossier.", "Le ministre a rassuré tout le monde."], "« qui découvre visiblement » sous-entend l’incompétence."),
+    q("Après une panne de train de trois heures : « Quelle ponctualité remarquable ! »", "Le train était très en retard.", ["Le train était à l’heure.", "Le voyageur est satisfait."], "Antiphrase ironique."),
+  ]),
+  c2CE("c2-ce-chronique-ironique", "Une chronique ironique", "Médias", 9, "Lisez cette chronique, puis répondez aux questions.", {
+    titre: "Chronique",
+    contenu: "Félicitons notre municipalité : après trois ans de « concertation », la nouvelle place est enfin achevée. Les bancs, d’un design audacieux, découragent toute envie de s’asseoir ; les arbres, plantés en août, ont eu la délicatesse de mourir avant l’inauguration, épargnant ainsi aux agents la corvée du ramassage des feuilles. Quant à la fontaine, elle fonctionne parfaitement, à condition de ne pas la mettre en marche. Certains esprits chagrins parlent de gaspillage. Ils n’ont sans doute pas compris que l’art contemporain ne se juge pas à son utilité.",
+  }, [
+    q("Quel est le ton de la chronique ?", "Ironique", ["Élogieux", "Neutre"], "« Félicitons » est une antiphrase : l’auteur critique le projet."),
+    q("Pourquoi le mot « concertation » est-il entre guillemets ?", "L’auteur doute qu’il y ait eu une vraie concertation.", ["C’est le nom officiel de la place.", "C’est une citation d’un habitant."], "Les guillemets marquent la distance critique."),
+    q("Que reproche réellement l’auteur aux bancs ?", "Ils sont inconfortables.", ["Ils sont trop nombreux.", "Ils sont trop chers."], "« découragent toute envie de s’asseoir »."),
+    q("« Elle fonctionne parfaitement, à condition de ne pas la mettre en marche » signifie…", "la fontaine ne fonctionne pas.", ["la fontaine est économique.", "la fontaine est trop bruyante."], "Paradoxe ironique : elle ne marche que si on ne l’allume pas."),
+    q("Qui l’auteur appelle-t-il ironiquement « esprits chagrins » ?", "Ceux qui dénoncent le gaspillage, avec qui il est en réalité d’accord", ["Les élus qu’il défend", "Les artistes qui ont conçu la place"], "L’auteur feint de les mépriser, mais partage leur critique."),
+  ]),
+  c2CO("c2-co-implicite-dialogue", "Ce qu’ils ne disent pas", "Travail", 7, "Vous écoutez une conversation entre deux collègues (deux écoutes). Répondez aux questions.", {
+    titre: "Conversation",
+    contenu: "— Tiens, Marc, tu as fini par rendre le rapport ?\n— Oui, ce matin. Il y a eu quelques imprévus.\n— Je vois. La directrice l’a lu ?\n— Elle l’a parcouru. Elle m’a dit que c’était… original.\n— Original ? Ah. Et elle t’a parlé du poste à Lyon ?\n— Elle m’a conseillé de ne pas me précipiter, que d’autres candidats avaient peut-être plus d’expérience.\n— Bon. Au moins, tu auras plus de temps pour tes dossiers.",
+  }, [
+    q("Que sous-entend « tu as fini par rendre le rapport » ?", "Marc a rendu le rapport en retard.", ["Marc a rendu le rapport en avance.", "Le rapport était très court."], "Finir par sous-entend une attente."),
+    q("Que signifie probablement « original » dans la bouche de la directrice ?", "Le rapport ne l’a pas convaincue.", ["Elle a beaucoup apprécié le rapport.", "Le rapport est copié d’un autre."], "Le mot poli cache une critique ; l’hésitation (« c’était… ») le confirme."),
+    q("Que comprend-on à propos du poste à Lyon ?", "Marc a peu de chances de l’obtenir.", ["Marc a obtenu le poste.", "Le poste n’existe plus."], "« ne pas se précipiter », « d’autres candidats » : refus implicite."),
+    q("Quelle est la valeur de la dernière réplique ?", "Une consolation qui confirme l’échec de Marc", ["Une félicitation sincère", "Un reproche sur ses dossiers"], "« Au moins… » cherche un aspect positif à une mauvaise nouvelle."),
+  ]),
+
+  // ── Lexique juridique et administratif ──
+  c2Q("c2-ls-juridique-sens", "Nonobstant, le cas échéant, en vertu de…", "Démarches", 6, "Choisissez le sens de l’expression employée.", [
+    q("« Nonobstant l’avis défavorable de la commission, le projet a été adopté. »", "malgré", ["grâce à", "conformément à"], "Nonobstant = malgré, en dépit de."),
+    q("« Le cas échéant, le locataire fournira une attestation d’assurance. »", "si la situation se présente", ["dans tous les cas", "à la fin du contrat"], "Le cas échéant = si besoin, si cela arrive."),
+    q("« En vertu de l’article 12, le contrat peut être résilié. »", "en application de", ["contrairement à", "en remplacement de"], "En vertu de = en application de."),
+    q("« Le tribunal a débouté le plaignant. »", "Il a rejeté sa demande.", ["Il lui a donné raison.", "Il l’a condamné à une amende."], "Débouter : rejeter la demande en justice."),
+    q("« Le Parlement a abrogé la loi. »", "Il l’a supprimée.", ["Il l’a modifiée.", "Il l’a votée pour la première fois."], "Abroger = supprimer ; amender = modifier."),
+    q("« Le traité a été ratifié par les deux pays. »", "Ils l’ont approuvé officiellement.", ["Ils l’ont refusé.", "Ils l’ont rédigé."], "Ratifier : confirmer officiellement un traité signé."),
+  ]),
+  c2T("c2-ls-juridique-trous", "Le vocabulaire des institutions", "Démarches", 6, "Complétez avec le mot juste : promulguée, amendement, délit, crime, recours, jurisprudence.", [
+    t("Le vol simple est un ___ jugé par le tribunal correctionnel.", "délit", "Délit : infraction de gravité moyenne, jugée par le tribunal correctionnel."),
+    t("Le meurtre est un ___ jugé par la cour d’assises.", "crime", "Crime : infraction la plus grave."),
+    t("Les députés ont voté un ___ qui modifie l’article 3 du projet de loi.", "amendement", "Un amendement modifie un texte en discussion."),
+    t("Une fois votée, la loi doit être ___ par le président de la République.", "promulguée", "Promulguer : rendre une loi exécutoire."),
+    t("Le candidat refusé a déposé un ___ devant le tribunal administratif.", "recours", "Un recours conteste une décision."),
+    t("Les juges se sont appuyés sur la ___ : des décisions antérieures sur des cas semblables.", "jurisprudence", "La jurisprudence : ensemble des décisions de justice qui font référence."),
+  ]),
+  c2CE("c2-ce-reglement", "Lire un règlement", "Démarches", 8, "Lisez cet extrait du règlement d’une résidence étudiante (document fictif), puis répondez aux questions.", {
+    titre: "Règlement intérieur — extrait",
+    contenu: "Article 7. En vertu du présent règlement, tout résident est tenu de souscrire une assurance habitation. Le cas échéant, l’attestation sera remise au gestionnaire dans un délai de quinze jours suivant l’entrée dans les lieux.\nArticle 8. Sous réserve de l’accord écrit du gestionnaire, le résident peut héberger un invité pour une durée n’excédant pas trois nuits consécutives.\nArticle 9. À défaut de paiement du loyer dans les trente jours, le contrat pourra être résilié, nonobstant toute demande de délai présentée après cette date.",
+  }, [
+    q("Que doit faire tout résident selon l’article 7 ?", "Souscrire une assurance habitation", ["Payer un dépôt de garantie", "Rencontrer le gestionnaire"], "« tout résident est tenu de souscrire une assurance habitation »."),
+    q("Dans quel délai faut-il remettre l’attestation ?", "Dans les quinze jours suivant l’arrivée", ["Avant l’arrivée", "Dans les trente jours"], "« dans un délai de quinze jours suivant l’entrée dans les lieux »."),
+    q("À quelle condition peut-on héberger un invité ?", "Avec l’accord écrit du gestionnaire", ["Sans condition", "Uniquement le week-end"], "« Sous réserve de l’accord écrit du gestionnaire »."),
+    q("Combien de nuits consécutives un invité peut-il rester au maximum ?", "Trois", ["Quinze", "Trente"], "« n’excédant pas trois nuits consécutives »."),
+    q("Que signifie « nonobstant toute demande de délai présentée après cette date » ?", "Une demande de délai tardive n’empêchera pas la résiliation.", ["Une demande de délai annule la résiliation.", "Aucun loyer n’est exigé pendant le délai."], "Nonobstant = malgré : la demande tardive ne change rien."),
+  ]),
+
+  // ── Production écrite DALF C2 ──
+  c2Q("c2-ls-genres-ecrits", "Les genres de l’écrit au DALF C2", "Méthode", 6, "Choisissez le genre qui correspond à la description.", [
+    q("Texte neutre, structuré en constat, analyse et recommandations, adressé à une institution.", "Un rapport", ["Un éditorial", "Une lettre ouverte"], "Le rapport est neutre et se termine par des recommandations."),
+    q("Texte engagé, qui exprime la position d’un journal, souvent avec une chute frappante.", "Un éditorial", ["Un rapport", "Un compte rendu"], "L’éditorial engage la rédaction et prend parti."),
+    q("Texte adressé à une personne nommée, mais publié pour être lu par tous.", "Une lettre ouverte", ["Un discours", "Un rapport"], "La lettre ouverte a un destinataire nommé et un public."),
+    q("Texte destiné à être prononcé devant un auditoire, avec formules d’adresse et rythme oral.", "Un discours", ["Un article de presse", "Un compte rendu"], "Le discours s’adresse à des auditeurs (« Mesdames et messieurs… »)."),
+    q("Dans l’épreuve écrite du DALF C2, comment utiliser les documents du dossier ?", "Les intégrer à sa propre argumentation, en les reformulant", ["Les résumer l’un après l’autre", "Les recopier entre guillemets"], "On attend un texte personnel nourri des documents, pas une juxtaposition de résumés."),
+  ]),
+  c2Q("c2-ls-integrer-sources", "Intégrer une source avec élégance", "Méthode", 6, "Choisissez la formulation la mieux adaptée à un écrit de niveau C2.", [
+    q("Pour introduire un chiffre du dossier :", "Selon une enquête récente, près d’un Français sur trois ne lit plus aucun livre.", ["Le document 2 dit qu’un Français sur trois ne lit plus.", "Comme je l’ai lu, les gens ne lisent plus."], "On cite la source de façon précise, sans renvoyer au numéro du document."),
+    q("Pour nuancer une source :", "Ce constat, pour alarmant qu’il soit, mérite d’être nuancé.", ["Ce constat est faux et je ne suis pas d’accord.", "Ce constat, il faut le nuancer un peu quand même."], "Pour + adjectif + que + subjonctif : concession soutenue."),
+    q("Pour confronter deux sources :", "Là où l’économiste voit un progrès, le sociologue décèle une fracture.", ["L’économiste dit un truc et le sociologue dit autre chose.", "Document 1 : progrès. Document 2 : fracture."], "La confrontation est intégrée dans une phrase équilibrée."),
+    q("Pour reprendre une idée sans la recopier :", "Comme le souligne l’auteur, la lecture est devenue un loisir parmi d’autres.", ["« La lecture est devenue un loisir parmi d’autres, concurrencé par les écrans, les séries, les jeux », dit le texte.", "Le texte dit que la lecture c’est un loisir."], "On reformule brièvement au lieu de recopier de longs passages."),
+    q("Pour conclure un éditorial :", "Lire n’est pas un luxe : c’est une liberté. Encore faut-il la défendre.", ["En conclusion, j’ai parlé de la lecture.", "Voilà, c’est tout ce que je voulais dire."], "Une chute frappante, adaptée au genre de l’éditorial."),
+  ]),
+
+  // ── Variations de l’oral ──
+  c2Q("c2-ls-francophonie-mots", "Les mots de la francophonie", "Culture", 6, "Que signifie ce mot dans cette région francophone ?", [
+    q("En Belgique : « Elle a septante ans. »", "Elle a 70 ans.", ["Elle a 17 ans.", "Elle a 7 ans."], "Septante = soixante-dix en Belgique et en Suisse."),
+    q("En Suisse et en Belgique : « nonante »", "90", ["19", "9"], "Nonante = quatre-vingt-dix."),
+    q("Au Québec : « Je vais magasiner samedi. »", "Je vais faire du shopping samedi.", ["Je vais travailler au magasin samedi.", "Je vais ranger le magasin samedi."], "Magasiner : faire les magasins."),
+    q("Au Québec : « Mon char est en panne. »", "Ma voiture est en panne.", ["Mon vélo est en panne.", "Mon téléphone est en panne."], "Char = voiture (registre familier)."),
+    q("En Belgique, en Suisse et au Québec : « On dîne à midi. »", "Le dîner est le repas de midi.", ["On mange le soir à midi.", "On ne mange pas à midi."], "Dans ces régions, déjeuner (matin), dîner (midi), souper (soir)."),
+    q("Au Québec : « Il passe la fin de semaine au chalet. »", "Il passe le week-end au chalet.", ["Il passe la fin du mois au chalet.", "Il passe ses vacances d’été au chalet."], "Fin de semaine = week-end."),
+  ]),
+  c2CO("c2-co-temoignage-quebec", "Témoignage : une Québécoise à Paris", "Culture", 7, "Vous écoutez le témoignage d’une Québécoise installée à Paris (deux écoutes). Répondez aux questions.", {
+    titre: "Témoignage",
+    contenu: "Quand je suis arrivée à Paris, j’ai invité mes collègues à dîner un samedi, à midi. Ils sont arrivés à vingt heures ! Pour moi, le dîner, c’est le repas du midi ; le soir, on soupe. Ensuite, j’ai dit que j’allais magasiner : personne ne comprenait. Et quand j’ai parlé de mon char, un collègue m’a demandé si je faisais du carnaval. Aujourd’hui, on en rit. Je dis week-end, je dis voiture, mais quand je parle à ma mère au téléphone, je redeviens Québécoise en deux secondes.",
+  }, [
+    q("Pourquoi les collègues sont-ils arrivés à vingt heures ?", "Pour eux, le dîner est le repas du soir.", ["Ils étaient en retard.", "Elle s’était trompée d’heure."], "Au Québec, dîner = repas de midi ; en France, repas du soir."),
+    q("Comment dit-on « prendre le repas du soir » au Québec ?", "souper", ["dîner", "déjeuner"], "« le soir, on soupe »."),
+    q("Pourquoi un collègue parle-t-il de carnaval ?", "En France, un char évoque d’abord un char de défilé, pas une voiture.", ["Elle travaillait pour un carnaval.", "Elle avait acheté un costume."], "Char = voiture au Québec ; char de carnaval en France."),
+    q("Comment parle-t-elle aujourd’hui ?", "Elle adapte son vocabulaire selon son interlocuteur.", ["Elle a oublié le français du Québec.", "Elle refuse d’employer les mots de France."], "Elle dit week-end et voiture à Paris, mais redevient Québécoise avec sa mère."),
+  ]),
+  c2Q("c2-ls-prosodie-sens", "Quand l’intonation change le sens", "Culture", 5, "Quelle est l’interprétation la plus probable ?", [
+    q("« Ah, c’est du joli ! », dit sur un ton appuyé devant un vase cassé.", "Un reproche ironique", ["Un compliment sur le vase", "Une question sincère"], "L’expression et l’intonation appuyée expriment le mécontentement."),
+    q("« C’est in-ad-mis-sible ! », chaque syllabe détachée.", "Une forte indignation", ["Une hésitation", "Une question polie"], "L’accent d’insistance détache les syllabes pour marquer l’émotion."),
+    q("« Super… », prononcé lentement, d’une voix plate.", "Le locuteur est déçu ou ironique.", ["Le locuteur est enthousiaste.", "Le locuteur pose une question."], "Une intonation plate contredit le sens du mot."),
+    q("« Tu viens ? » avec une intonation descendante et sèche.", "Un ordre impatient", ["Une invitation hésitante", "Une question polie"], "La question montante est neutre ; descendante et sèche, elle devient un ordre."),
+    q("Dans un discours, l’orateur baisse la voix pour une incise : « La réforme — je l’ai dit cent fois — est indispensable. »", "L’incise est présentée comme secondaire.", ["L’orateur a perdu le fil.", "L’incise est l’idée principale."], "La baisse de la voix signale un commentaire en marge."),
+  ]),
+];
+
 /** Activités nouvelles de ce fichier (marquées « nouveau · à relire » dans le cahier de relecture). */
-export const ACTIVITES_PROGRAMME: Activite[] = [...PROGRAMME_A1, ...PROGRAMME_A2, ...PROGRAMME_B1, ...PROGRAMME_B2, ...PROGRAMME_C1];
+export const ACTIVITES_PROGRAMME: Activite[] = [...PROGRAMME_A1, ...PROGRAMME_A2, ...PROGRAMME_B1, ...PROGRAMME_B2, ...PROGRAMME_C1, ...PROGRAMME_C2];
 export const NOUVEAUTES_PROGRAMME = new Set(ACTIVITES_PROGRAMME.map((a) => a.id));
 
 /** Activités (nouvelles ou déjà existantes) rattachées à chaque fiche du programme. */
@@ -3077,5 +3414,17 @@ export const LIENS_PROGRAMME: Record<string, string[]> = {
   "c1-phonetique": ["c1-ls-liaisons-soutenues", "c1-ls-debit-pauses", "c1-co-accents-francophones", "c1-ls-oral-authentique", "c1-co-multilinguisme", "c1-co-patrimoine", "c1-co-solitude", "c1-po-bilinguisme", "c1-po-generations", "c1-co-table-ronde"],
   "c1-prise-de-notes": ["c1-co-conference", "c1-co-solitude", "c1-co-biodiversite", "c1-co-uberisation", "c1-co-placebo", "c1-co-patrimoine", "c1-co-flashs-info", "c1-co-ia-justice", "c1-co-tourisme-memoire", "c1-co-multilinguisme", "c1-co-scenarios-climat"],
   "c1-comprendre-ecrit": ["c1-ce-attention", "c1-ce-sens-travail", "c1-ce-sobriete", "c1-ce-meritocratie", "c1-ce-traduction-automatique", "c1-ce-temps-libre", "c1-ce-science-participative", "c1-ce-ruralite", "c1-ce-solidarite-generations", "c1-ce-donnees-sante", "c1-ce-nouvelle"],
+  // C2
+  "c2-subjonctif-imparfait": ["c2-ls-subj-imp-reconnaitre", "c2-ls-subj-imp-moderniser", "c2-ls-subj-imp-figees", "c2-ce-subj-imp-recit", "c1-ls-passe-simple-reconnaitre", "c2-ls-registres-soutenu", "c2-ls-registres-inversion", "c2-ce-traduire-poesie", "c2-ce-traduction", "c2-ls-pp-recit"],
+  "c2-style-ellipse": ["c2-ls-inversion-soutenue", "c2-ls-procedes-style", "c2-ls-reecrire-style", "c2-ce-style-chronique", "c2-ls-registres-inversion", "c2-ls-registres-tics", "c2-pe-editorial", "c2-pe-editorial-gratuite", "c2-pe-article-echec", "c2-ce-editorial"],
+  "c2-figures-style": ["c2-ls-figures-distinguer", "c2-ce-figures-discours", "c2-co-figures-plaidoyer", "c2-ls-figures-identifier", "c2-ls-figures-effet", "lexique-c2-figures", "lexique-sens-c2-figures", "c2-ce-traduire-poesie", "c2-ce-humour", "c2-pe-discours-langue"],
+  "c2-idiomes-proverbes": ["c2-ls-references-culturelles", "c2-ls-proverbes-completer", "c2-ls-proverbes-detournes", "c2-co-chronique-expressions", "c2-ls-idiomes-sens", "c2-ls-idiomes-contexte", "lexique-c2-idiomes", "lexique-sens-c2-idiomes", "c2-co-chronique", "c2-ce-humour"],
+  "c2-nuances-lexicales": ["c2-ls-nuances-intensite", "c2-ls-collocations", "c2-ce-nuances-portrait", "c2-ls-par-sens", "c2-ls-par-verbes", "c2-ls-par-constructions", "c2-ls-par-pleonasmes", "c2-ls-registres-lexique", "c2-ls-modalisation-degres", "c2-ce-expertise"],
+  "c2-orthographe-difficile": ["c2-ls-tout-meme-quelque", "c2-ls-composes-nombres", "c2-ls-orthographe-experte", "c2-ls-par-quelque", "c2-ls-par-quoique", "c2-ls-par-homophones", "c2-ls-voltaire", "c2-ls-pp-mix", "c2-ls-pp-correcte", "c2-ls-par-texte"],
+  "c2-rhetorique-argumentation": ["c2-ls-types-arguments", "c2-ls-sophismes", "c2-ls-concession-refutation", "c2-ce-tribune-rhetorique", "c2-co-figures-plaidoyer", "c2-ce-confiance", "c2-pe-tribune-progres", "c2-pe-lettre-ouverte-experts", "c2-po-debat", "c2-co-desobeissance"],
+  "c2-implicite": ["c2-ls-presupposes", "c2-ls-ironie", "c2-ce-chronique-ironique", "c2-co-implicite-dialogue", "c2-ce-style-chronique", "c2-ce-humour", "c2-ce-gratuite-numerique", "c2-co-bonheur-travail", "c2-ce-editorial", "c2-pe-essai-humour"],
+  "c2-lexique-specialise": ["c2-ls-juridique-sens", "c2-ls-juridique-trous", "c2-ce-reglement", "lexique-c2-international", "lexique-sens-c2-international", "lexique-phrases-c2-international", "c2-co-desobeissance", "c2-pe-lettre-desobeissance", "c2-po-compte-rendu", "c2-ce-patrimoine-immateriel"],
+  "c2-production-ecrite": ["c2-ls-genres-ecrits", "c2-ls-integrer-sources", "c2-pe-editorial", "c2-pe-tribune-progres", "c2-pe-discours-langue", "c2-pe-lettre-ouverte-experts", "c2-pe-rapport-patrimoine", "c2-pe-essai-humour", "c2-pe-article-ville", "eb-c2-1-pe"],
+  "c2-phonetique": ["c2-ls-francophonie-mots", "c2-co-temoignage-quebec", "c2-ls-prosodie-sens", "c2-co-figures-plaidoyer", "c2-co-chronique", "c2-co-progres", "c2-co-ecriture-inclusive", "c2-co-musique-cerveau", "c2-co-ville-nature", "c2-co-memoire-oubli"],
   "a1-remplir-formulaire": ["a1-pe-fiche-cuisine", "a1-pe-fiche-transport", "a1-pe-fiche-association", "a1-pe-fiche-location-vacances", "a1-pe-fiche-concours", "a1-pe-fiche-salle-sport", "a1-ls-formulaire-rubriques", "a1-pe-fiche-mediatheque", "a1-pe-fiche-hotel", "a1-pe-fiche-cours", "a1-ls-date"],
 };

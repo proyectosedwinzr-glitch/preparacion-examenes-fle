@@ -216,3 +216,4 @@ ab-so-lu-ment  # accent d’insistance syllabé
 Quoiques     # formes fautives proposées comme pièges (C1)
 fallues
 fallus
+in-ad-mis-sible # graphie d’insistance syllabe par syllabe (C2, prosodie)
